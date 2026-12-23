@@ -17,7 +17,7 @@ The project is pre-launch. Data may be reset at any time.
 
 ## Stack
 
-- `api/`: Go (`net/http`), Postgres through pgx.
+- `api/`: Go with [Laravel for Go](https://laravel.com/go/docs), Postgres.
 - `web/`: Vite, React 19, StyleX and Astryx. Device storage uses IndexedDB.
 
 ## Run with one command
@@ -32,7 +32,7 @@ Open http://localhost:5173 (the API is on port 8080). This runs a production bui
 
 ## Run locally for development
 
-Requirements: Go 1.26 or newer, Node with pnpm, and Docker.
+Requirements: Go 1.27 or newer, Node with pnpm, and Docker.
 
 1. Start the dev database (Postgres on port 5435, disposable data):
 
@@ -40,10 +40,11 @@ Requirements: Go 1.26 or newer, Node with pnpm, and Docker.
    docker compose -f api/compose.yaml up -d --wait
    ```
 
-2. Start the api. It reads `DATABASE_URL`, `PORT` and `CORS_ORIGIN` from the environment and does not load a `.env` file. The dev values are in `api/.env.example`:
+2. Migrate the database and start the api. It reads `DATABASE_URL`, `CORS_ORIGIN`, `SERVER_HOST`, `SERVER_PORT`, `APP_ENV` and `APP_URL` from the environment, and from `api/.env` if that file exists. The dev values are in `api/.env.example`:
 
    ```sh
    set -a; . api/.env.example; set +a
+   go -C api run . migrate
    go -C api run .
    ```
 
@@ -57,7 +58,7 @@ Requirements: Go 1.26 or newer, Node with pnpm, and Docker.
 
    Open http://localhost:5173.
 
-After a schema change, recreate the database with `docker compose -f api/compose.yaml down -v`.
+The schema is made of the migrations in `api/database/migrations`; run `go -C api run . migrate` after a schema change. A database created before these migrations existed has to be recreated once, with `docker compose -f api/compose.yaml down -v`.
 
 ## Checks
 

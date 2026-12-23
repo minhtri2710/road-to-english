@@ -17,10 +17,20 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
+  migrate:
+    build: ./api
+    command: ["migrate"]
+    environment:
+      APP_ENV: local
+      DATABASE_URL: postgres://rte:rte_dev_password@db:5432/rte?sslmode=disable
+    depends_on:
+      db:
+        condition: service_healthy
+
   api:
     build: ./api
     environment:
-      PORT: "8080"
+      APP_ENV: local
       CORS_ORIGIN: http://localhost:5173
       DATABASE_URL: postgres://rte:rte_dev_password@db:5432/rte?sslmode=disable
     ports:
@@ -28,6 +38,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
 
   web:
     build:
