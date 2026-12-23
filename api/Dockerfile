@@ -8,6 +8,5 @@ RUN CGO_ENABLED=0 go build -trimpath -o /api .
 
 FROM gcr.io/distroless/static-debian12:nonroot
 COPY --from=build /api /api
-ENV SERVER_HOST=0.0.0.0 SERVER_PORT=8080
 EXPOSE 8080
 ENTRYPOINT ["/api"]

@@ -19,9 +19,8 @@ services:
 
   migrate:
     build: ./api
-    command: ["migrate"]
+    command: ["migrate", "--force"]
     environment:
-      APP_ENV: local
       DATABASE_URL: postgres://rte:rte_dev_password@db:5432/rte?sslmode=disable
     depends_on:
       db:
@@ -30,7 +29,6 @@ services:
   api:
     build: ./api
     environment:
-      APP_ENV: local
       CORS_ORIGIN: http://localhost:5173
       DATABASE_URL: postgres://rte:rte_dev_password@db:5432/rte?sslmode=disable
     ports:
