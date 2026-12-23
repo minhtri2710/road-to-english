@@ -19,7 +19,7 @@ func Lessons(r *web.Request) *web.Response {
 func Lesson(r *web.Request) *web.Response {
 	lesson, ok := services.From(r).Library.Lesson(r.PathValue("id"))
 	if !ok {
-		return web.Abort(http.StatusNotFound)
+		return jsonResponse(http.StatusNotFound, map[string]string{"error": "not found"})
 	}
 	return jsonResponse(http.StatusOK, lesson)
 }

@@ -2,6 +2,8 @@ package handlers
 
 import (
 	"net/http"
+	"net/url"
+	"path"
 	"strings"
 
 	"go.laravel.com/web"
@@ -30,10 +32,26 @@ func CORS(r *web.Request, next web.Next) *web.Response {
 		WithHeader("Access-Control-Allow-Credentials", "true")
 }
 
-// PlainRequest undoes two Laravel conveniences the API never had: it answers a path with a trailing slash as unknown,
-// where Laravel's kernel has already trimmed the slash, and it ignores the Precognition header.
+// PlainRequest keeps net/http's reading of a request where Laravel's differs: a path such as //lessons redirects to its
+// clean form, a trailing slash (which Laravel's kernel has already trimmed from r.URL) makes a path unknown, and the
+// Precognition header means nothing.
 func PlainRequest(r *web.Request, next web.Next) *web.Response {
-	if path, _, _ := strings.Cut(r.RequestURI, "?"); strings.HasSuffix(path, "/") {
+	requested, err := url.ParseRequestURI(r.RequestURI)
+	if err != nil {
+		return web.Abort(http.StatusBadRequest)
+	}
+	sent := requested.EscapedPath()
+	clean := path.Clean("/" + sent)
+	if strings.HasSuffix(sent, "/") && clean != "/" {
+		clean += "/"
+	}
+	if clean != sent {
+		target := url.URL{Path: clean, RawQuery: requested.RawQuery}
+		return (&web.Response{Status: http.StatusTemporaryRedirect, Header: http.Header{}}).
+			WithHeader("Content-Type", "application/json").
+			WithHeader("Location", target.String())
+	}
+	if strings.HasSuffix(sent, "/") {
 		return web.Abort(http.StatusNotFound)
 	}
 	r.Header.Del("Precognition")

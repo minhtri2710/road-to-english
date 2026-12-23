@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log"
 	"net"
 	"net/http"
@@ -14,6 +15,7 @@ import (
 	"time"
 
 	laravel "go.laravel.com"
+	"go.laravel.com/db"
 
 	"app/bootstrap"
 )
@@ -55,6 +57,10 @@ func serve() error {
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	// Laravel connects on first use; a wrong DATABASE_URL should stop the server from starting.
+	if err := db.From(app.Context(ctx)).Pool().PingContext(ctx); err != nil {
+		return fmt.Errorf("connect to database: %w", err)
+	}
 	server := newServer(net.JoinHostPort(cfg.Server.Host, strconv.Itoa(cfg.Server.Port)), app)
 	failed := make(chan error, 1)
 	go func() { failed <- server.ListenAndServe() }()

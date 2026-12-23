@@ -28,6 +28,10 @@ func RenderError(_ *web.Request, res *web.Response, err error) *web.Response {
 	if chosen, ok := errors.AsType[*web.Error](err); ok && chosen.Message != "" {
 		message = chosen.Message
 	}
+	if res.Status == http.StatusNotFound || res.Status == http.StatusMethodNotAllowed {
+		// net/http's router sent this with its own 404 and 405.
+		res.WithHeader("X-Content-Type-Options", "nosniff")
+	}
 	return res.WithBody(jsonResponse(res.Status, map[string]string{"error": message}))
 }
 
