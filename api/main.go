@@ -2,96 +2,21 @@ package main
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
-	"fmt"
-	"io"
 	"log"
-	"mime"
+	"net"
 	"net/http"
 	"os"
+	"os/signal"
+	"strconv"
+	"strings"
+	"syscall"
 	"time"
 
-	"app/internal/library"
-	"app/internal/storage"
+	laravel "go.laravel.com"
+
+	"app/bootstrap"
 )
-
-const defaultCORSOrigin = "http://localhost:5173"
-
-func healthzHandler(w http.ResponseWriter, _ *http.Request) {
-	writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
-}
-
-func newMux(store *library.Store, repo *storage.Repository, now func() time.Time) *http.ServeMux {
-	limiter := newAuthLimiter(now)
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /healthz", healthzHandler)
-	mux.HandleFunc("GET /lessons", func(w http.ResponseWriter, _ *http.Request) {
-		writeJSON(w, http.StatusOK, store.Summaries())
-	})
-	mux.HandleFunc("GET /lessons/{id}", func(w http.ResponseWriter, r *http.Request) {
-		lesson, ok := store.Lesson(r.PathValue("id"))
-		if !ok {
-			writeError(w, http.StatusNotFound, "not found")
-			return
-		}
-		writeJSON(w, http.StatusOK, lesson)
-	})
-	mux.HandleFunc("POST /signup", func(w http.ResponseWriter, r *http.Request) {
-		signupHandler(w, r, repo, limiter)
-	})
-	mux.HandleFunc("POST /login", func(w http.ResponseWriter, r *http.Request) {
-		loginHandler(w, r, repo, limiter)
-	})
-	mux.HandleFunc("POST /logout", func(w http.ResponseWriter, r *http.Request) {
-		logoutHandler(w, r, repo)
-	})
-	mux.Handle("GET /me", authMiddleware(repo, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		meHandler(w, r, repo)
-	})))
-	mux.Handle("POST /sync", authMiddleware(repo, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		syncHandler(w, r, repo)
-	})))
-	return mux
-}
-
-func decodeJSONBody(w http.ResponseWriter, r *http.Request, dst any, maxBytes int64, invalidMessage string) bool {
-	mediaType, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
-	if err != nil || mediaType != "application/json" {
-		writeError(w, http.StatusUnsupportedMediaType, "unsupported media type")
-		return false
-	}
-
-	writeDecodeError := func(err error) {
-		var tooLarge *http.MaxBytesError
-		if errors.As(err, &tooLarge) {
-			writeError(w, http.StatusRequestEntityTooLarge, "request body too large")
-		} else {
-			writeError(w, http.StatusBadRequest, invalidMessage)
-		}
-	}
-	decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBytes))
-	if err := decoder.Decode(dst); err != nil {
-		writeDecodeError(err)
-		return false
-	}
-	var extra any
-	if err := decoder.Decode(&extra); err != io.EOF {
-		writeDecodeError(err)
-		return false
-	}
-	return true
-}
-
-func writeJSON(w http.ResponseWriter, status int, value any) {
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(status)
-	_ = json.NewEncoder(w).Encode(value)
-}
-
-func writeError(w http.ResponseWriter, status int, message string) {
-	writeJSON(w, status, map[string]string{"error": message})
-}
 
 // requestTimeout is 5 s under WriteTimeout so a timed-out handler can still write its error.
 const requestTimeout = 25 * time.Second
@@ -115,38 +40,61 @@ func newServer(addr string, handler http.Handler) *http.Server {
 	}
 }
 
-func run() error {
-	store, err := library.LoadSeed()
+// serve replaces Laravel's serve command, whose server has no read or write timeout.
+func serve() error {
+	app, err := laravel.New(bootstrap.Options())
 	if err != nil {
-		return fmt.Errorf("load lesson library: %w", err)
+		return err
 	}
+	defer app.Close()
 
-	dsn := os.Getenv("DATABASE_URL")
-	if dsn == "" {
+	cfg := app.Config()
+	if cfg.Database.URL == "" {
 		return errors.New("DATABASE_URL must be set")
 	}
-	repo, err := storage.Open(context.Background(), dsn)
-	if err != nil {
-		return fmt.Errorf("open storage: %w", err)
-	}
-	defer repo.Close()
 
-	port := os.Getenv("PORT")
-	if port == "" {
-		port = "8080"
-	}
-	origin := os.Getenv("CORS_ORIGIN")
-	if origin == "" {
-		origin = defaultCORSOrigin
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	server := newServer(net.JoinHostPort(cfg.Server.Host, strconv.Itoa(cfg.Server.Port)), app)
+	failed := make(chan error, 1)
+	go func() { failed <- server.ListenAndServe() }()
+	log.Printf("API server listening on %s", server.Addr)
+	select {
+	case err := <-failed:
+		return err
+	case <-ctx.Done():
 	}
 
-	handler := corsMiddleware(jsonResponseMiddleware(newMux(store, repo, time.Now)), origin)
-	log.Printf("API server listening on :%s", port)
-	return newServer(":"+port, handler).ListenAndServe()
+	// A second signal ends the process at once.
+	stop()
+	deadline, cancel := context.WithTimeout(context.Background(), cfg.Server.ShutdownTimeout)
+	defer cancel()
+	return server.Shutdown(deadline)
+}
+
+// servesHTTP reports whether args run Laravel's serve command, its default when they name no other.
+func servesHTTP(args []string) bool {
+	for _, arg := range args {
+		if arg == "-h" || arg == "-help" || arg == "--help" {
+			return false
+		}
+		if !strings.HasPrefix(arg, "-") {
+			return arg == "serve"
+		}
+	}
+	return true
 }
 
 func main() {
-	if err := run(); err != nil {
+	args := os.Args[1:]
+	if !servesHTTP(args) {
+		laravel.Run(bootstrap.Options())
+		return
+	}
+	if len(args) > 1 || len(args) == 1 && args[0] != "serve" {
+		log.Fatal("serve takes no options: set SERVER_HOST and SERVER_PORT")
+	}
+	if err := serve(); err != nil {
 		log.Fatal(err)
 	}
 }
