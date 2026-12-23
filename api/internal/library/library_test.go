@@ -1,6 +1,9 @@
 package library
 
-import "testing"
+import (
+	"fmt"
+	"testing"
+)
 
 func TestLoadSeed(t *testing.T) {
 	store, err := LoadSeed()
@@ -182,6 +185,53 @@ func TestNewStoreValidation(t *testing.T) {
 			}
 			if store == nil {
 				t.Fatal("NewStore() returned nil store")
+			}
+		})
+	}
+}
+
+func TestNewStoreDialogueQuestionAndPrompt(t *testing.T) {
+	question := func(change func(*Question)) Lesson {
+		q := Question{Text: "Where is she?", VI: "Cô ấy ở đâu?", Choices: []string{"At home", "At work", "At school"}, Answer: 2}
+		change(&q)
+		return Lesson{Question: &q}
+	}
+	speakers := func(speakers ...Speaker) Lesson {
+		var lesson Lesson
+		for i, speaker := range speakers {
+			lesson.Sentences = append(lesson.Sentences, Sentence{ID: fmt.Sprint(i), Text: "Hello.", VI: "Xin chào.", VIStatus: VIStatusDraft, Speaker: speaker})
+		}
+		return lesson
+	}
+
+	tests := []struct {
+		name    string
+		lesson  Lesson
+		wantErr bool
+	}{
+		{name: "none of them", lesson: Lesson{}},
+		{name: "dialogue", lesson: speakers(SpeakerA, SpeakerB)},
+		{name: "unknown speaker", lesson: speakers(SpeakerA, "C"), wantErr: true},
+		{name: "speaker on some sentences", lesson: speakers(SpeakerA, SpeakerB, ""), wantErr: true},
+		{name: "question", lesson: question(func(*Question) {})},
+		{name: "question without text", lesson: question(func(q *Question) { q.Text = "" }), wantErr: true},
+		{name: "question without vi", lesson: question(func(q *Question) { q.VI = "" }), wantErr: true},
+		{name: "two choices", lesson: question(func(q *Question) { q.Choices, q.Answer = q.Choices[:2], 0 }), wantErr: true},
+		{name: "four choices", lesson: question(func(q *Question) { q.Choices = append(q.Choices, "At a shop") }), wantErr: true},
+		{name: "empty choice", lesson: question(func(q *Question) { q.Choices[1] = "" }), wantErr: true},
+		{name: "duplicate choice", lesson: question(func(q *Question) { q.Choices[1] = q.Choices[0] }), wantErr: true},
+		{name: "answer below range", lesson: question(func(q *Question) { q.Answer = -1 }), wantErr: true},
+		{name: "answer above range", lesson: question(func(q *Question) { q.Answer = 3 }), wantErr: true},
+		{name: "prompt", lesson: Lesson{Prompt: &Prompt{Text: "Where do you live?", VI: "Bạn sống ở đâu?"}}},
+		{name: "prompt without text", lesson: Lesson{Prompt: &Prompt{VI: "Bạn sống ở đâu?"}}, wantErr: true},
+		{name: "prompt without vi", lesson: Lesson{Prompt: &Prompt{Text: "Where do you live?"}}, wantErr: true},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			lesson := test.lesson
+			lesson.ID, lesson.Title, lesson.Level, lesson.TargetWPM = "lesson-1", "A Lesson", LevelA1, 80
+			if _, err := NewStore([]Lesson{lesson}); (err != nil) != test.wantErr {
+				t.Fatalf("NewStore() error = %v, want error %v", err, test.wantErr)
 			}
 		})
 	}
