@@ -16,19 +16,19 @@ func createInitialTables(ctx context.Context) error {
 }
 
 var initialTables = []string{
-	`CREATE TABLE users (
+	`CREATE TABLE IF NOT EXISTS users (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     email TEXT UNIQUE NOT NULL,
     password_hash TEXT NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 )`,
-	`CREATE TABLE sessions (
+	`CREATE TABLE IF NOT EXISTS sessions (
     token_hash TEXT PRIMARY KEY,
     user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     expires_at TIMESTAMPTZ NOT NULL
 )`,
-	`CREATE TABLE cards (
+	`CREATE TABLE IF NOT EXISTS cards (
     user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     id TEXT NOT NULL,
     front TEXT NOT NULL,
@@ -41,18 +41,18 @@ var initialTables = []string{
     deleted_at TIMESTAMPTZ NULL,
     PRIMARY KEY (user_id, id)
 )`,
-	`CREATE TABLE practice_days (
+	`CREATE TABLE IF NOT EXISTS practice_days (
     user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     date DATE NOT NULL,
     PRIMARY KEY (user_id, date)
 )`,
-	`CREATE TABLE lesson_completion (
+	`CREATE TABLE IF NOT EXISTS lesson_completion (
     user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     lesson_id TEXT NOT NULL,
     PRIMARY KEY (user_id, lesson_id)
 )`,
 	// One row per lesson with Learn mode progress: the newer updated_at wins a sync, so a Start over carries across devices.
-	`CREATE TABLE learn_progress (
+	`CREATE TABLE IF NOT EXISTS learn_progress (
     user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     lesson_id TEXT NOT NULL,
     passed TEXT[] NOT NULL,
@@ -60,7 +60,7 @@ var initialTables = []string{
     updated_at TIMESTAMPTZ NOT NULL,
     PRIMARY KEY (user_id, lesson_id)
 )`,
-	`CREATE TABLE sync_epochs (
+	`CREATE TABLE IF NOT EXISTS sync_epochs (
     user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
     epoch UUID NOT NULL DEFAULT gen_random_uuid()
 )`,
