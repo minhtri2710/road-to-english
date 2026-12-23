@@ -42,12 +42,14 @@ export default defineConfig({
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: [
     {
-      command: "go -C ../api run .",
+      command: "go -C ../api run . migrate && go -C ../api run .",
       url: `http://localhost:${API_PORT}/healthz`,
       reuseExistingServer: false,
       timeout: 120_000,
       env: {
-        PORT: String(API_PORT),
+        APP_ENV: "testing",
+        SERVER_HOST: "127.0.0.1",
+        SERVER_PORT: String(API_PORT),
         CORS_ORIGIN: `http://localhost:${WEB_PORT}`,
         DATABASE_URL: db.href,
       },
