@@ -13,6 +13,10 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"go.laravel.com/db"
+	"go.laravel.com/db/postgres"
+
+	"app/database/migrations"
 )
 
 // testDSN parses the dedicated test database URL: the rte_test database on loopback, owned by the
@@ -45,9 +49,9 @@ func testDSN(raw string) (*url.URL, error) {
 	return u, nil
 }
 
-// Open creates a fresh rte_case_<random> schema inside the dedicated rte_test database, calls open
-// with a DSN whose search_path is that schema, and returns a pool scoped the same way for direct
-// SQL. The schema is dropped when the test ends, after the repo and pool close.
+// Open creates a fresh rte_case_<random> schema inside the dedicated rte_test database, runs the
+// migrations in it, calls open with a DSN whose search_path is that schema, and returns a pool
+// scoped the same way for direct SQL. The schema is dropped when the test ends, after the repo and pool close.
 func Open(t *testing.T, open func(dsn string)) *pgxpool.Pool {
 	t.Helper()
 	raw := os.Getenv("RTE_TEST_DATABASE_URL")
@@ -97,6 +101,19 @@ func Open(t *testing.T, open func(dsn string)) *pgxpool.Pool {
 		t.Fatalf("create scoped test pool: %v", err)
 	}
 	t.Cleanup(pool.Close)
+	migrate(t, scoped)
 	open(scoped)
 	return pool
+}
+
+func migrate(t *testing.T, dsn string) {
+	t.Helper()
+	conn, err := db.Open(db.Config{URL: dsn}, postgres.Driver)
+	if err != nil {
+		t.Fatalf("open migration connection: %v", err)
+	}
+	defer conn.Close()
+	if _, err := (db.Migrator{DB: conn, Migrations: migrations.All}).Migrate(context.Background()); err != nil {
+		t.Fatalf("migrate test schema: %v", err)
+	}
 }

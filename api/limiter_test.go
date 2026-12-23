@@ -9,6 +9,16 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	"app/internal/auth"
+)
+
+const (
+	ipAttemptLimit     = auth.IPAttemptLimit
+	ipAttemptWindow    = auth.IPAttemptWindow
+	loginFailureLimit  = auth.LoginFailureLimit
+	accountFailureCap  = auth.AccountFailureCap
+	loginFailureWindow = auth.LoginFailureWindow
 )
 
 func doAuthFrom(handler http.Handler, path, body, remoteAddr string, header http.Header) *httptest.ResponseRecorder {
@@ -72,6 +82,18 @@ func TestAuthLimiterPerIP(t *testing.T) {
 	if response := doAuthFrom(api.handler, "/login", `{}`, "198.51.100.7:3001", nil); response.Code != http.StatusBadRequest {
 		t.Fatalf("request at window end status = %d, want 400", response.Code)
 	}
+}
+
+func TestAuthLimiterFullIPMapFailsClosedOverHTTP(t *testing.T) {
+	api := newTestAPIWithClock(t, newTestClock(time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)))
+	const fullMap = 10000 // limiterMaxEntries in internal/auth
+	for i := 0; i < fullMap; i++ {
+		remoteAddr := "10.0." + strconv.Itoa(i/256) + "." + strconv.Itoa(i%256) + ":1000"
+		if response := doAuthFrom(api.handler, "/login", `{}`, remoteAddr, nil); response.Code != http.StatusBadRequest {
+			t.Fatalf("request %d status = %d, want 400", i, response.Code)
+		}
+	}
+	assertTooManyAttempts(t, doAuthFrom(api.handler, "/login", `{}`, "203.0.113.1:1000", nil), 60)
 }
 
 func TestAuthLimiterKeysIPv6By64(t *testing.T) {
@@ -229,93 +251,6 @@ func TestAuthLimiterSuccessReturnsOnlyItsAccountSlot(t *testing.T) {
 	assertTooManyAttempts(t, doAuthFrom(api.handler, "/login", `{"email":"a@example.com","password":"correct password"}`, "203.0.113.3:1000", nil), 900)
 }
 
-func TestAuthLimiterMapCapacityPolicies(t *testing.T) {
-	clock := newTestClock(time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC))
-	fill := func(windows map[string]*limitWindow, start time.Time) {
-		for i := 0; i < limiterMaxEntries; i++ {
-			windows["filler-"+strconv.Itoa(i)] = &limitWindow{start: start, count: 1}
-		}
-	}
-	request := httptest.NewRequest(http.MethodPost, "/login", nil)
-	request.RemoteAddr = "203.0.113.1:1000"
-
-	t.Run("live IP entries fail closed", func(t *testing.T) {
-		limiter := newAuthLimiter(clock.Now)
-		fill(limiter.ips, clock.Now())
-		recorder := httptest.NewRecorder()
-		if limiter.allowIP(recorder, request) {
-			t.Fatal("allowIP() admitted a new IP with a full live map")
-		}
-		assertTooManyAttempts(t, recorder, 60)
-	})
-
-	t.Run("live pair entries fail open", func(t *testing.T) {
-		limiter := newAuthLimiter(clock.Now)
-		fill(limiter.pairs, clock.Now())
-		reserved, ok := limiter.allowAccount(httptest.NewRecorder(), request, "fresh@example.com")
-		if !ok || reserved.pair != nil || reserved.account == nil || reserved.account.count != 1 {
-			t.Fatalf("reservation = %#v, allowed = %v; want pair skipped and account counted", reserved, ok)
-		}
-		limiter.clearFailures(request, "fresh@example.com", reserved)
-		if reserved.account.count != 0 {
-			t.Fatalf("account count after success = %d, want 0", reserved.account.count)
-		}
-	})
-
-	t.Run("live account entries fail open", func(t *testing.T) {
-		limiter := newAuthLimiter(clock.Now)
-		fill(limiter.accounts, clock.Now())
-		other := limiter.accounts["filler-0"]
-		reserved, ok := limiter.allowAccount(httptest.NewRecorder(), request, "second@example.com")
-		if !ok || reserved.account != nil {
-			t.Fatalf("full account map: allowed = %v, reservation = %#v; want allowed with no account reservation", ok, reserved)
-		}
-		limiter.clearFailures(request, "second@example.com", reserved)
-		if other.count != 1 {
-			t.Fatalf("an unrecorded reservation changed another account: count %d", other.count)
-		}
-	})
-
-	t.Run("expired IP entries are swept and admit", func(t *testing.T) {
-		limiter := newAuthLimiter(clock.Now)
-		fill(limiter.ips, clock.Now().Add(-ipAttemptWindow))
-		if !limiter.allowIP(httptest.NewRecorder(), request) {
-			t.Fatal("allowIP() refused after all full-map entries expired")
-		}
-		if _, exists := limiter.ips["filler-0"]; exists {
-			t.Fatal("expired filler entry remains after admit sweep")
-		}
-		if limiter.ips[ipKey(request)] == nil {
-			t.Fatal("new IP entry was not admitted after the sweep")
-		}
-	})
-}
-
-func TestAuthLimiterSuccessDoesNotReturnASlotFromAnExpiredWindow(t *testing.T) {
-	clock := newTestClock(time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC))
-	limiter := newAuthLimiter(clock.Now)
-	req := httptest.NewRequest(http.MethodPost, "/login", nil)
-	req.RemoteAddr = "203.0.113.1:1000"
-	stale, ok := limiter.allowAccount(httptest.NewRecorder(), req, "a@example.com")
-	if !ok {
-		t.Fatal("first attempt refused")
-	}
-	clock.Advance(loginFailureWindow)
-	other := httptest.NewRequest(http.MethodPost, "/login", nil)
-	other.RemoteAddr = "203.0.113.2:1000"
-	fresh, ok := limiter.allowAccount(httptest.NewRecorder(), other, "a@example.com")
-	if !ok || fresh.account == stale.account {
-		t.Fatal("second attempt did not start a new account window")
-	}
-	limiter.clearFailures(req, "a@example.com", stale)
-	if stale.account.count != 1 {
-		t.Fatalf("stale window count = %d, want 1: a stale reservation was returned", stale.account.count)
-	}
-	if fresh.account.count != 1 {
-		t.Fatalf("new window count = %d, want 1: a stale reservation was returned to it", fresh.account.count)
-	}
-}
-
 func TestLoginServerErrorReleasesItsReservation(t *testing.T) {
 	api := newTestAPI(t)
 	signupForSync(t, api, "outage@example.com")
@@ -337,39 +272,5 @@ func TestLoginServerErrorReleasesItsReservation(t *testing.T) {
 	}
 	if code := login(context.Background(), 100, "wrong password"); code != http.StatusUnauthorized {
 		t.Fatalf("wrong password after outage status = %d, want 401: server errors counted as failed logins", code)
-	}
-}
-
-func TestAuthLimiterReleaseReturnsBothSlots(t *testing.T) {
-	clock := newTestClock(time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC))
-	limiter := newAuthLimiter(clock.Now)
-	req := httptest.NewRequest(http.MethodPost, "/login", nil)
-	req.RemoteAddr = "203.0.113.1:1000"
-	pairs := func() int { return limiter.pairs[pairKey(req, "a@example.com")].count }
-	accounts := func() int { return limiter.accounts["a@example.com"].count }
-	if _, ok := limiter.allowAccount(httptest.NewRecorder(), req, "a@example.com"); !ok {
-		t.Fatal("first attempt refused")
-	}
-	reserved, ok := limiter.allowAccount(httptest.NewRecorder(), req, "a@example.com")
-	if !ok {
-		t.Fatal("second attempt refused")
-	}
-	limiter.release(req, "a@example.com", reserved)
-	if pairs() != 1 || accounts() != 1 {
-		t.Fatalf("after release pair = %d, account = %d; want 1 and 1", pairs(), accounts())
-	}
-
-	stale, ok := limiter.allowAccount(httptest.NewRecorder(), req, "a@example.com")
-	if !ok {
-		t.Fatal("third attempt refused")
-	}
-	clock.Advance(loginFailureWindow)
-	fresh, ok := limiter.allowAccount(httptest.NewRecorder(), req, "a@example.com")
-	if !ok || fresh.pair == stale.pair || fresh.account == stale.account {
-		t.Fatal("attempt after expiry did not start new windows")
-	}
-	limiter.release(req, "a@example.com", stale)
-	if fresh.pair.count != 1 || fresh.account.count != 1 {
-		t.Fatalf("new windows pair = %d, account = %d; want 1 and 1: a stale release lowered them", fresh.pair.count, fresh.account.count)
 	}
 }
