@@ -18,7 +18,7 @@ async function save(card: NewCard, now: Date, rating?: Rating.Good | Rating.Agai
       return;
     }
     const current = stored ?? createCard(card, now);
-    const next = rating === undefined ? current : reviewCard(current, rating, now);
+    const next = rating === undefined ? current : reviewCard(current, rating, now, true);
     await tx.store.put({ ...next, dirty: true });
     await tx.done;
     notifyLocalMutation();
@@ -37,5 +37,5 @@ export function queueMissed(card: NewCard, now: Date): Promise<void> {
 }
 
 export function isMastered(card: VocabCard): boolean {
-  return card.deletedAt === null && card.fsrs.state === State.Review && card.fsrs.elapsed_days >= 1;
+  return card.deletedAt === null && card.fsrs.state === State.Review && card.fsrs.reps >= 2 && card.fsrs.elapsed_days >= 1;
 }
