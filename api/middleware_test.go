@@ -123,3 +123,36 @@ func TestCORSExposesRetryAfter(t *testing.T) {
 		})
 	}
 }
+
+func TestUncleanPathRedirects(t *testing.T) {
+	api := newTestAPI(t)
+	req := httptest.NewRequest(http.MethodGet, "/healthz", nil)
+	req.RequestURI = "//lessons?a=1"
+	recorder := httptest.NewRecorder()
+	api.handler.ServeHTTP(recorder, req)
+	if location := recorder.Header().Get("Location"); recorder.Code != http.StatusTemporaryRedirect || location != "/lessons?a=1" {
+		t.Fatalf("status = %d, Location = %q; want 307 to /lessons?a=1", recorder.Code, location)
+	}
+}
+
+func TestLaravelRequestConveniencesAreOff(t *testing.T) {
+	api := newTestAPI(t)
+	for _, test := range []struct {
+		name, path, precognition string
+		status                   int
+	}{
+		{"trailing slash", "/lessons/", "", http.StatusNotFound},
+		{"trailing slash before a query", "/healthz/?a=1", "", http.StatusNotFound},
+		{"precognition header", "/healthz", "true", http.StatusOK},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			req := httptest.NewRequest(http.MethodGet, test.path, nil)
+			req.Header.Set("Precognition", test.precognition)
+			recorder := httptest.NewRecorder()
+			api.handler.ServeHTTP(recorder, req)
+			if recorder.Code != test.status {
+				t.Fatalf("status = %d, want %d; body = %s", recorder.Code, test.status, recorder.Body)
+			}
+		})
+	}
+}
