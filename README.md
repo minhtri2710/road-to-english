@@ -58,7 +58,7 @@ Requirements: Go 1.27 or newer, Node with pnpm, and Docker.
 
    Open http://localhost:5173.
 
-The schema is made of the migrations in `api/database/migrations`; run `go -C api run . migrate` after a schema change. A database created before these migrations existed has to be recreated once: `docker compose -f api/compose.yaml down -v` for the dev database (`docker compose down -v` for the one-command stack), and a stop and start for the test database.
+The schema is made of the migrations in `api/database/migrations`; run `go -C api run . migrate` after a schema change.
 
 ## Checks
 
