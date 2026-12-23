@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/road-to-english/api/internal/auth"
-	"github.com/road-to-english/api/internal/storage"
+	"app/internal/auth"
+	"app/internal/storage"
 )
 
 const sessionCookieName = "session"

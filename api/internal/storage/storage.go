@@ -16,7 +16,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/road-to-english/api/internal/auth"
+	"app/internal/auth"
 )
 
 //go:embed schema.sql

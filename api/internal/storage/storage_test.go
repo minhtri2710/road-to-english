@@ -16,7 +16,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/road-to-english/api/internal/testdb"
+	"app/internal/testdb"
 )
 
 func newTestRepo(t *testing.T) *Repository {

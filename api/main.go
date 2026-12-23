@@ -12,8 +12,8 @@ import (
 	"os"
 	"time"
 
-	"github.com/road-to-english/api/internal/library"
-	"github.com/road-to-english/api/internal/storage"
+	"app/internal/library"
+	"app/internal/storage"
 )
 
 const defaultCORSOrigin = "http://localhost:5173"

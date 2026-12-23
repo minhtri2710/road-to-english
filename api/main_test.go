@@ -17,11 +17,11 @@ import (
 	"testing"
 	"time"
 
+	"app/internal/auth"
+	"app/internal/library"
+	"app/internal/storage"
+	"app/internal/testdb"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/road-to-english/api/internal/auth"
-	"github.com/road-to-english/api/internal/library"
-	"github.com/road-to-english/api/internal/storage"
-	"github.com/road-to-english/api/internal/testdb"
 )
 
 type testAPI struct {
