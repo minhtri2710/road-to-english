@@ -190,6 +190,7 @@ function AppViews() {
 
   const detailProps = {
     onBack: () => navigate({ view: "library" }, lessonId(route)),
+    cards: deck.cards,
     savedCardIds: deck.savedCardIds,
     addCard: deck.addCard,
     removeCard: deck.removeCard,
@@ -278,6 +279,7 @@ function AppViews() {
                   )}
                   onSelect={(id) => navigate({ view: "lesson", id })}
                   completedLessons={progress.completedLessons}
+                  masteredByLesson={deck.masteredByLesson}
                   takeFocus={takeReturnFocus}
                   focusHeading={focusHeading}
                   onSettled={onLibrarySettled}
@@ -310,6 +312,7 @@ function AppViews() {
                     onDelete={(lesson) => void deleteLesson(lesson)}
                     deleteFailedId={deleteFailedId}
                     completedLessons={progress.completedLessons}
+                    masteredByLesson={deck.masteredByLesson}
                     takeFocus={takeReturnFocus}
                     onCreateLesson={() => navigate({ view: "manage" }, IMPORT_TITLE)}
                   />
