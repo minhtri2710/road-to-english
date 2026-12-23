@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { onRecallChange } from "../lib/recall";
 import {
   createCard,
   deleteCard,
@@ -53,6 +54,7 @@ export function useVocabDeck() {
 
   useEffect(() => {
     void refresh();
+    return onRecallChange(refresh);
   }, [refresh]);
 
   // Cards that became due while the tab was hidden or unfocused show up on return.
@@ -143,5 +145,5 @@ export function useVocabDeck() {
 
   const nextDueInMinutes = nextDueTime === null ? null : Math.ceil((nextDueTime - now.getTime()) / 60_000);
 
-  return { due, nextDueInMinutes, savedCardIds, loading, error, addCard, removeCard, undoRemove, review, reload: refresh };
+  return { cards, due, nextDueInMinutes, savedCardIds, loading, error, addCard, removeCard, undoRemove, review, reload: refresh };
 }
