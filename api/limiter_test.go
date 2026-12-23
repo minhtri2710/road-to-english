@@ -84,6 +84,17 @@ func TestAuthLimiterPerIP(t *testing.T) {
 	}
 }
 
+func TestAuthLimiterFullIPMapFailsClosedOverHTTP(t *testing.T) {
+	api := newTestAPIWithClock(t, newTestClock(time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)))
+	for i := 0; i < auth.LimiterMaxEntries; i++ {
+		remoteAddr := "10.0." + strconv.Itoa(i/256) + "." + strconv.Itoa(i%256) + ":1000"
+		if response := doAuthFrom(api.handler, "/login", `{}`, remoteAddr, nil); response.Code != http.StatusBadRequest {
+			t.Fatalf("request %d status = %d, want 400", i, response.Code)
+		}
+	}
+	assertTooManyAttempts(t, doAuthFrom(api.handler, "/login", `{}`, "203.0.113.1:1000", nil), 60)
+}
+
 func TestAuthLimiterKeysIPv6By64(t *testing.T) {
 	api := newTestAPI(t)
 	allow := func(remoteAddr string) int {

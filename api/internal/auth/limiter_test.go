@@ -42,7 +42,7 @@ func assertTooManyAttempts(t *testing.T, err error, maxRetryAfter int) {
 func TestAuthLimiterMapCapacityPolicies(t *testing.T) {
 	clock := newTestClock(time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC))
 	fill := func(windows map[string]*limitWindow, start time.Time) {
-		for i := 0; i < limiterMaxEntries; i++ {
+		for i := 0; i < LimiterMaxEntries; i++ {
 			windows["filler-"+strconv.Itoa(i)] = &limitWindow{start: start, count: 1}
 		}
 	}

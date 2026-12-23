@@ -16,7 +16,7 @@ const (
 	LoginFailureLimit  = 10
 	AccountFailureCap  = 100
 	LoginFailureWindow = 15 * time.Minute
-	limiterMaxEntries  = 10000
+	LimiterMaxEntries  = 10000
 )
 
 type limitWindow struct {
@@ -49,13 +49,13 @@ func current(windows map[string]*limitWindow, key string, length time.Duration, 
 
 // admit starts a window for key, sweeping expired entries when the map is full. It fails closed when every entry is live.
 func admit(windows map[string]*limitWindow, key string, length time.Duration, now time.Time) *limitWindow {
-	if len(windows) >= limiterMaxEntries {
+	if len(windows) >= LimiterMaxEntries {
 		for other, entry := range windows {
 			if !now.Before(entry.start.Add(length)) {
 				delete(windows, other)
 			}
 		}
-		if len(windows) >= limiterMaxEntries {
+		if len(windows) >= LimiterMaxEntries {
 			return nil
 		}
 	}
