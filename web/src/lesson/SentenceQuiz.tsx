@@ -8,6 +8,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import * as stylex from "@stylexjs/stylex";
 
 import { Status } from "../components/feedback";
+import { IconLabel } from "../components/icons";
 import { sharedStyles } from "../components/styles";
 import type { PracticeMode } from "../lib/progress";
 import { blankFor, blankMatches, diffWords, endingHints, hintFor, wordBank, type WordDiff } from "../lib/dictation";
@@ -25,6 +26,33 @@ const nudgeAnimation = stylex.keyframes({
 });
 
 const styles = stylex.create({
+  // Play takes its own width beside a mouse, and the card's width under a thumb.
+  play: {
+    alignSelf: { default: "flex-start", "@media (max-width: 480px)": "stretch" },
+  },
+  // The answer and Check on one row; phones stack them.
+  answerRow: {
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: "var(--spacing-2)",
+  },
+  answerInput: {
+    flex: { default: "1 1 12rem", "@media (max-width: 480px)": "1 1 100%" },
+    width: "auto",
+    minWidth: 0,
+  },
+  bank: {
+    flexBasis: "100%",
+  },
+  check: {
+    flexGrow: { default: 0, "@media (max-width: 480px)": 1 },
+    minWidth: "6rem",
+  },
+  hint: {
+    alignSelf: "flex-start",
+    marginInlineStart: "calc(-1 * var(--spacing-3))",
+  },
   result: {
     display: "inline-flex",
     alignItems: "center",
@@ -52,6 +80,7 @@ const styles = stylex.create({
     animationIterationCount: 1,
   },
   wordCorrect: {
+    "--color-text-primary": "var(--color-success)",
     color: "var(--color-success)",
   },
   wordFeedback: {
@@ -203,7 +232,9 @@ function PlayButton({ text, targetWpm, speed, stopMedia }: Omit<QuizProps, "id" 
     <>
       <Button
         label={t("Play")}
+        children={<IconLabel icon="listen">{t("Play")}</IconLabel>}
         variant="secondary"
+        xstyle={styles.play}
         isDisabled={!supported}
         onClick={() => {
           stopMedia();
@@ -251,19 +282,21 @@ function AnswerForm({
             {label}
           </Text>
         </label>
-        <input
-          ref={inputRef}
-          id={id}
-          className={stylex.props(sharedStyles.dictationInput).className}
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          autoComplete="off"
-          autoCorrect="off"
-          autoCapitalize="off"
-          spellCheck={false}
-        />
-        {children}
-        <Button label={t("Check")} variant="primary" type="submit" />
+        <div className={stylex.props(styles.answerRow).className}>
+          <input
+            ref={inputRef}
+            id={id}
+            className={stylex.props(sharedStyles.dictationInput, styles.answerInput).className}
+            value={value}
+            onChange={(event) => onChange(event.target.value)}
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="off"
+            spellCheck={false}
+          />
+          {children && <div className={stylex.props(styles.bank).className}>{children}</div>}
+          <Button label={t("Check")} variant="primary" type="submit" xstyle={styles.check} />
+        </div>
       </VStack>
     </form>
   );
@@ -309,6 +342,7 @@ export function SentenceDictation({ id, text, notes, targetWpm, speed, practice,
       <Button
         label={showHint ? t("Hide hint") : t("Show hint")}
         variant="ghost"
+        xstyle={styles.hint}
         aria-expanded={showHint}
         aria-controls={hintId}
         onClick={() => setShowHint((shown) => !shown)}
@@ -328,7 +362,7 @@ export function SentenceDictation({ id, text, notes, targetWpm, speed, practice,
           />
         )}
       </Status>
-      {checked !== null && <Button label={t("Try again")} variant="ghost" onClick={tryAgain} />}
+      {checked !== null && <Button label={t("Try again")} variant="secondary" xstyle={sharedStyles.viewToggle} onClick={tryAgain} />}
     </VStack>
   );
 }
@@ -378,7 +412,7 @@ export function SentenceBlank({
 
   return (
     <VStack gap={1}>
-      <Text as="p">
+      <Text as="p" type="reading">
         {parts.map((part, i) =>
           i === index ? (
             <Fragment key={i}>
@@ -434,7 +468,7 @@ export function SentenceBlank({
           </Text>
         )}
       </Status>
-      {correct !== null && <Button label={t("Try again")} variant="ghost" onClick={tryAgain} />}
+      {correct !== null && <Button label={t("Try again")} variant="secondary" xstyle={sharedStyles.viewToggle} onClick={tryAgain} />}
     </VStack>
   );
 }

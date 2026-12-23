@@ -23,7 +23,7 @@ const styles = stylex.create({
   active: {
     boxShadow: "0 0 0 2px var(--color-accent)",
   },
-  // The card's top row: the sentence's number, as the design's transcript timestamps, and the Text toggle.
+  // The card's top row: the sentence's number, as the design's transcript timestamps, then Save and the Text toggle.
   header: {
     display: "flex",
     alignItems: "center",
@@ -37,13 +37,13 @@ const styles = stylex.create({
     color: "var(--color-text-secondary)",
     fontVariantNumeric: "tabular-nums",
   },
-  // Text-only buttons at a row's edge, shifted by their padding so their labels line up with the text.
-  flushEnd: {
+  // Text-only buttons at the row's end, shifted by their padding so the last label lines up with the card's edge.
+  headerActions: {
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "center",
+    justifyContent: "flex-end",
     marginInlineEnd: "calc(-1 * var(--spacing-3))",
-  },
-  flushStart: {
-    alignSelf: "flex-start",
-    marginInlineStart: "calc(-1 * var(--spacing-3))",
   },
 });
 
@@ -118,6 +118,22 @@ export function SentenceCard({
 }: SentenceCardProps) {
   const t = useT();
   const showText = showTranscript && !textHidden;
+  const number = (
+    <span aria-hidden="true" className={stylex.props(styles.number).className}>
+      {String(data.sentences.indexOf(sentence) + 1).padStart(2, "0")}
+    </span>
+  );
+  const save = (
+    <SaveToReview
+      card={sentenceCard(data.id, sentence)}
+      label={t("Save to review")}
+      saved={savedCardIds.has(cardId(sentenceCard(data.id, sentence).source))}
+      addCard={addCard}
+      removeCard={removeCard}
+      undoRemove={undoRemove}
+      compact
+    />
+  );
   return (
     <Card padding={3} xstyle={[sharedStyles.sentence, active && styles.active]} data-active={active || undefined}>
       {sentence.cue && (
@@ -137,17 +153,17 @@ export function SentenceCard({
       {mode === "shadow" ? (
         <VStack gap={1}>
           <div className={stylex.props(styles.header).className}>
-            <span aria-hidden="true" className={stylex.props(styles.number).className}>
-              {String(data.sentences.indexOf(sentence) + 1).padStart(2, "0")}
-            </span>
-            <Button
-              label={t("Text")}
-              variant="ghost"
-              size="sm"
-              xstyle={styles.flushEnd}
-              aria-pressed={!textHidden}
-              onClick={() => setTextHidden(sentence.id, !textHidden)}
-            />
+            {number}
+            <div className={stylex.props(styles.headerActions).className}>
+              {save}
+              <Button
+                label={t("Text")}
+                variant="ghost"
+                size="sm"
+                aria-pressed={!textHidden}
+                onClick={() => setTextHidden(sentence.id, !textHidden)}
+              />
+            </div>
           </div>
           {showText && (
             <SentenceWords
@@ -209,23 +225,13 @@ export function SentenceCard({
             pronunciationCheck={pronunciationCheck}
             stopMedia={stopMedia}
           />
-          <div className={stylex.props(styles.flushStart).className}>
-            <SaveToReview
-              card={sentenceCard(data.id, sentence)}
-              label={t("Save to review")}
-              saved={savedCardIds.has(cardId(sentenceCard(data.id, sentence).source))}
-              addCard={addCard}
-              removeCard={removeCard}
-              undoRemove={undoRemove}
-              compact
-            />
-          </div>
         </VStack>
       ) : (
         <VStack gap={1}>
-          <span aria-hidden="true" className={stylex.props(styles.number).className}>
-            {String(data.sentences.indexOf(sentence) + 1).padStart(2, "0")}
-          </span>
+          <div className={stylex.props(styles.header).className}>
+            {number}
+            <div className={stylex.props(styles.headerActions).className}>{save}</div>
+          </div>
           {mode === "dictation" ? (
             <SentenceDictation
               id={sentence.id}
@@ -249,17 +255,6 @@ export function SentenceCard({
               lessonWords={bankWords}
             />
           )}
-          <div className={stylex.props(styles.flushStart).className}>
-            <SaveToReview
-              card={sentenceCard(data.id, sentence)}
-              label={t("Save to review")}
-              saved={savedCardIds.has(cardId(sentenceCard(data.id, sentence).source))}
-              addCard={addCard}
-              removeCard={removeCard}
-              undoRemove={undoRemove}
-              compact
-            />
-          </div>
         </VStack>
       )}
     </Card>

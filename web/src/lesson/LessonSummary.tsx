@@ -5,15 +5,44 @@ import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
+import * as stylex from "@stylexjs/stylex";
 
 import type { Lesson } from "../api/lessons";
 import { Alert } from "../components/feedback";
 import { MilestoneMark } from "../components/MilestoneMark";
+import { sharedStyles } from "../components/styles";
 import { useLessons } from "../hooks/lessons";
 import { filterByLevel, type LevelFilter } from "../hooks/useLevelFilter";
 import { cardId, type NewCard, type VocabCard } from "../lib/vocab";
 import { SaveToReview } from "./WordPanel";
 import { useT } from "../i18n";
+
+const styles = stylex.create({
+  title: {
+    display: "flex",
+    alignItems: "center",
+    gap: "var(--spacing-2)",
+  },
+  missedWords: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 12rem), 1fr))",
+    columnGap: "var(--spacing-5)",
+    margin: 0,
+    padding: 0,
+    listStyle: "none",
+  },
+  missedWord: {
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "center",
+    justifyContent: "space-between",
+    minWidth: 0,
+    overflowWrap: "anywhere",
+    borderBottomWidth: "1px",
+    borderBottomStyle: "solid",
+    borderBottomColor: "var(--color-border)",
+  },
+});
 
 // The list the learner came from: the library under its level filter, or their own lessons.
 export type LessonSource = { view: "lesson"; levelFilter: LevelFilter } | { view: "my"; lessons: Lesson[] };
@@ -58,8 +87,8 @@ export function LessonSummary({
   const t = useT();
   const heading = useRef<HTMLHeadingElement>(null);
   return (
-    <VStack as="section" gap={2} aria-labelledby="lesson-summary">
-      <Heading id="lesson-summary" level={2} ref={heading} tabIndex={-1}>
+    <VStack as="section" gap={3} xstyle={sharedStyles.sentence} aria-labelledby="lesson-summary">
+      <Heading id="lesson-summary" level={2} ref={heading} tabIndex={-1} xstyle={styles.title}>
         <MilestoneMark />
         {t("Lesson complete")}
       </Heading>
@@ -80,24 +109,22 @@ export function LessonSummary({
           <Heading id="missed-words" level={3}>
             {t("Missed words")}
           </Heading>
-          <VStack as="ul" gap={1} aria-labelledby="missed-words">
+          <ul aria-labelledby="missed-words" className={stylex.props(styles.missedWords).className}>
             {missed.map((card) => (
-              <li key={card.source.word}>
-                <HStack gap={1} align="center">
-                  <Text weight="semibold">{card.front}</Text>
-                  <SaveToReview
-                    card={card}
-                    label={t("Save")}
-                    word={card.front}
-                    saved={savedCardIds.has(cardId(card.source))}
-                    addCard={addCard}
-                    removeCard={removeCard}
-                    undoRemove={undoRemove}
-                  />
-                </HStack>
+              <li key={card.source.word} className={stylex.props(styles.missedWord).className}>
+                <Text weight="semibold">{card.front}</Text>
+                <SaveToReview
+                  card={card}
+                  label={t("Save")}
+                  word={card.front}
+                  saved={savedCardIds.has(cardId(card.source))}
+                  addCard={addCard}
+                  removeCard={removeCard}
+                  undoRemove={undoRemove}
+                />
               </li>
             ))}
-          </VStack>
+          </ul>
         </VStack>
       )}
       {due !== null && due > 0 && (
@@ -108,7 +135,7 @@ export function LessonSummary({
           <Button label={t("Review now")} variant="secondary" onClick={onReview} />
         </HStack>
       )}
-      <HStack gap={1}>
+      <HStack gap={2} wrap="wrap">
         {source.view === "lesson" ? (
           <LibraryNextLesson lessonId={lessonId} levelFilter={source.levelFilter} openLesson={openLesson} />
         ) : (

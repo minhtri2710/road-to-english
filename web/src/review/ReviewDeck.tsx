@@ -12,6 +12,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import * as stylex from "@stylexjs/stylex";
 
 import { Alert, Status } from "../components/feedback";
+import { IconLabel } from "../components/icons";
 import { tr, useT } from "../i18n";
 import { sharedStyles } from "../components/styles";
 import { useSayIt } from "../hooks/useSayIt";
@@ -60,6 +61,12 @@ const styles = stylex.create({
     borderColor: "var(--color-border)",
     borderRadius: "var(--radius-element)",
     backgroundColor: "var(--color-background-surface)",
+  },
+  emptyArt: {
+    flexShrink: 0,
+  },
+  endMessage: {
+    minWidth: 0,
   },
   breakdown: {
     display: "grid",
@@ -197,7 +204,7 @@ function stopListening() {
 // aria-keyshortcuts carries it for assistive tech.
 function hint(keys: string) {
   return (
-    <span aria-hidden="true">
+    <span aria-hidden="true" {...stylex.props(sharedStyles.keyHint)}>
       <Kbd keys={keys} />
     </span>
   );
@@ -217,6 +224,18 @@ function CardBack({ card }: { card: VocabCard }) {
       <span lang="vi">{split.vi}</span>
       {split.after !== "" && <span lang="en">{split.after}</span>}
     </>
+  );
+}
+
+// A stack of cards, the top one marked with the app's listen-then-speak bars.
+function EmptyDeckArt() {
+  return (
+    <svg width="96" height="80" viewBox="0 0 96 80" fill="none" strokeWidth="2" strokeLinecap="round" aria-hidden="true" {...stylex.props(styles.emptyArt)}>
+      <rect x="26" y="8" width="56" height="44" rx="7" transform="rotate(9 54 30)" fill="var(--rte-color-speak-muted)" stroke="var(--rte-color-speak)" />
+      <rect x="12" y="20" width="60" height="46" rx="7" fill="var(--color-background-surface)" stroke="var(--color-accent)" />
+      <path d="M27 38v10M35 33v20" stroke="var(--color-accent)" strokeWidth="4" />
+      <path d="M43 36v14M51 40v6" stroke="var(--rte-color-speak)" strokeWidth="4" />
+    </svg>
   );
 }
 
@@ -341,9 +360,12 @@ export function ReviewDeck({
       <VStack gap={2} xstyle={recapTotal === 0 ? sharedStyles.panel : undefined}>
         {rateErrorLine}
         {recapTotal === 0 ? (
-          <Text as="p" ref={promptRef} tabIndex={-1}>
-            {endMessage}
-          </Text>
+          <HStack gap={4} vAlign="center">
+            <EmptyDeckArt />
+            <Text as="p" ref={promptRef} tabIndex={-1} xstyle={styles.endMessage}>
+              {endMessage}
+            </Text>
+          </HStack>
         ) : (
           <Card padding={3} xstyle={styles.summaryCard}>
             <VStack gap={2}>
@@ -478,12 +500,18 @@ export function ReviewDeck({
         onKeyDown={onKeyDown}
       >
         <VStack gap={2}>
-          <Text as="p" weight="semibold" ref={promptRef} tabIndex={-1}>
+          <Text as="p" type="reading" weight="semibold" ref={promptRef} tabIndex={-1}>
             {listenFirst && !showAnswer ? t("Listen and recall the card.") : <SpokenText text={card.front} charIndex={spokenWord?.surface === "card" && spokenWord.cardTurn === cardTurn ? spokenWord.charIndex : null} lang={card.source.lessonId.startsWith("user-") ? undefined : "en"} />}
           </Text>
           {canSpeak && (
             <HStack gap={1} vAlign="center">
-              <Button label={t("Listen")} variant="secondary" aria-keyshortcuts="R" onClick={() => startListening(card.front, "card")} />
+              <Button
+                label={t("Listen")}
+                children={<IconLabel icon="listen">{t("Listen")}</IconLabel>}
+                variant="secondary"
+                aria-keyshortcuts="R"
+                onClick={() => startListening(card.front, "card")}
+              />
               {hint("r")}
             </HStack>
           )}

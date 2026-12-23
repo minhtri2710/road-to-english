@@ -12,6 +12,7 @@ import { sharedStyles } from "../components/styles";
 import { useT } from "../i18n";
 import { diffWords } from "../lib/dictation";
 import { lookupWord } from "../lib/dictionary";
+import { hasLessonArt, LessonArt } from "../library/LessonArt";
 import { PASS_SCORE, wordLevel, type ShadowScore, type WordLevel } from "../lib/shadowScore";
 import { splitWords } from "../lib/words";
 
@@ -83,6 +84,14 @@ const styles = stylex.create({
     borderColor: "#4FC3CC",
     backgroundColor: "#4FC3CC",
     color: "#0A0C0F",
+  },
+  // The lesson's drawing in the space above the caption; phones keep that space for the words.
+  art: {
+    display: { default: "block", "@media (max-width: 480px)": "none" },
+    alignSelf: "center",
+    width: "80px",
+    height: "80px",
+    color: "#4FC3CC",
   },
   caption: {
     alignSelf: "center",
@@ -307,6 +316,7 @@ export function LearnStage({
   speed,
   setSpeed,
   vi,
+  lessonId,
   children,
 }: {
   position: string;
@@ -315,6 +325,7 @@ export function LearnStage({
   setSpeed: (speed: string) => void;
   // The sentence's Vietnamese, while it is shown.
   vi: string | null;
+  lessonId: string;
   // The sentence's words, which the learner can tap.
   children: ReactNode;
 }) {
@@ -342,6 +353,7 @@ export function LearnStage({
           ))}
         </div>
       </div>
+      {hasLessonArt(lessonId) && <LessonArt id={lessonId} className={stylex.props(styles.art).className} />}
       <div className={stylex.props(styles.caption).className}>
         {children}
         {vi && (

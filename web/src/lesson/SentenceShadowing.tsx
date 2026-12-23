@@ -10,6 +10,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import * as stylex from "@stylexjs/stylex";
 
 import { Status } from "../components/feedback";
+import { IconLabel } from "../components/icons";
 import { sharedStyles } from "../components/styles";
 import { registerRecordingAudio, type StopMedia } from "../hooks/usePracticeMedia";
 import { recordingSupported, useRecorder } from "../hooks/useRecorder";
@@ -221,6 +222,7 @@ export function SentenceShadowing({
       <HStack gap={1} xstyle={sharedStyles.shadowingControls}>
         <Button
           label={t("Listen")}
+          children={<IconLabel icon="listen">{t("Listen")}</IconLabel>}
           variant="primary"
           data-shortcut="listen"
           isDisabled={!canSpeak || listening}
@@ -234,6 +236,7 @@ export function SentenceShadowing({
         />
         <ToggleButton
           label={t("Loop")}
+          children={<IconLabel icon="loop">{t("Loop")}</IconLabel>}
           isPressed={looping}
           isDisabled={!canSpeak || listening}
           onClick={() => {
@@ -253,10 +256,12 @@ export function SentenceShadowing({
             xstyle={recorder.state === "recording" ? styles.recordingButton : undefined}
             variant="secondary"
             children={(
-              <span className={stylex.props(styles.recordingLabel).className}>
-                <span className={stylex.props(styles.recordingLabelText).className}>{recorder.state === "recording" ? t("Stop") : t("Record")}</span>
-                <span aria-hidden="true" className={stylex.props(styles.recordingLabelText, styles.recordingLabelHidden).className}>{t("Record")}</span>
-              </span>
+              <IconLabel icon={recorder.state === "recording" ? "stop" : "record"} tone="speak">
+                <span className={stylex.props(styles.recordingLabel).className}>
+                  <span className={stylex.props(styles.recordingLabelText).className}>{recorder.state === "recording" ? t("Stop") : t("Record")}</span>
+                  <span aria-hidden="true" className={stylex.props(styles.recordingLabelText, styles.recordingLabelHidden).className}>{t("Record")}</span>
+                </span>
+              </IconLabel>
             )}
             isDisabled={!canRecord || recorder.state === "requesting"}
             isLoading={recorder.state === "requesting"}
@@ -279,6 +284,7 @@ export function SentenceShadowing({
         </div>
         <Button
           label={t("Compare")}
+          children={<IconLabel icon="compare">{t("Compare")}</IconLabel>}
           variant="ghost"
           isDisabled={!canSpeak || listening || !recorder.url}
           onClick={() => {

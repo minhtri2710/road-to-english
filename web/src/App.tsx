@@ -42,13 +42,17 @@ const LessonDetail = lazy(() => import("./lesson/LessonDetail").then(({ LessonDe
 const LibraryLessonDetail = lazy(() => import("./lesson/LessonDetail").then(({ LibraryLessonDetail }) => ({ default: LibraryLessonDetail })));
 
 const appStyles = stylex.create({
+  // A short view keeps the footer at the screen's bottom.
   page: {
-    minHeight: "100vh",
+    display: "flex",
+    flexDirection: "column",
+    minHeight: "100dvh",
     backgroundColor: "var(--color-background-body)",
     color: "var(--color-text-primary)",
   },
   // Every view shares the header's 72rem column, so page edges line up from view to view.
   content: {
+    flexGrow: 1,
     width: "100%",
     maxWidth: "72rem",
     marginInline: "auto",

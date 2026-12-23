@@ -86,6 +86,7 @@ export function LearnSentence({
           speed={speed}
           setSpeed={setSpeed}
           vi={showVietnamese ? sentence.vi : null}
+          lessonId={lesson.id}
         >
           <SentenceWords
             text={sentence.text}

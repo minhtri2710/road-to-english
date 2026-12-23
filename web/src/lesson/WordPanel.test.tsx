@@ -247,7 +247,7 @@ describe("WordPanel", () => {
     });
     await waitForCondition(() => buttonsNamed(container, "Save to review").length === 3);
     expect(document.activeElement).toBe(toggle);
-    expect(toggle.getAttribute("aria-label")).toBeNull();
+    expect(toggle.getAttribute("aria-label")).toBe("Save to review");
     expect((await stored())?.deletedAt).not.toBeNull();
     await waitForCondition(() => document.body.textContent?.includes("Removed from your review deck.") ?? false);
     await showView("Review");

@@ -268,6 +268,7 @@ export function LessonList({
                   {lessons.map((lesson) => (
                     <li key={lesson.id} className={stylex.props(styles.lessonItem).className}>
                       <LessonCard
+                        id={lesson.id}
                         title={lesson.title}
                         level={lesson.level}
                         sentenceCount={lesson.sentenceCount}

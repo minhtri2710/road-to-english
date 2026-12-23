@@ -2,7 +2,6 @@ import { useRef, useState, type FormEvent } from "react";
 
 import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
-import { HStack } from "@astryxdesign/core/HStack";
 import { Text } from "@astryxdesign/core/Text";
 import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
@@ -21,6 +20,13 @@ const styles = stylex.create({
   // Each field's label sets its field apart from the one above, as the design's form groups.
   fieldLabel: {
     marginBlockStart: "var(--spacing-2)",
+  },
+  // The level and speed, each under its own label like the fields above.
+  choices: {
+    display: "flex",
+    flexWrap: "wrap",
+    gap: "var(--spacing-3) var(--spacing-8)",
+    marginBlock: "var(--spacing-2) var(--spacing-3)",
   },
   importTextArea: {
     width: "100%",
@@ -123,35 +129,41 @@ export function ImportTextForm({
           value={text}
           onChange={(event) => setText(event.target.value)}
         />
-        <HStack gap={1} align="center" xstyle={sharedStyles.shadowingControls}>
-          <ToggleButtonGroup
-            label={t("Lesson level")}
-            value={level}
-            onChange={(nextLevel) => {
-              if (nextLevel) {
-                setLevel(nextLevel as Level);
-              }
-            }}
-          >
-            {USER_LEVELS.map((value) => (
-              <ToggleButton key={value} value={value} label={value} />
-            ))}
-          </ToggleButtonGroup>
-          <ToggleButtonGroup
-            label={t("Target WPM")}
-            value={targetWpm}
-            xstyle={sharedStyles.shadowingControls}
-            onChange={(nextWpm) => {
-              if (nextWpm) {
-                setTargetWpm(nextWpm as (typeof USER_WPMS)[number]);
-              }
-            }}
-          >
-            {USER_WPMS.map((value) => (
-              <ToggleButton key={value} value={value} label={t("{wpm} WPM", { wpm: value })} />
-            ))}
-          </ToggleButtonGroup>
-        </HStack>
+        <div className={stylex.props(styles.choices).className}>
+          <VStack gap={1}>
+            <Text as="span" weight="semibold" aria-hidden="true">{t("Lesson level")}</Text>
+            <ToggleButtonGroup
+              label={t("Lesson level")}
+              value={level}
+              onChange={(nextLevel) => {
+                if (nextLevel) {
+                  setLevel(nextLevel as Level);
+                }
+              }}
+            >
+              {USER_LEVELS.map((value) => (
+                <ToggleButton key={value} value={value} label={value} />
+              ))}
+            </ToggleButtonGroup>
+          </VStack>
+          <VStack gap={1}>
+            <Text as="span" weight="semibold" aria-hidden="true">{t("Target WPM")}</Text>
+            <ToggleButtonGroup
+              label={t("Target WPM")}
+              value={targetWpm}
+              xstyle={sharedStyles.shadowingControls}
+              onChange={(nextWpm) => {
+                if (nextWpm) {
+                  setTargetWpm(nextWpm as (typeof USER_WPMS)[number]);
+                }
+              }}
+            >
+              {USER_WPMS.map((value) => (
+                <ToggleButton key={value} value={value} label={t("{wpm} WPM", { wpm: value })} />
+              ))}
+            </ToggleButtonGroup>
+          </VStack>
+        </div>
         <Button label={t("Create")} variant="primary" type="submit" />
         {error && <Alert>{error}</Alert>}
       </VStack>

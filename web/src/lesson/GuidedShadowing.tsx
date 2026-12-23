@@ -10,6 +10,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import * as stylex from "@stylexjs/stylex";
 
 import { Alert, Status } from "../components/feedback";
+import { sharedStyles } from "../components/styles";
 import { SKIPS_PER_LESSON } from "../lib/learnProgress";
 import { PASS_SCORE } from "../lib/shadowScore";
 import { useT } from "../i18n";
@@ -35,6 +36,18 @@ const SHORTCUTS: { key: string; label: string; does: string; target: string }[] 
 const styles = stylex.create({
   practiceMode: {
     alignSelf: "start",
+  },
+  steps: {
+    display: "flex",
+    flexDirection: { default: "row", "@media (max-width: 480px)": "column" },
+    flexWrap: "wrap",
+    gap: "var(--spacing-1) var(--spacing-4)",
+    margin: 0,
+    padding: 0,
+    color: "var(--color-text-secondary)",
+    fontSize: "var(--text-supporting-size)",
+    listStyleType: "decimal",
+    listStylePosition: "inside",
   },
   kbdRow: {
     display: "flex",
@@ -205,16 +218,16 @@ export function GuidedShadowing({
         </VStack>
         {/* Learn mode's shadow bar carries its own steps and Previous/Next. */}
         {!gate.on && (
-          <VStack as="ol" gap={0}>
+          <ol className={stylex.props(styles.steps).className}>
             {STEPS.map((text) => (
               <li key={text}>
-                <Text>{t(text, { score: PASS_SCORE })}</Text>
+                <Text type="supporting">{t(text, { score: PASS_SCORE })}</Text>
               </li>
             ))}
-          </VStack>
+          </ol>
         )}
         {typeof children === "function" ? children(go) : children}
-        {!gate.on && <HStack gap={1} wrap="wrap" align="center">
+        {!gate.on && <HStack gap={2} wrap="wrap" align="center">
           <Button
             label={t("Previous")}
             variant="secondary"
@@ -233,7 +246,7 @@ export function GuidedShadowing({
             onClick={() => go(index + 1)}
           />
         </HStack>}
-        <VStack gap={0.5}>
+        <div className={stylex.props(sharedStyles.keyHint).className}>
           <Text type="supporting" id="guided-shortcuts">
             {t("Keyboard, while you work in this sentence:")}
           </Text>
@@ -247,7 +260,7 @@ export function GuidedShadowing({
               </li>
             ))}
           </ul>
-        </VStack>
+        </div>
         <VisuallyHidden>
           <Status>{announcement}</Status>
         </VisuallyHidden>

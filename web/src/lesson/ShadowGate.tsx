@@ -8,6 +8,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import * as stylex from "@stylexjs/stylex";
 
 import { Status } from "../components/feedback";
+import { IconLabel } from "../components/icons";
 import { sharedStyles } from "../components/styles";
 import type { StopMedia } from "../hooks/usePracticeMedia";
 import { recognizeOnce } from "../lib/recognition";
@@ -379,6 +380,7 @@ export function ShadowGate({
           <HStack gap={1} wrap="wrap" align="center">
             <Button
               label={t("Listen")}
+              children={<IconLabel icon="listen">{t("Listen")}</IconLabel>}
               variant="secondary"
               data-shortcut="listen"
               isDisabled={!canSpeak || listening}
@@ -396,6 +398,8 @@ export function ShadowGate({
               isDisabled={!canSpeak || listening}
               onClick={listenSlowly}
             />
+          </HStack>
+          <HStack gap={1} wrap="wrap" align="center">
             <Button
               label={t("Previous")}
               variant="ghost"
@@ -404,8 +408,6 @@ export function ShadowGate({
               tooltip={nav.first ? t("This is the first sentence") : undefined}
               onClick={nav.previous}
             />
-          </HStack>
-          <HStack gap={1} wrap="wrap" align="center">
             {!locked && (
               <Text type="supporting">
                 {t("Skips left:")}{" "}

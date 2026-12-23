@@ -19,6 +19,7 @@ import * as stylex from "@stylexjs/stylex";
 
 import type { Lesson } from "../api/lessons";
 import { Alert, ErrorMessage, Status, ViewHeading } from "../components/feedback";
+import { IconLabel } from "../components/icons";
 import { sharedStyles } from "../components/styles";
 import { useLesson } from "../hooks/lessons";
 import { useLearnProgress } from "../hooks/useLearnProgress";
@@ -32,6 +33,7 @@ import { speechSupported, stopSpeaking } from "../lib/speech";
 import { loadStressDict, type StressDict } from "../lib/stress";
 import type { NewCard, VocabCard } from "../lib/vocab";
 import { splitWords } from "../lib/words";
+import { TextCover } from "../library/LessonCard";
 import { GuidedShadowing } from "./GuidedShadowing";
 import { SentenceCard, type LessonMode } from "./SentenceCard";
 import { LearnTranscript } from "./LearnView";
@@ -50,14 +52,33 @@ const styles = stylex.create({
     color: "var(--color-text-secondary)",
     fontFamily: "var(--rte-font-mono)",
   },
-  // A reading column on the page's left edge, in line with the header; Learn mode one sentence at a time takes the
-  // full width for its transcript.
-  column: {
-    width: "100%",
-    maxWidth: "48rem",
+  // The lesson's title and controls beside its sentences on wide screens, where they stay in view; above them
+  // on narrow ones, and in Learn mode one sentence at a time, which takes the full width for its transcript.
+  layout: {
+    display: "grid",
+    gridTemplateColumns: { default: "minmax(0, 22rem) minmax(0, 1fr)", "@media (max-width: 1023px)": "minmax(0, 48rem)" },
+    gap: { default: "var(--spacing-10)", "@media (max-width: 1023px)": "var(--spacing-4)" },
+    alignItems: "start",
   },
-  wideColumn: {
-    maxWidth: "none",
+  stacked: {
+    gridTemplateColumns: "minmax(0, 1fr)",
+    gap: "var(--spacing-4)",
+  },
+  intro: {
+    minWidth: 0,
+    position: { default: "sticky", "@media (max-width: 1023px)": "static" },
+    top: "var(--spacing-6)",
+  },
+  introStacked: {
+    position: "static",
+  },
+  practice: {
+    minWidth: 0,
+  },
+  // The library card's cover, carried onto the lesson beside its sentences.
+  cover: {
+    display: { default: "block", "@media (max-width: 1023px)": "none" },
+    borderRadius: "var(--radius-container)",
   },
   // The stage and shadow bar, with the transcript beside them on wide screens and below on narrow ones.
   learnLayout: {
@@ -339,332 +360,339 @@ export function LessonDetail({
   }, []);
 
   return (
-    <VStack gap={4} xstyle={[styles.column, learnGuided && styles.wideColumn]}>
-      <HStack justify="between" align="center" wrap="wrap">
-        <Button label={t("Back to lessons")} variant="ghost" xstyle={styles.flushStart} onClick={onBack} />
-        <HStack gap={1} align="center">
-          <Badge label={t("{wpm} WPM", { wpm: data.targetWpm })} variant="info" xstyle={styles.wpm} />
-          {completed && <Badge label={t("Completed")} variant="success" />}
+    <div className={stylex.props(styles.layout, learnGuided && styles.stacked).className}>
+      <VStack gap={4} xstyle={[styles.intro, learnGuided && styles.introStacked]}>
+        <HStack justify="between" align="center" wrap="wrap">
+          <Button label={t("Back to lessons")} variant="ghost" xstyle={styles.flushStart} onClick={onBack}>
+            <IconLabel icon="back">{t("Back to lessons")}</IconLabel>
+          </Button>
+          <HStack gap={1} align="center">
+            <Badge label={t("{wpm} WPM", { wpm: data.targetWpm })} variant="info" xstyle={styles.wpm} />
+            {completed && <Badge label={t("Completed")} variant="success" />}
+          </HStack>
         </HStack>
-      </HStack>
-      <VStack gap={1}>
-        <ViewHeading takeFocus={takeHeadingFocus} xstyle={sharedStyles.pageTitle}>{data.title}</ViewHeading>
-        <Text type="supporting">{t("Level {level}", { level: data.level })}</Text>
-      </VStack>
-      {data.videoId && (
+        {!data.videoId && !learnGuided && <TextCover id={data.id} title={data.title} level={data.level} xstyle={styles.cover} />}
         <VStack gap={1}>
-          <div className={stylex.props(styles.player).className}>
-            <div ref={video.containerRef} className={stylex.props(styles.video).className} />
-            {/* Hidden text stays hidden in the caption too. */}
-            {clipSentence && showTranscript && !hiddenText.has(clipSentence.id) && (
-              <div data-testid="video-caption" className={stylex.props(styles.caption).className}>
-                <p lang="en" className={stylex.props(styles.captionEn).className}>{clipSentence.text}</p>
-                {showVietnamese && clipSentence.vi && (
-                  <p lang="vi" className={stylex.props(styles.captionVi).className}>{clipSentence.vi}</p>
-                )}
-              </div>
+          <ViewHeading takeFocus={takeHeadingFocus} xstyle={sharedStyles.pageTitle}>{data.title}</ViewHeading>
+          <Text type="supporting">{t("Level {level}", { level: data.level })}</Text>
+        </VStack>
+        <HStack gap={2} xstyle={styles.toolbar}>
+          <SegmentedControl
+            label={t("Lesson mode")}
+            xstyle={styles.modeControl}
+            value={mode}
+            onChange={(nextMode) => {
+              setMode(nextMode as LessonMode);
+              setRequestedIndex(null);
+              stopMedia({ keepVideo: true });
+            }}
+          >
+            <SegmentedControlItem value="shadow" label={t("Shadow")} />
+            <SegmentedControlItem value="dictation" label={t("Dictation")} />
+            <SegmentedControlItem value="blank" label={t("Fill the blank")} />
+          </SegmentedControl>
+          <DropdownMenu
+            button={{ label: t("Display"), variant: "secondary", ref: (element) => {
+              displayButtonRef.current = element;
+            } }}
+            isMenuOpen={displayOpen}
+            onOpenChange={setDisplayOpen}
+            menuWidth={360}
+            xstyle={styles.displayMenu}
+          >
+            <DropdownMenuRadioGroup
+              label={t("Playback speed")}
+              value={speed}
+              onChange={(nextSpeed) => setSpeed(nextSpeed as (typeof SPEEDS)[number])}
+            >
+              {SPEEDS.map((value) => (
+                <DropdownMenuRadioItem key={value} value={value} label={`${value}x`} />
+              ))}
+            </DropdownMenuRadioGroup>
+            {mode === "shadow" && (
+              <>
+                <DropdownMenuDivider />
+                <DropdownMenuCheckboxItem
+                  label={t("Transcript")}
+                  value={showTranscript}
+                  onChange={setShowTranscript}
+                />
+                <DropdownMenuCheckboxItem
+                  label={t("Vietnamese")}
+                  value={showVietnamese}
+                  onChange={setShowVietnamese}
+                />
+                <DropdownMenuCheckboxItem
+                  label={t("Stress")}
+                  value={showStress}
+                  onChange={(pressed) => {
+                    setShowStress(pressed);
+                    if (pressed && (stressDict === null || stressDict === "failed")) {
+                      setStressDict("loading");
+                      loadStressDict().then(setStressDict, () => setStressDict("failed"));
+                    }
+                  }}
+                />
+                <DropdownMenuCheckboxItem
+                  label={t("One at a time")}
+                  value={guidedIndex !== null}
+                  onChange={(pressed) => {
+                    stopMedia({ keepVideo: true });
+                    setRequestedIndex(pressed ? 0 : null);
+                  }}
+                />
+                <DropdownMenuCheckboxItem
+                  label={t("Pronunciation check")}
+                  value={pronunciationSupported && pronunciationCheck}
+                  isDisabled={!pronunciationSupported}
+                  hasCloseOnSelect
+                  onChange={(pressed) => {
+                    if (pressed) {
+                      setDisplayOpen(false);
+                      disclosureFocus.current = "enable";
+                      setDisclosureOpen(true);
+                    } else {
+                      writePref(PRONUNCIATION_CHECK_KEY, null);
+                      setPronunciationCheck(false);
+                    }
+                  }}
+                />
+                <DropdownMenuCheckboxItem
+                  label={<span {...stylex.props(styles.autoHideLabel)}>{t("Hide each sentence after I practise it")}</span>}
+                  value={autoHideText}
+                  onChange={(checked) => {
+                    writePref(AUTO_HIDE_TEXT_KEY, checked ? "on" : null);
+                    setAutoHideText(checked);
+                  }}
+                />
+              </>
             )}
-          </div>
+          </DropdownMenu>
+        </HStack>
+          {mode === "shadow" && (
           <Status>
-            {video.status === "loading" && (
-              <Text as="p" type="supporting">
-                {t("Loading video…")}
-              </Text>
-            )}
-            {video.status === "failed" && (
+            {showStress && stressDict === "failed" && (
               <Text as="p" color="primary" xstyle={sharedStyles.error}>
-                {t("The video couldn't load. You can keep practising with Listen.")}
+                {t("Stress marks could not be loaded.")}
               </Text>
             )}
           </Status>
-          <Text as="p" type="supporting">
-            {t("Video from YouTube; playing it connects to YouTube.")}
-          </Text>
-        </VStack>
-      )}
-      <HStack gap={1} xstyle={styles.toolbar}>
-        <SegmentedControl
-          label={t("Lesson mode")}
-          xstyle={styles.modeControl}
-          value={mode}
-          onChange={(nextMode) => {
-            setMode(nextMode as LessonMode);
-            setRequestedIndex(null);
-            stopMedia({ keepVideo: true });
-          }}
-        >
-          <SegmentedControlItem value="shadow" label={t("Shadow")} />
-          <SegmentedControlItem value="dictation" label={t("Dictation")} />
-          <SegmentedControlItem value="blank" label={t("Fill the blank")} />
-        </SegmentedControl>
-        <DropdownMenu
-          button={{ label: t("Display"), variant: "secondary", ref: (element) => {
-            displayButtonRef.current = element;
-          } }}
-          isMenuOpen={displayOpen}
-          onOpenChange={setDisplayOpen}
-          menuWidth={360}
-          xstyle={styles.displayMenu}
-        >
-          <DropdownMenuRadioGroup
-            label={t("Playback speed")}
-            value={speed}
-            onChange={(nextSpeed) => setSpeed(nextSpeed as (typeof SPEEDS)[number])}
-          >
-            {SPEEDS.map((value) => (
-              <DropdownMenuRadioItem key={value} value={value} label={`${value}x`} />
-            ))}
-          </DropdownMenuRadioGroup>
-          {mode === "shadow" && (
-            <>
-              <DropdownMenuDivider />
-              <DropdownMenuCheckboxItem
-                label={t("Transcript")}
-                value={showTranscript}
-                onChange={setShowTranscript}
-              />
-              <DropdownMenuCheckboxItem
-                label={t("Vietnamese")}
-                value={showVietnamese}
-                onChange={setShowVietnamese}
-              />
-              <DropdownMenuCheckboxItem
-                label={t("Stress")}
-                value={showStress}
-                onChange={(pressed) => {
-                  setShowStress(pressed);
-                  if (pressed && (stressDict === null || stressDict === "failed")) {
-                    setStressDict("loading");
-                    loadStressDict().then(setStressDict, () => setStressDict("failed"));
-                  }
-                }}
-              />
-              <DropdownMenuCheckboxItem
-                label={t("One at a time")}
-                value={guidedIndex !== null}
-                onChange={(pressed) => {
-                  stopMedia({ keepVideo: true });
-                  setRequestedIndex(pressed ? 0 : null);
-                }}
-              />
-              <DropdownMenuCheckboxItem
-                label={t("Pronunciation check")}
-                value={pronunciationSupported && pronunciationCheck}
-                isDisabled={!pronunciationSupported}
-                hasCloseOnSelect
-                onChange={(pressed) => {
-                  if (pressed) {
-                    setDisplayOpen(false);
-                    disclosureFocus.current = "enable";
-                    setDisclosureOpen(true);
-                  } else {
-                    writePref(PRONUNCIATION_CHECK_KEY, null);
-                    setPronunciationCheck(false);
-                  }
-                }}
-              />
-              <DropdownMenuCheckboxItem
-                label={<span {...stylex.props(styles.autoHideLabel)}>{t("Hide each sentence after I practise it")}</span>}
-                value={autoHideText}
-                onChange={(checked) => {
-                  writePref(AUTO_HIDE_TEXT_KEY, checked ? "on" : null);
-                  setAutoHideText(checked);
-                }}
-              />
-            </>
-          )}
-        </DropdownMenu>
-      </HStack>
-      {mode === "shadow" && (
-        <Status>
-          {showStress && stressDict === "failed" && (
-            <Text as="p" color="primary" xstyle={sharedStyles.error}>
-              {t("Stress marks could not be loaded.")}
-            </Text>
-          )}
-        </Status>
-      )}
-      {mode === "shadow" && showStress && loadedStressDict && (
-        <Text as="p" type="supporting">
-          {t(
-            "Stress and intonation marks are auto-generated from a pronunciation dictionary and simple rules. They may be wrong.",
-          )}
-        </Text>
-      )}
-      {mode === "shadow" && !pronunciationSupported && (
-        <Text as="p" type="supporting">
-          {t("Pronunciation check disabled: speech recognition is not supported in this browser.")}
-        </Text>
-      )}
-      {mode === "shadow" && disclosureOpen && (
-        <Card padding={3} xstyle={sharedStyles.sentence}>
+        )}
+      </VStack>
+      <VStack gap={4} xstyle={styles.practice}>
+        {data.videoId && (
           <VStack gap={1}>
-            <Text as="p">
-              {t(
-                "Pronunciation check uses your browser's speech recognition. In Chrome, your voice may be sent to Google's servers to be transcribed unless the browser recognises it on this device. Nothing is sent to road-to-english.",
+            <div className={stylex.props(styles.player).className}>
+              <div ref={video.containerRef} className={stylex.props(styles.video).className} />
+              {/* Hidden text stays hidden in the caption too. */}
+              {clipSentence && showTranscript && !hiddenText.has(clipSentence.id) && (
+                <div data-testid="video-caption" className={stylex.props(styles.caption).className}>
+                  <p lang="en" className={stylex.props(styles.captionEn).className}>{clipSentence.text}</p>
+                  {showVietnamese && clipSentence.vi && (
+                    <p lang="vi" className={stylex.props(styles.captionVi).className}>{clipSentence.vi}</p>
+                  )}
+                </div>
               )}
+            </div>
+            <Status>
+              {video.status === "loading" && (
+                <Text as="p" type="supporting">
+                  {t("Loading video…")}
+                </Text>
+              )}
+              {video.status === "failed" && (
+                <Text as="p" color="primary" xstyle={sharedStyles.error}>
+                  {t("The video couldn't load. You can keep practising with Listen.")}
+                </Text>
+              )}
+            </Status>
+            <Text as="p" type="supporting">
+              {t("Video from YouTube; playing it connects to YouTube.")}
             </Text>
-            <HStack gap={1}>
-              <Button
-                ref={takeDisclosureFocus("enable")}
-                label={t("Enable")}
-                variant="primary"
-                onClick={() => {
-                  writePref(PRONUNCIATION_CHECK_KEY, "on");
-                  setPronunciationCheck(true);
-                  disclosureFocus.current = "display";
-                  setDisclosureOpen(false);
-                }}
-              />
-              <Button
-                label={t("Cancel")}
-                variant="ghost"
-                onClick={() => {
-                  disclosureFocus.current = "display";
-                  setDisclosureOpen(false);
-                }}
-              />
-            </HStack>
           </VStack>
-        </Card>
-      )}
-      {guidedIndex !== null ? (
-        <div className={stylex.props(learnGuided && styles.learnLayout).className}>
-          <GuidedShadowing
-            index={guidedIndex}
-            count={data.sentences.length}
-            step={(index) => {
-              stopMedia();
-              setRequestedIndex(index);
-            }}
-            gate={{
-              available: learnAvailable,
-              on: learnOn,
-              setOn: setLearn,
-              skipsLeft,
-              progressCount: learnState.progress ? learnState.progress.passed.length : null,
-              saving: learnState.saving,
-              retrySave:
-                failedChange && learnState.progress
-                  ? failedChange.kind === "reset"
-                    ? () => void resetLearn()
-                    : () => void learnState.commit(failedChange)
-                  : null,
-              startOver: () => void resetLearn(),
-            }}
-          >
-            {(go) =>
-              learnOn ? (
-                learnState.loadFailed ? (
-                  <VStack gap={1}>
-                    <Alert>{t("Couldn't load Learn progress.")}</Alert>
-                    <Button
-                      label={t("Try again")}
-                      variant="secondary"
-                      onClick={() => void learnState.reload()}
-                    />
-                  </VStack>
-                ) : learnState.progress === null ? (
-                  <Status>
-                    <Text as="p" type="supporting">
-                      {t("Loading Learn progress…")}
-                    </Text>
-                  </Status>
-                ) : (
-                  <LearnSentence
-                    key={`${learnRun}:${data.sentences[guidedIndex].id}`}
-                    lesson={data}
-                    index={guidedIndex}
-                    go={go}
-                    speed={speed}
-                    setSpeed={(next) => setSpeed(next as (typeof SPEEDS)[number])}
-                    speeds={SPEEDS}
-                    passed={passedIds.has(data.sentences[guidedIndex].id)}
-                    skipsLeft={skipsLeft}
-                    busy={learnState.saving}
-                    showVietnamese={showVietnamese}
-                    stressDict={showStress ? loadedStressDict : null}
-                    stopMedia={stopMedia}
-                    onChecked={(result) => {
-                      const { id } = data.sentences[guidedIndex];
-                      shadowPractice(id, "check");
-                      setScores((current) => new Map(current).set(id, Math.max(result.score, current.get(id) ?? 0)));
-                      if (result.passed) void learnState.commit({ kind: "pass", sentenceId: id });
-                    }}
-                    onTyped={() => {
-                      const { id } = data.sentences[guidedIndex];
-                      practice(id, "dictation");
-                      void learnState.commit({ kind: "pass", sentenceId: id });
-                    }}
-                    onSkip={() =>
-                      learnState.commit({ kind: "skip", sentenceId: data.sentences[guidedIndex].id })
-                    }
-                    savedCardIds={savedCardIds}
-                    addCard={addCard}
-                    removeCard={removeCard}
-                    undoRemove={undoRemove}
-                  />
-                )
-              ) : (
-                // Keyed so a step to another sentence starts its practice afresh.
-                <SentenceCard
-                  key={data.sentences[guidedIndex].id}
-                  sentence={data.sentences[guidedIndex]}
-                  textHidden={hiddenText.has(data.sentences[guidedIndex].id)}
-                  active={activeSentenceId === data.sentences[guidedIndex].id}
-                  {...cardProps}
+        )}
+        {mode === "shadow" && showStress && loadedStressDict && (
+          <Text as="p" type="supporting">
+            {t(
+              "Stress and intonation marks are auto-generated from a pronunciation dictionary and simple rules. They may be wrong.",
+            )}
+          </Text>
+        )}
+        {mode === "shadow" && !pronunciationSupported && (
+          <Text as="p" type="supporting">
+            {t("Pronunciation check disabled: speech recognition is not supported in this browser.")}
+          </Text>
+        )}
+        {mode === "shadow" && disclosureOpen && (
+          <Card padding={3} xstyle={sharedStyles.sentence}>
+            <VStack gap={1}>
+              <Text as="p">
+                {t(
+                  "Pronunciation check uses your browser's speech recognition. In Chrome, your voice may be sent to Google's servers to be transcribed unless the browser recognises it on this device. Nothing is sent to road-to-english.",
+                )}
+              </Text>
+              <HStack gap={1}>
+                <Button
+                  ref={takeDisclosureFocus("enable")}
+                  label={t("Enable")}
+                  variant="primary"
+                  onClick={() => {
+                    writePref(PRONUNCIATION_CHECK_KEY, "on");
+                    setPronunciationCheck(true);
+                    disclosureFocus.current = "display";
+                    setDisclosureOpen(false);
+                  }}
                 />
-              )
-            }
-          </GuidedShadowing>
-          {learnGuided && learnState.progress !== null && !learnState.loadFailed && (
-            <LearnTranscript
-              sentences={data.sentences}
-              current={guidedIndex}
-              passed={passedIds}
-              scores={scores}
-              showVietnamese={showVietnamese}
-              onOpen={(index) => {
+                <Button
+                  label={t("Cancel")}
+                  variant="ghost"
+                  onClick={() => {
+                    disclosureFocus.current = "display";
+                    setDisclosureOpen(false);
+                  }}
+                />
+              </HStack>
+            </VStack>
+          </Card>
+        )}
+        {guidedIndex !== null ? (
+          <div className={stylex.props(learnGuided && styles.learnLayout).className}>
+            <GuidedShadowing
+              index={guidedIndex}
+              count={data.sentences.length}
+              step={(index) => {
                 stopMedia();
                 setRequestedIndex(index);
               }}
-            />
-          )}
-        </div>
-      ) : (
-        <VStack as="ol" gap={2} padding={0}>
-          {data.sentences.map((sentence) => (
-            <li key={sentence.id}>
-              <SentenceCard
-                key={sentence.id}
-                sentence={sentence}
-                textHidden={hiddenText.has(sentence.id)}
-                active={activeSentenceId === sentence.id}
-                {...cardProps}
+              gate={{
+                available: learnAvailable,
+                on: learnOn,
+                setOn: setLearn,
+                skipsLeft,
+                progressCount: learnState.progress ? learnState.progress.passed.length : null,
+                saving: learnState.saving,
+                retrySave:
+                  failedChange && learnState.progress
+                    ? failedChange.kind === "reset"
+                      ? () => void resetLearn()
+                      : () => void learnState.commit(failedChange)
+                    : null,
+                startOver: () => void resetLearn(),
+              }}
+            >
+              {(go) =>
+                learnOn ? (
+                  learnState.loadFailed ? (
+                    <VStack gap={1}>
+                      <Alert>{t("Couldn't load Learn progress.")}</Alert>
+                      <Button
+                        label={t("Try again")}
+                        variant="secondary"
+                        onClick={() => void learnState.reload()}
+                      />
+                    </VStack>
+                  ) : learnState.progress === null ? (
+                    <Status>
+                      <Text as="p" type="supporting">
+                        {t("Loading Learn progress…")}
+                      </Text>
+                    </Status>
+                  ) : (
+                    <LearnSentence
+                      key={`${learnRun}:${data.sentences[guidedIndex].id}`}
+                      lesson={data}
+                      index={guidedIndex}
+                      go={go}
+                      speed={speed}
+                      setSpeed={(next) => setSpeed(next as (typeof SPEEDS)[number])}
+                      speeds={SPEEDS}
+                      passed={passedIds.has(data.sentences[guidedIndex].id)}
+                      skipsLeft={skipsLeft}
+                      busy={learnState.saving}
+                      showVietnamese={showVietnamese}
+                      stressDict={showStress ? loadedStressDict : null}
+                      stopMedia={stopMedia}
+                      onChecked={(result) => {
+                        const { id } = data.sentences[guidedIndex];
+                        shadowPractice(id, "check");
+                        setScores((current) => new Map(current).set(id, Math.max(result.score, current.get(id) ?? 0)));
+                        if (result.passed) void learnState.commit({ kind: "pass", sentenceId: id });
+                      }}
+                      onTyped={() => {
+                        const { id } = data.sentences[guidedIndex];
+                        practice(id, "dictation");
+                        void learnState.commit({ kind: "pass", sentenceId: id });
+                      }}
+                      onSkip={() =>
+                        learnState.commit({ kind: "skip", sentenceId: data.sentences[guidedIndex].id })
+                      }
+                      savedCardIds={savedCardIds}
+                      addCard={addCard}
+                      removeCard={removeCard}
+                      undoRemove={undoRemove}
+                    />
+                  )
+                ) : (
+                  // Keyed so a step to another sentence starts its practice afresh.
+                  <SentenceCard
+                    key={data.sentences[guidedIndex].id}
+                    sentence={data.sentences[guidedIndex]}
+                    textHidden={hiddenText.has(data.sentences[guidedIndex].id)}
+                    active={activeSentenceId === data.sentences[guidedIndex].id}
+                    {...cardProps}
+                  />
+                )
+              }
+            </GuidedShadowing>
+            {learnGuided && learnState.progress !== null && !learnState.loadFailed && (
+              <LearnTranscript
+                sentences={data.sentences}
+                current={guidedIndex}
+                passed={passedIds}
+                scores={scores}
+                showVietnamese={showVietnamese}
+                onOpen={(index) => {
+                  stopMedia();
+                  setRequestedIndex(index);
+                }}
               />
-            </li>
-          ))}
-        </VStack>
-      )}
-      {allAttempted && (
-        <LessonSummary
-          lessonId={data.id}
-          sentenceCount={data.sentences.length}
-          saveFailed={saveFailed}
-          retrySave={saveCompletion}
-          onBack={onBack}
-          missed={missed}
-          savedCardIds={savedCardIds}
-          addCard={addCard}
-          removeCard={removeCard}
-          undoRemove={undoRemove}
-          {...summaryProps}
-        />
-      )}
-      {/* Only a stored completion is announced; a failed save announces through its Alert. */}
-      <VisuallyHidden>
-        <Status>{allAttempted && completed && t("Lesson complete.")}</Status>
-      </VisuallyHidden>
-    </VStack>
+            )}
+          </div>
+        ) : (
+          <VStack as="ol" gap={2} padding={0}>
+            {data.sentences.map((sentence) => (
+              <li key={sentence.id}>
+                <SentenceCard
+                  key={sentence.id}
+                  sentence={sentence}
+                  textHidden={hiddenText.has(sentence.id)}
+                  active={activeSentenceId === sentence.id}
+                  {...cardProps}
+                />
+              </li>
+            ))}
+          </VStack>
+        )}
+        {allAttempted && (
+          <LessonSummary
+            lessonId={data.id}
+            sentenceCount={data.sentences.length}
+            saveFailed={saveFailed}
+            retrySave={saveCompletion}
+            onBack={onBack}
+            missed={missed}
+            savedCardIds={savedCardIds}
+            addCard={addCard}
+            removeCard={removeCard}
+            undoRemove={undoRemove}
+            {...summaryProps}
+          />
+        )}
+        {/* Only a stored completion is announced; a failed save announces through its Alert. */}
+        <VisuallyHidden>
+          <Status>{allAttempted && completed && t("Lesson complete.")}</Status>
+        </VisuallyHidden>
+      </VStack>
+    </div>
   );
 }

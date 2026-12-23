@@ -6,9 +6,11 @@ import { HStack } from "@astryxdesign/core/HStack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import * as stylex from "@stylexjs/stylex";
+import type { StyleXStyles } from "@stylexjs/stylex";
 
 import type { Level } from "../api/lessons";
 import { useT } from "../i18n";
+import { hasLessonArt, LessonArt } from "./LessonArt";
 
 const styles = stylex.create({
   button: {
@@ -44,7 +46,9 @@ const styles = stylex.create({
     borderColor: "var(--color-border)",
     borderRadius: "var(--radius-container)",
     backgroundColor: "var(--color-background-surface)",
-    boxShadow: "var(--shadow-low)",
+    boxShadow: { default: "var(--shadow-low)", ":hover": "var(--shadow-med)" },
+    transitionProperty: "box-shadow",
+    transitionDuration: "var(--duration-fast)",
   },
   // Values no other button uses: StyleX shares one class per declaration, and these override
   // classes rank above component styles, so a common value like "none" would also win elsewhere.
@@ -61,6 +65,8 @@ const styles = stylex.create({
     aspectRatio: "2 / 1",
     overflow: "hidden",
     backgroundColor: "#0A0C0F",
+  },
+  opensLesson: {
     cursor: "pointer",
   },
   thumbnailImage: {
@@ -97,10 +103,21 @@ const styles = stylex.create({
     fontWeight: "var(--font-weight-bold)",
     letterSpacing: "0.04em",
   },
-  // A text lesson's cover: a waveform drawn from its title on its level's tint, listening bars
-  // then softer speaking bars, so every card differs and the grid reads by level.
+  // A text lesson's cover on its level's tint: a drawing of its topic, then a waveform drawn from its
+  // title, listening bars before softer speaking bars. A learner's own lesson has the waveform alone.
   textCover: {
-    aspectRatio: "4 / 1",
+    aspectRatio: "10 / 3",
+  },
+  art: {
+    position: "absolute",
+    insetInlineStart: "var(--spacing-5)",
+    top: "14%",
+    width: "auto",
+    height: "72%",
+  },
+  barsBesideArt: {
+    insetInlineStart: "42%",
+    insetBlock: "28%",
   },
   bars: {
     position: "absolute",
@@ -181,7 +198,7 @@ function VideoThumbnail({ videoId, onSelect }: { videoId: string; onSelect: () =
   const t = useT();
   const [failed, setFailed] = useState(false);
   return (
-    <span aria-hidden="true" className={stylex.props(styles.thumbnail).className} onClick={onSelect}>
+    <span aria-hidden="true" className={stylex.props(styles.thumbnail, styles.opensLesson).className} onClick={onSelect}>
       {!failed && (
         <img
           src={`https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/mqdefault.jpg`}
@@ -218,14 +235,18 @@ export function coverBars(title: string): number[] {
 }
 
 // Decorative, like the video thumbnail: the card's title names the lesson, and clicking the cover opens it too.
-function TextCover({ title, level, onSelect }: { title: string; level: Level; onSelect: () => void }) {
+export function TextCover({ id, title, level, onSelect, xstyle }: { id?: string; title: string; level: Level; onSelect?: () => void; xstyle?: StyleXStyles }) {
+  const art = id !== undefined && hasLessonArt(id);
+  // Half the bars fit beside a drawing.
+  const bars = coverBars(title).filter((_, index) => !art || index % 2 === 0);
   return (
-    <span aria-hidden="true" className={stylex.props(styles.thumbnail, styles.textCover, levelTints[level]).className} onClick={onSelect}>
-      <span className={stylex.props(styles.bars).className}>
-        {coverBars(title).map((height, index) => (
+    <span aria-hidden="true" className={stylex.props(styles.thumbnail, styles.textCover, onSelect && styles.opensLesson, levelTints[level], xstyle).className} onClick={onSelect}>
+      {art && <LessonArt id={id} className={stylex.props(styles.art).className} />}
+      <span className={stylex.props(styles.bars, art && styles.barsBesideArt).className}>
+        {bars.map((height, index) => (
           <span
             key={index}
-            className={stylex.props(styles.bar, index >= BARS / 2 && styles.speakBar).className}
+            className={stylex.props(styles.bar, index >= bars.length / 2 && styles.speakBar).className}
             style={{ height: `${height}%` }}
           />
         ))}
@@ -235,6 +256,7 @@ function TextCover({ title, level, onSelect }: { title: string; level: Level; on
 }
 
 export function LessonCard({
+  id,
   title,
   level,
   sentenceCount,
@@ -246,6 +268,8 @@ export function LessonCard({
 }: {
   // A video lesson's YouTube id: the card shows the video's thumbnail, which loads from YouTube.
   videoId?: string;
+  // A library lesson's id, for the drawing on its cover.
+  id?: string;
   title: string;
   level: Level;
   sentenceCount: number;
@@ -295,7 +319,7 @@ export function LessonCard({
   return (
     <div className={stylex.props(styles.card).className}>
       {videoId === undefined ? (
-        <TextCover title={title} level={level} onSelect={onSelect} />
+        <TextCover id={id} title={title} level={level} onSelect={onSelect} />
       ) : (
         <VideoThumbnail videoId={videoId} onSelect={onSelect} />
       )}

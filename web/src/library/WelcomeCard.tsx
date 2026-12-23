@@ -20,7 +20,7 @@ const styles = stylex.create({
     flexWrap: "wrap",
   },
   todayCard: {
-    padding: "var(--spacing-3)",
+    padding: "var(--spacing-5)",
   },
 });
 
@@ -45,8 +45,8 @@ export function WelcomeCard({
   const focusQuestion = useRef(false);
   return (
     <Card xstyle={[sharedStyles.sentence, styles.todayCard]}>
-      <VStack as="section" gap={1} aria-labelledby={headingId}>
-        <HStack gap={1} align="center" xstyle={sharedStyles.shadowingControls}>
+      <VStack as="section" gap={3} aria-labelledby={headingId}>
+        <HStack gap={2} align="center" justify="between" xstyle={sharedStyles.shadowingControls}>
           <Heading level={2} id={headingId}>{t("Welcome to Road to English")}</Heading>
           <Text type="supporting">{t("Step {step} of {count}", { step, count: 2 })}</Text>
         </HStack>
@@ -94,7 +94,7 @@ export function WelcomeCard({
             </ToggleButtonGroup>
           </>
         )}
-        <HStack gap={1} align="center">
+        <HStack gap={2} align="center">
           {step === 1 ? (
             <Button label={t("Next")} variant="primary" onClick={() => {
                 focusQuestion.current = true;

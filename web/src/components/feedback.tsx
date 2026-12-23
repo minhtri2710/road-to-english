@@ -4,11 +4,19 @@ import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
+import * as stylex from "@stylexjs/stylex";
 import type { StyleXStyles } from "@stylexjs/stylex";
 
 import { NotFoundError } from "../api/lessons";
 import { tr, useT } from "../i18n";
 import { sharedStyles } from "./styles";
+
+const styles = stylex.create({
+  viewHeading: {
+    borderRadius: "var(--radius-inner)",
+    ":focus-visible": { outline: "2px solid var(--focus-outline-color)", outlineOffset: 4 },
+  },
+});
 
 // A polite region mounted before its content, so screen readers announce each result once.
 export function Status({ children }: { children: ReactNode }) {
@@ -53,7 +61,7 @@ export function ViewHeading({ children, takeFocus, xstyle }: { children: string;
     <Heading
       level={1}
       tabIndex={-1}
-      xstyle={xstyle}
+      xstyle={[styles.viewHeading, xstyle]}
       ref={(heading) => {
         if (heading && takeFocus()) {
           heading.focus();
