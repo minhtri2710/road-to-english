@@ -12,10 +12,12 @@ func TestLoadSeed(t *testing.T) {
 	}
 
 	summaries := store.Summaries()
-	if len(summaries) != 40 {
-		t.Fatalf("LoadSeed() returned %d lessons, want 40", len(summaries))
+	if len(summaries) != 48 {
+		t.Fatalf("LoadSeed() returned %d lessons, want 48", len(summaries))
 	}
 	levels := make(map[Level]int)
+	dialogues := make(map[Level]int)
+	answers := make(map[int]int)
 	sentenceCount := 0
 	for _, summary := range summaries {
 		levels[summary.Level]++
@@ -23,6 +25,13 @@ func TestLoadSeed(t *testing.T) {
 		if len(lesson.Sentences) != 9 {
 			t.Errorf("lesson %q has %d sentences, want 9", lesson.ID, len(lesson.Sentences))
 		}
+		if lesson.Sentences[0].Speaker != "" {
+			dialogues[lesson.Level]++
+		}
+		if lesson.Question == nil || lesson.Prompt == nil {
+			t.Fatalf("lesson %q lacks a question or a prompt", lesson.ID)
+		}
+		answers[lesson.Question.Answer]++
 		for _, sentence := range lesson.Sentences {
 			sentenceCount++
 			if sentence.VI == "" {
@@ -33,10 +42,18 @@ func TestLoadSeed(t *testing.T) {
 			}
 		}
 	}
-	if sentenceCount < 360 {
-		t.Errorf("seed has %d sentences, want at least 360", sentenceCount)
+	if sentenceCount < 432 {
+		t.Errorf("seed has %d sentences, want at least 432", sentenceCount)
 	}
-	for level, want := range map[Level]int{LevelA1: 10, LevelA2: 11, LevelB1: 10, LevelB2: 9} {
+	for answer := range 3 {
+		if answers[answer] < 10 {
+			t.Errorf("choice %d is the answer to %d questions, want at least 10", answer, answers[answer])
+		}
+	}
+	for level, want := range map[Level]int{LevelA1: 12, LevelA2: 13, LevelB1: 12, LevelB2: 11} {
+		if dialogues[level] != 2 {
+			t.Errorf("seed has %d dialogues at level %q, want 2", dialogues[level], level)
+		}
 		if levels[level] != want {
 			t.Errorf("seed has %d lessons at level %q, want %d", levels[level], level, want)
 		}
