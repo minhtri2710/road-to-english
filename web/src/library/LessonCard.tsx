@@ -157,7 +157,8 @@ const styles = stylex.create({
     alignItems: "baseline",
   },
   badges: {
-    flex: "0 0 auto",
+    flexWrap: "wrap",
+    maxWidth: "100%",
     marginInlineStart: "auto",
   },
   completed: {
@@ -262,6 +263,7 @@ export function LessonCard({
   sentenceCount,
   targetWpm,
   completed,
+  mastered,
   onSelect,
   takeFocus,
   videoId,
@@ -275,6 +277,7 @@ export function LessonCard({
   sentenceCount: number;
   targetWpm: number;
   completed: boolean;
+  mastered?: number;
   onSelect: () => void;
   takeFocus: () => boolean;
 }) {
@@ -298,7 +301,7 @@ export function LessonCard({
           {completed && (
             <HStack gap={0.5} align="center" xstyle={styles.completed}>
               <span aria-hidden="true" className={stylex.props(styles.check).className}>✓</span>
-              <Text type="supporting" weight="semibold" id={completedId}>{t("Completed")}</Text>
+              <Text type="supporting" weight="semibold" id={completedId}>{t("Practised")}</Text>
             </HStack>
           )}
         </HStack>
@@ -312,6 +315,9 @@ export function LessonCard({
             <Badge label={level} xstyle={[styles.levelBadge, levelStyles[level]]} />{" "}
             <Text type="supporting">{t("· {count} sentences", { count: sentenceCount })}</Text>
           </HStack>
+          {mastered !== undefined && (
+            <Text type="supporting">{" · "}{t("{done} of {total} mastered", { done: mastered, total: sentenceCount })}</Text>
+          )}
         </span>
       </VStack>
     </Button>

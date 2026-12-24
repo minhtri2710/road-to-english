@@ -19,14 +19,14 @@ describe("UserLessonList", () => {
     const lessonRow = () => Array.from(container.querySelectorAll("main li button")).find(
       (button) => button.getAttribute("aria-label") === userLesson.title,
     );
-    await waitForCondition(() => lessonRow()?.textContent?.includes("Completed") ?? false);
+    await waitForCondition(() => lessonRow()?.textContent?.includes("Practised") ?? false);
     const row = lessonRow()!;
     const description = (row.getAttribute("aria-describedby") ?? "")
       .split(" ")
       .map((id) => document.getElementById(id)?.textContent)
       .join(" ");
-    expect(description).toBe("B1 · 2 sentences 110 WPM Completed");
-    expect(row.textContent).toContain("Completed");
+    expect(description).toBe("B1 · 2 sentences · 0 of 2 mastered 110 WPM Practised");
+    expect(row.textContent).toContain("Practised");
     expect(container.querySelector(`[aria-label="Delete ${userLesson.title}"]`)).not.toBeNull();
   });
 

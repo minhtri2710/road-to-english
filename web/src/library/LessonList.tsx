@@ -164,6 +164,7 @@ export function LessonList({
   intro,
   onSelect,
   completedLessons,
+  masteredByLesson,
   takeFocus,
   focusHeading,
   onSettled,
@@ -176,6 +177,7 @@ export function LessonList({
 }: {
   onSelect: (id: string) => void;
   completedLessons: Set<string>;
+  masteredByLesson: ReadonlyMap<string, number>;
   takeFocus: (id: string) => boolean;
   focusHeading: () => void;
   onSettled: (settled: boolean) => void;
@@ -200,14 +202,16 @@ export function LessonList({
   }, [loading]);
   const shown = filterByLevel(data, levelFilter);
   const unfinished = (lesson: { id: string }) => !completedLessons.has(lesson.id);
-  // The last opened lesson while it still exists unfinished, else the first unfinished library lesson in the level.
   const lastPool: { id: string; title: string }[] | undefined = lastLesson?.view === "lesson" ? data ?? undefined : ownLessons;
   const continueLesson = lastLesson && lastPool?.find((lesson) => lesson.id === lastLesson.id && unfinished(lesson));
+  const revisit = shown?.find((lesson) => !unfinished(lesson) && (masteredByLesson.get(lesson.id) ?? 0) < lesson.sentenceCount);
   const nextLesson = shown?.find(unfinished);
   const completedCount = shown?.filter((lesson) => !unfinished(lesson)).length ?? 0;
   const suggestion = continueLesson
     ? { text: t("Continue: {title}", { title: continueLesson.title }), action: t("Continue"), onOpen: onContinue }
-    : nextLesson && { text: t("Next: {title}", { title: nextLesson.title }), action: t("Start lesson"), onOpen: () => onSelect(nextLesson.id) };
+    : revisit
+      ? { text: t("Practise again: {title}", { title: revisit.title }), action: t("Practise again"), onOpen: () => onSelect(revisit.id) }
+      : nextLesson && { text: t("Next: {title}", { title: nextLesson.title }), action: t("Start lesson"), onOpen: () => onSelect(nextLesson.id) };
 
   let content: ReactNode;
   if (loading) {
@@ -258,7 +262,7 @@ export function LessonList({
                     <Text type="supporting">{t(LEVEL_NAMES[level])}</Text>
                   </VStack>
                   <div className={stylex.props(styles.groupProgress, levelTints[level], styles.groupTint).className}>
-                    <Text type="supporting" xstyle={styles.groupCount}>{t("{done} of {total} completed", { done: groupCompleted, total: lessons.length })}</Text>
+                    <Text type="supporting" xstyle={styles.groupCount}>{t("{done} of {total} practised", { done: groupCompleted, total: lessons.length })}</Text>
                     <span aria-hidden="true" className={stylex.props(styles.groupTrack).className}>
                       <span className={stylex.props(styles.groupFill).className} style={{ width: `${(groupCompleted / lessons.length) * 100}%` }} />
                     </span>
@@ -274,6 +278,7 @@ export function LessonList({
                         sentenceCount={lesson.sentenceCount}
                         targetWpm={lesson.targetWpm}
                         completed={completedLessons.has(lesson.id)}
+                        mastered={masteredByLesson.get(lesson.id) ?? 0}
                         onSelect={() => onSelect(lesson.id)}
                         takeFocus={() => takeFocus(lesson.id)}
                       />
@@ -334,22 +339,30 @@ export function LessonList({
           </SegmentedControl>
         </div>
         {shown && shown.length > 0 && (
-          <div className={stylex.props(styles.progressRow).className}>
-            <Text type="supporting" id="library-overall-progress-text">{`${levelFilter === "All" ? "" : `${levelFilter}: `}${t("{done} of {total} completed", { done: completedCount, total: shown.length })}`}</Text>
-            <div
-              role="progressbar"
-              aria-labelledby="library-overall-progress-text"
-              aria-valuemin={0}
-              aria-valuenow={completedCount}
-              aria-valuemax={shown.length}
-              className={stylex.props(styles.progressTrack).className}
-            >
+          <VStack gap={1}>
+            <div className={stylex.props(styles.progressRow).className}>
+              <Text type="supporting" id="library-overall-progress-text">{`${levelFilter === "All" ? "" : `${levelFilter}: `}${t("{done} of {total} practised", { done: completedCount, total: shown.length })}`}</Text>
               <div
-                className={stylex.props(styles.progressFill).className}
-                style={{ width: `${(completedCount / shown.length) * 100}%` }}
-              />
+                role="progressbar"
+                aria-labelledby="library-overall-progress-text"
+                aria-valuemin={0}
+                aria-valuenow={completedCount}
+                aria-valuemax={shown.length}
+                className={stylex.props(styles.progressTrack).className}
+              >
+                <div
+                  className={stylex.props(styles.progressFill).className}
+                  style={{ width: `${(completedCount / shown.length) * 100}%` }}
+                />
+              </div>
             </div>
-          </div>
+            <Text type="supporting">
+              {t("{done} of {total} sentences mastered", {
+                done: shown.reduce((sum, lesson) => sum + (masteredByLesson.get(lesson.id) ?? 0), 0),
+                total: shown.reduce((sum, lesson) => sum + lesson.sentenceCount, 0),
+              })}
+            </Text>
+          </VStack>
         )}
       </VStack>
       {content}

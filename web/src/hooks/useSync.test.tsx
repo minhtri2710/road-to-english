@@ -205,7 +205,7 @@ describe("useSync", () => {
     ["request body too large", bodyTooLarge],
     ["too many cards", "Sync is paused: this account has more saved cards than sync can hold. Everything is still saved on this device."],
     ["too many practice days", "Sync is paused: this account has more practice days than sync can hold. Everything is still saved on this device."],
-    ["too many lesson completions", "Sync is paused: this account has more completed lessons than sync can hold. Everything is still saved on this device."],
+    ["too many lesson completions", "Sync is paused: this account has more practised lessons than sync can hold. Everything is still saved on this device."],
     ["something new", bodyTooLarge],
     [null, bodyTooLarge],
   ])("announces a 413 with code %s as paused sync", async (code, text) => {
