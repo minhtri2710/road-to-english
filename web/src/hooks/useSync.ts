@@ -37,7 +37,7 @@ const tooLargeText: Record<string, string> = {
   "request body too large": "Sync is paused: your data is too large to send in one sync. Everything is still saved on this device.",
   "too many cards": "Sync is paused: this account has more saved cards than sync can hold. Everything is still saved on this device.",
   "too many practice days": "Sync is paused: this account has more practice days than sync can hold. Everything is still saved on this device.",
-  "too many lesson completions": "Sync is paused: this account has more completed lessons than sync can hold. Everything is still saved on this device.",
+  "too many lesson completions": "Sync is paused: this account has more practised lessons than sync can hold. Everything is still saved on this device.",
 };
 
 // Wires local mutations to the sync scheduler and runs one scheduler per signed-in user.

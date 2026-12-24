@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { isMastered, onRecallChange } from "../lib/recall";
 import {
   createCard,
   deleteCard,
@@ -53,6 +54,7 @@ export function useVocabDeck() {
 
   useEffect(() => {
     void refresh();
+    return onRecallChange(refresh);
   }, [refresh]);
 
   // Cards that became due while the tab was hidden or unfocused show up on return.
@@ -93,6 +95,16 @@ export function useVocabDeck() {
     const timer = window.setTimeout(() => void refresh(), Math.max(0, nextDueTime - Date.now()));
     return () => window.clearTimeout(timer);
   }, [nextDueTime, now, refresh]);
+  const masteredByLesson = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const card of cards) {
+      const { lessonId, word } = card.source;
+      if (word === "" && isMastered(card)) {
+        counts.set(lessonId, (counts.get(lessonId) ?? 0) + 1);
+      }
+    }
+    return counts;
+  }, [cards]);
   const savedCardIds = useMemo(
     () => new Set(cards.filter((card) => card.deletedAt === null).map((card) => card.id)),
     [cards],
@@ -143,5 +155,5 @@ export function useVocabDeck() {
 
   const nextDueInMinutes = nextDueTime === null ? null : Math.ceil((nextDueTime - now.getTime()) / 60_000);
 
-  return { due, nextDueInMinutes, savedCardIds, loading, error, addCard, removeCard, undoRemove, review, reload: refresh };
+  return { cards, masteredByLesson, due, nextDueInMinutes, savedCardIds, loading, error, addCard, removeCard, undoRemove, review, reload: refresh };
 }

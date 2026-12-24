@@ -93,6 +93,7 @@ const styles = stylex.create({
     boxShadow: "var(--shadow-low)",
   },
   frameTop: {
+    position: "relative",
     aspectRatio: "16 / 7",
     display: "flex",
     alignItems: "flex-start",
@@ -100,11 +101,19 @@ const styles = stylex.create({
     gap: "var(--spacing-2)",
     padding: "var(--spacing-4)",
   },
+  scene: {
+    position: "absolute",
+    inset: 0,
+    width: "100%",
+    // One pixel over the caption, so no seam shows between them.
+    height: "calc(100% + 1px)",
+  },
   frameTag: {
+    position: "relative",
     padding: "var(--spacing-0-5) var(--spacing-2)",
     borderRadius: "var(--radius-inner)",
-    backgroundColor: "rgba(255, 255, 255, 0.08)",
-    color: "#C9CED6",
+    backgroundColor: "rgba(10, 12, 15, 0.72)",
+    color: "#FFFFFF",
     fontSize: "0.75rem",
     fontWeight: "var(--font-weight-bold)",
     letterSpacing: "0.04em",
@@ -461,6 +470,41 @@ const SHORTCUTS = [
   ["←  →", "change sentence"],
 ] as const;
 
+// The example clip's picture: two people under northern lights, seeing what its sentence says.
+function Scene() {
+  return (
+    <svg viewBox="0 0 640 280" preserveAspectRatio="xMidYMax slice" aria-hidden="true" className={stylex.props(styles.scene).className}>
+      <defs>
+        <linearGradient id="scene-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#0B1B2B" />
+          <stop offset="1" stopColor="#14505A" />
+        </linearGradient>
+        <linearGradient id="scene-light" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#4FC3CC" stopOpacity="0" />
+          <stop offset="0.75" stopColor="#4FC3CC" stopOpacity="0.75" />
+          <stop offset="1" stopColor="#B9F3E4" stopOpacity="0.9" />
+        </linearGradient>
+        <linearGradient id="scene-glow" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#FF8A4C" stopOpacity="0" />
+          <stop offset="1" stopColor="#FF8A4C" stopOpacity="0.6" />
+        </linearGradient>
+      </defs>
+      <path d="M0 0h640v250H0z" fill="url(#scene-sky)" />
+      <path d="M40 34h.01M112 82h.01M196 28h.01M268 60h.01M352 24h.01M438 52h.01M508 20h.01M566 78h.01M612 40h.01M78 128h.01M590 132h.01" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" opacity="0.8" />
+      <path d="M0 90C130 60 220 0 330 26S540 20 640 0v120c-90-20-150 34-240 34S190 90 0 150z" fill="url(#scene-glow)" />
+      <path d="M0 60c80-50 150 0 230 0s130-50 220-30 120 40 190 10v90c-70 30-120-10-190-14s-140 50-220 40-150-40-230 4z" fill="url(#scene-light)" />
+      <path d="M-2 214l86-66 58 42 92-84 84 78 70-50 96 72 66-44 88 62v56H0z" fill="#1F6470" />
+      <path d="M236 106l-34 31 18-4 14 12 16-14 18 6zM390 134l-27 19 15-2 12 10 14-10 14 4zM86 148l-24 18 14-2 10 8 12-8 10 2z" fill="#D4ECEE" opacity="0.85" />
+      <path d="M0 246c120-34 210-22 320-14s220-20 320 2v46H0z" fill="#0A0C0F" />
+      <g fill="#0A0C0F">
+        <path d="M290 246v-36a13 13 0 0 1 26 0v36zM322 246v-28a11 11 0 0 1 22 0v28z" />
+        <circle cx="303" cy="186" r="9" />
+        <circle cx="333" cy="197" r="8" />
+      </g>
+    </svg>
+  );
+}
+
 function Bars() {
   return (
     <span aria-hidden="true" className={stylex.props(styles.bars).className}>
@@ -540,6 +584,7 @@ export function Landing({
         <figure aria-label={t("Example: one sentence scored in Learn mode")} className={stylex.props(styles.example).className} style={{ margin: 0 }}>
           <div className={stylex.props(styles.frame).className}>
             <div className={stylex.props(styles.frameTop).className}>
+              <Scene />
               <span className={stylex.props(styles.frameTag).className}>{t("VIDEO LESSON")}</span>
               <span className={stylex.props(styles.frameTag).className}>{t("LEARN MODE")}</span>
             </div>
@@ -693,6 +738,7 @@ export function Landing({
             {preview.map((lesson) => (
               <li key={lesson.id} className={stylex.props(styles.lessonItem).className}>
                 <LessonCard
+                  id={lesson.id}
                   title={lesson.title}
                   level={lesson.level}
                   sentenceCount={lesson.sentenceCount}

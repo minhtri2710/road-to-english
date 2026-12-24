@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
+import type { Lesson } from "../api/lessons";
 import { mergeCard } from "./mergeCard";
 import { card as newCard } from "../test/fixtures";
 import {
@@ -259,6 +261,18 @@ describe("card backs", () => {
     expect(wordCardBack("I like tea.", "")).toBe("I like tea.");
     expect(splitCardBack(wordCard("greetings-basics", "I like tea."))).toBeNull();
     expect(splitCardBack(wordCard("user-1", wordCardBack("I like tea.", "x")))).toBeNull();
+  });
+
+  it("recognises every seeded Vietnamese prompt but not old English-only notes", () => {
+    const lessons: Lesson[] = JSON.parse(readFileSync(`${import.meta.dirname}/../../../api/internal/library/seed.json`, "utf8"));
+    for (const lesson of lessons) {
+      for (const sentence of lesson.sentences) {
+        expect(splitCardBack(savedSentence(lesson.id, sentence))?.vi, sentence.id).toBe(sentence.vi);
+        if ("notes" in sentence) {
+          expect(splitCardBack(savedSentence(lesson.id, { ...sentence, vi: "" })), sentence.id).toBeNull();
+        }
+      }
+    }
   });
 
   it("backs a sentence card with its Vietnamese, then its notes", () => {

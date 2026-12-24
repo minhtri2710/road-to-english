@@ -8,6 +8,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import * as stylex from "@stylexjs/stylex";
 
 import { Status } from "../components/feedback";
+import { IconLabel } from "../components/icons";
 import { sharedStyles } from "../components/styles";
 import type { PracticeMode } from "../lib/progress";
 import { blankFor, blankMatches, diffWords, endingHints, hintFor, wordBank, type WordDiff } from "../lib/dictation";
@@ -25,6 +26,33 @@ const nudgeAnimation = stylex.keyframes({
 });
 
 const styles = stylex.create({
+  // Play takes its own width beside a mouse, and the card's width under a thumb.
+  play: {
+    alignSelf: { default: "flex-start", "@media (max-width: 480px)": "stretch" },
+  },
+  // The answer and Check on one row; phones stack them.
+  answerRow: {
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: "var(--spacing-2)",
+  },
+  answerInput: {
+    flex: { default: "1 1 12rem", "@media (max-width: 480px)": "1 1 100%" },
+    width: "auto",
+    minWidth: 0,
+  },
+  bank: {
+    flexBasis: "100%",
+  },
+  check: {
+    flexGrow: { default: 0, "@media (max-width: 480px)": 1 },
+    minWidth: "6rem",
+  },
+  hint: {
+    alignSelf: "flex-start",
+    marginInlineStart: "calc(-1 * var(--spacing-3))",
+  },
   result: {
     display: "inline-flex",
     alignItems: "center",
@@ -52,6 +80,7 @@ const styles = stylex.create({
     animationIterationCount: 1,
   },
   wordCorrect: {
+    "--color-text-primary": "var(--color-success)",
     color: "var(--color-success)",
   },
   wordFeedback: {
@@ -97,6 +126,7 @@ export function WordDiffResult({
   notes,
   targetWpm,
   speed,
+  voice,
   stopMedia,
   checkId,
 }: {
@@ -107,6 +137,7 @@ export function WordDiffResult({
   checkId: number;
   targetWpm: number;
   speed: number;
+  voice?: number;
   stopMedia: () => void;
 }) {
   const t = useT();
@@ -132,7 +163,7 @@ export function WordDiffResult({
         xstyle={styles.hearWord}
         onClick={() => {
           stopMedia();
-          speak(entry.word, targetWpm, speed);
+          speak(entry.word, targetWpm, speed, { voice });
         }}
       />
     );
@@ -146,6 +177,7 @@ export function WordDiffResult({
             {correct && <CorrectMark />}
             {t("The browser matched {matched} of {total} words", { matched, total })}
           </Text>
+          <Text as="p" type="supporting">{t("This compares the words your browser heard. It does not judge individual sounds.")}</Text>
         </>
       ) : (
         <Text as="p" weight="semibold" xstyle={[styles.result, !correct && styles.wrongResult]} key={checkId} data-motion={correct ? "answer-correct" : "answer-nudge"}>
@@ -190,24 +222,27 @@ interface QuizProps {
   text: string;
   targetWpm: number;
   speed: number;
+  voice?: number;
   practice: (mode: PracticeMode) => void;
   // Reports the whole written reference words that a checked answer missed.
   miss: (words: string[]) => void;
   stopMedia: () => void;
 }
 
-function PlayButton({ text, targetWpm, speed, stopMedia }: Omit<QuizProps, "id" | "practice" | "miss">) {
+function PlayButton({ text, targetWpm, speed, voice, stopMedia }: Omit<QuizProps, "id" | "practice" | "miss">) {
   const t = useT();
   const supported = speechSupported();
   return (
     <>
       <Button
         label={t("Play")}
+        children={<IconLabel icon="listen">{t("Play")}</IconLabel>}
         variant="secondary"
+        xstyle={styles.play}
         isDisabled={!supported}
         onClick={() => {
           stopMedia();
-          speak(text, targetWpm, speed);
+          speak(text, targetWpm, speed, { voice });
         }}
       />
       {!supported && (
@@ -219,7 +254,7 @@ function PlayButton({ text, targetWpm, speed, stopMedia }: Omit<QuizProps, "id" 
   );
 }
 
-function AnswerForm({
+export function AnswerForm({
   id,
   label,
   inputRef,
@@ -251,25 +286,27 @@ function AnswerForm({
             {label}
           </Text>
         </label>
-        <input
-          ref={inputRef}
-          id={id}
-          className={stylex.props(sharedStyles.dictationInput).className}
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          autoComplete="off"
-          autoCorrect="off"
-          autoCapitalize="off"
-          spellCheck={false}
-        />
-        {children}
-        <Button label={t("Check")} variant="primary" type="submit" />
+        <div className={stylex.props(styles.answerRow).className}>
+          <input
+            ref={inputRef}
+            id={id}
+            className={stylex.props(sharedStyles.dictationInput, styles.answerInput).className}
+            value={value}
+            onChange={(event) => onChange(event.target.value)}
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="off"
+            spellCheck={false}
+          />
+          {children && <div className={stylex.props(styles.bank).className}>{children}</div>}
+          <Button label={t("Check")} variant="primary" type="submit" xstyle={styles.check} />
+        </div>
       </VStack>
     </form>
   );
 }
 
-export function SentenceDictation({ id, text, notes, targetWpm, speed, practice, miss, stopMedia }: QuizProps & { notes?: string }) {
+export function SentenceDictation({ id, text, notes, targetWpm, speed, voice, practice, miss, stopMedia }: QuizProps & { notes?: string }) {
   const t = useT();
   const [typed, setTyped] = useState("");
   const [checked, setChecked] = useState<string | null>(null);
@@ -297,7 +334,7 @@ export function SentenceDictation({ id, text, notes, targetWpm, speed, practice,
 
   return (
     <VStack gap={1}>
-      <PlayButton text={text} targetWpm={targetWpm} speed={speed} stopMedia={stopMedia} />
+      <PlayButton text={text} targetWpm={targetWpm} speed={speed} voice={voice} stopMedia={stopMedia} />
       <AnswerForm
         id={`dictation-${id}`}
         label={t("What did you hear?")}
@@ -309,6 +346,7 @@ export function SentenceDictation({ id, text, notes, targetWpm, speed, practice,
       <Button
         label={showHint ? t("Hide hint") : t("Show hint")}
         variant="ghost"
+        xstyle={styles.hint}
         aria-expanded={showHint}
         aria-controls={hintId}
         onClick={() => setShowHint((shown) => !shown)}
@@ -324,11 +362,12 @@ export function SentenceDictation({ id, text, notes, targetWpm, speed, practice,
             notes={notes}
             targetWpm={targetWpm}
             speed={speed}
+            voice={voice}
             stopMedia={stopMedia}
           />
         )}
       </Status>
-      {checked !== null && <Button label={t("Try again")} variant="ghost" onClick={tryAgain} />}
+      {checked !== null && <Button label={t("Try again")} variant="secondary" xstyle={sharedStyles.viewToggle} onClick={tryAgain} />}
     </VStack>
   );
 }
@@ -339,6 +378,7 @@ export function SentenceBlank({
   text,
   targetWpm,
   speed,
+  voice,
   practice,
   miss,
   stopMedia,
@@ -378,7 +418,7 @@ export function SentenceBlank({
 
   return (
     <VStack gap={1}>
-      <Text as="p">
+      <Text as="p" type="reading">
         {parts.map((part, i) =>
           i === index ? (
             <Fragment key={i}>
@@ -390,7 +430,7 @@ export function SentenceBlank({
           ),
         )}
       </Text>
-      <PlayButton text={text} targetWpm={targetWpm} speed={speed} stopMedia={stopMedia} />
+      <PlayButton text={text} targetWpm={targetWpm} speed={speed} voice={voice} stopMedia={stopMedia} />
       <AnswerForm
         id={`blank-${id}`}
         label={t("Which word fills the blank?")}
@@ -434,7 +474,7 @@ export function SentenceBlank({
           </Text>
         )}
       </Status>
-      {correct !== null && <Button label={t("Try again")} variant="ghost" onClick={tryAgain} />}
+      {correct !== null && <Button label={t("Try again")} variant="secondary" xstyle={sharedStyles.viewToggle} onClick={tryAgain} />}
     </VStack>
   );
 }

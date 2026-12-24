@@ -184,9 +184,29 @@ describe("number equivalence", () => {
     expect(allCorrect("0912", "oh nine one two")).toBe(false);
   });
 
-  it("leaves 1000 and up as digits", () => {
-    expect(diffWords("2026", "2026")).toEqual([{ kind: "correct", word: "2026", written: "2026" }]);
-    expect(allCorrect("2026", "two thousand twenty six")).toBe(false);
+  it.each([
+    ["They are 50,000 dong a kilo", "They are fifty thousand dong a kilo."],
+    ["they are 50000 dong a kilo", "They are fifty thousand dong a kilo."],
+    ["The report was based on a survey of 2,000 people", "The report was based on a survey of two thousand people."],
+    ["2026", "two thousand twenty six"],
+    ["130,000", "one hundred thirty thousand"],
+    ["999,999", "nine hundred ninety-nine thousand nine hundred ninety-nine"],
+    ["1,005 people", "one thousand five people"],
+  ])("matches the thousands in %s to %s", (digits, words) => {
+    expect(allCorrect(digits, words)).toBe(true);
+    expect(allCorrect(words, digits)).toBe(true);
+  });
+
+  it("still tells thousands apart, and keeps a comma between two numbers as a separator", () => {
+    expect(allCorrect("They are 15,000 dong a kilo", "They are fifty thousand dong a kilo.")).toBe(false);
+    expect(allCorrect("5,000", "fifty thousand")).toBe(false);
+    expect(allCorrect("1, 200", "one two hundred")).toBe(true);
+    expect(allCorrect("1,200", "one two hundred")).toBe(false);
+  });
+
+  it("leaves a million and up as digits", () => {
+    expect(diffWords("1,000,000", "1000000")).toEqual([{ kind: "correct", word: "1000000", written: "1000000" }]);
+    expect(allCorrect("1000000", "one million")).toBe(false);
   });
 
   it("still marks a wrong number and a non-number word", () => {

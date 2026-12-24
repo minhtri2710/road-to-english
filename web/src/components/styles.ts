@@ -10,8 +10,14 @@ export const sharedStyles = stylex.create({
     borderRadius: "var(--radius-container)",
     backgroundColor: "var(--color-background-surface)",
   },
+  // Text sets its own color from this token, and that rule wins over color alone.
   error: {
+    "--color-text-primary": "var(--color-error)",
     color: "var(--color-error)",
+  },
+  // Keyboard hints, hidden on touch screens.
+  keyHint: {
+    display: { default: null, "@media (hover: none) and (pointer: coarse)": "none" },
   },
   shadowingControls: {
     flexWrap: "wrap",

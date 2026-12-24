@@ -21,11 +21,14 @@ function spellBelow1000(n: number): string {
   return ONES[Math.floor(n / 100)] + " hundred" + (n % 100 ? " " + spellBelow1000(n % 100) : "");
 }
 
-// A digit token as spoken words: 0-999 in words, a leading-zero run digit by
-// digit (phone style). Numbers of 1000 and up stay as digits.
+// A digit token as spoken words: 0-999,999 in words, a leading-zero run digit by
+// digit (phone style). Numbers of a million and up stay as digits.
 function spellNumber(digits: string): string {
   if (digits.length > 1 && digits[0] === "0") return [...digits].map((d) => ONES[+d]).join(" ");
-  return digits.length <= 3 ? spellBelow1000(+digits) : digits;
+  if (digits.length <= 3) return spellBelow1000(+digits);
+  if (digits.length > 6) return digits;
+  const rest = +digits % 1000;
+  return spellBelow1000(Math.floor(+digits / 1000)) + " thousand" + (rest ? " " + spellBelow1000(rest) : "");
 }
 
 // "6:30" -> "six thirty"; "12:05" -> "twelve oh five"; "7:00" -> "seven oclock",
@@ -37,8 +40,10 @@ function spellTime(_match: string, hour: string, minutes: string): string {
 }
 
 // normalize() tokens with numbers spelled out, so a digit form and its words compare equal.
+// A recognizer groups thousands ("50,000"), so the commas inside a number go first.
 function tokens(s: string): string[] {
-  return wordRuns(s.replace(/\b(\d{1,2}):([0-5]\d)\b/g, spellTime)).flatMap((t) =>
+  const text = s.replace(/\b\d{1,3}(?:,\d{3})+\b/g, (grouped) => grouped.replace(/,/g, ""));
+  return wordRuns(text.replace(/\b(\d{1,2}):([0-5]\d)\b/g, spellTime)).flatMap((t) =>
     /^\d+$/.test(t) ? spellNumber(t).split(" ") : [t],
   );
 }

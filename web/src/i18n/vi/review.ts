@@ -1,4 +1,7 @@
 export const review: Record<string, string> = {
+  "Say the sentence in English.": "Hãy nói câu này bằng tiếng Anh.",
+  "Say the missing word.": "Hãy nói từ còn thiếu.",
+  "Show the answer to check what you said.": "Xem đáp án để kiểm tra câu trả lời của bạn.",
   "Loading review deck...": "Đang tải bộ thẻ ôn tập...",
   "Your review deck couldn't be loaded.": "Không tải được bộ thẻ ôn tập của bạn.",
   "Go to library": "Đến thư viện",

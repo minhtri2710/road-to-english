@@ -8,6 +8,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import * as stylex from "@stylexjs/stylex";
 
 import { Status } from "../components/feedback";
+import { IconLabel } from "../components/icons";
 import { sharedStyles } from "../components/styles";
 import type { StopMedia } from "../hooks/usePracticeMedia";
 import { recognizeOnce } from "../lib/recognition";
@@ -244,6 +245,7 @@ export function ShadowGate({
   text,
   targetWpm,
   speed,
+  voice,
   passed,
   busy,
   stopMedia,
@@ -254,6 +256,7 @@ export function ShadowGate({
   text: string;
   targetWpm: number;
   speed: number;
+  voice?: number;
   // Passed (or skipped) earlier — the only unlock source; a fresh score alone doesn't open Next.
   passed: boolean;
   // True while a Learn progress save is in flight.
@@ -335,7 +338,7 @@ export function ShadowGate({
   const locked = !passed && !nav.last;
   const listenSlowly = () => {
     stopMedia();
-    speak(text, targetWpm, SLOW_SPEED);
+    speak(text, targetWpm, SLOW_SPEED, { voice });
   };
 
   return (
@@ -379,12 +382,13 @@ export function ShadowGate({
           <HStack gap={1} wrap="wrap" align="center">
             <Button
               label={t("Listen")}
+              children={<IconLabel icon="listen">{t("Listen")}</IconLabel>}
               variant="secondary"
               data-shortcut="listen"
               isDisabled={!canSpeak || listening}
               onClick={() => {
                 stopMedia();
-                speak(text, targetWpm, speed);
+                speak(text, targetWpm, speed, { voice });
               }}
             />
             <Button
@@ -396,6 +400,8 @@ export function ShadowGate({
               isDisabled={!canSpeak || listening}
               onClick={listenSlowly}
             />
+          </HStack>
+          <HStack gap={1} wrap="wrap" align="center">
             <Button
               label={t("Previous")}
               variant="ghost"
@@ -404,8 +410,6 @@ export function ShadowGate({
               tooltip={nav.first ? t("This is the first sentence") : undefined}
               onClick={nav.previous}
             />
-          </HStack>
-          <HStack gap={1} wrap="wrap" align="center">
             {!locked && (
               <Text type="supporting">
                 {t("Skips left:")}{" "}
@@ -429,6 +433,7 @@ export function ShadowGate({
           {result && (
             <VStack gap={1}>
               <ScoredWords result={result} />
+              <Text type="supporting">{t("The score compares the words your browser heard. It does not judge individual sounds.")}</Text>
               <VisuallyHidden>
                 {result.passed && passed
                   ? t("Score {score}. Next sentence unlocked.", { score: result.score })

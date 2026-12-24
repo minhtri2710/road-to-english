@@ -127,7 +127,7 @@ export const projectTheme = defineTheme({
       },
     },
     "segmented-control": {
-      base: { padding: "var(--spacing-1)" },
+      base: { padding: "var(--spacing-1)", backgroundColor: "var(--color-background-muted)" },
     },
     "segmented-control-item": {
       "size:sm": { height: "calc(var(--size-element-sm) - 8px)" },
