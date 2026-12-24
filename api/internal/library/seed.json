@@ -273,7 +273,7 @@
     "sentences": [
       { "id": "food-and-drinks-1", "text": "A table for two, please.", "vi": "Cho tôi một bàn hai người.", "viStatus": "draft" },
       { "id": "food-and-drinks-2", "text": "Can I see the menu?", "vi": "Cho tôi xem thực đơn được không?", "viStatus": "draft", "notes": "menu: stress on MEN" },
-      { "id": "food-and-drinks-3", "text": "I'd like a coffee with milk, please.", "vi": "Cho tôi một ly cà phê sữa.", "viStatus": "draft" },
+      { "id": "food-and-drinks-3", "text": "I'd like a coffee with milk, please.", "vi": "Cho tôi một cốc cà phê sữa.", "viStatus": "draft" },
       { "id": "food-and-drinks-4", "text": "Is this dish spicy?", "vi": "Món này có cay không?", "viStatus": "draft" },
       { "id": "food-and-drinks-5", "text": "I don't eat meat.", "vi": "Tôi không ăn thịt.", "viStatus": "draft" },
       { "id": "food-and-drinks-6", "text": "Could we have some more water?", "vi": "Cho chúng tôi thêm ít nước được không?", "viStatus": "draft" },
@@ -334,7 +334,7 @@
       { "id": "getting-around-4", "text": "Where can I buy a ticket?", "vi": "Tôi có thể mua vé ở đâu?", "viStatus": "draft" },
       { "id": "getting-around-5", "text": "A one-way ticket costs two dollars.", "vi": "Vé một chiều giá hai đô la.", "viStatus": "draft", "notes": "\"costs\": say the /sts/ at the end" },
       { "id": "getting-around-6", "text": "Does this bus stop at the hospital?", "vi": "Xe buýt này có dừng ở bệnh viện không?", "viStatus": "draft" },
-      { "id": "getting-around-7", "text": "You need to change at the next stop.", "vi": "Bạn cần đổi xe ở trạm kế tiếp.", "viStatus": "draft" },
+      { "id": "getting-around-7", "text": "You need to change at the next stop.", "vi": "Bạn cần đổi xe ở trạm tiếp theo.", "viStatus": "draft" },
       { "id": "getting-around-8", "text": "The last train leaves at midnight.", "vi": "Chuyến tàu cuối cùng rời ga lúc nửa đêm.", "viStatus": "draft", "notes": "link \"last train\": say the /t/ once" },
       { "id": "getting-around-9", "text": "It's quicker to walk from here.", "vi": "Từ đây đi bộ thì nhanh hơn.", "viStatus": "draft" }
     ],
@@ -466,7 +466,7 @@
       { "id": "a-lost-phone-3", "text": "About an hour ago. I was at that table.", "vi": "Khoảng một tiếng trước. Lúc đó chị ngồi ở bàn kia.", "viStatus": "draft", "speaker": "A", "notes": "\"hour\": the h is silent, so say \"an hour\"" },
       { "id": "a-lost-phone-4", "text": "What does it look like?", "vi": "Điện thoại trông như thế nào ạ?", "viStatus": "draft", "speaker": "B", "notes": "\"look like\" asks what you can see" },
       { "id": "a-lost-phone-5", "text": "It's black, and it has a red case.", "vi": "Nó màu đen, có ốp lưng màu đỏ.", "viStatus": "draft", "speaker": "A" },
-      { "id": "a-lost-phone-6", "text": "What's the picture on the screen?", "vi": "Hình nền là hình gì vậy chị?", "viStatus": "draft", "speaker": "B" },
+      { "id": "a-lost-phone-6", "text": "What's the picture on the screen?", "vi": "Hình nền là hình gì thế ạ?", "viStatus": "draft", "speaker": "B" },
       { "id": "a-lost-phone-7", "text": "It's my two children on a beach.", "vi": "Là hình hai đứa con chị ở bãi biển.", "viStatus": "draft", "speaker": "A", "notes": "\"beach\": a long /iː/" },
       { "id": "a-lost-phone-8", "text": "Then this is yours. It was under the chair.", "vi": "Vậy đây đúng là của chị rồi. Nó ở dưới gầm ghế ạ.", "viStatus": "draft", "speaker": "B", "notes": "\"yours\" ends in /z/" },
       { "id": "a-lost-phone-9", "text": "Thank you so much! You saved my day.", "vi": "Cảm ơn em nhiều lắm! May mà có em.", "viStatus": "draft", "speaker": "A" }
@@ -544,7 +544,7 @@
       { "id": "phone-calls-5", "text": "Can I leave a message?", "vi": "Tôi có thể để lại lời nhắn không?", "viStatus": "draft" },
       { "id": "phone-calls-6", "text": "Hold on a second, I'll put you through.", "vi": "Chờ một chút, tôi sẽ nối máy cho bạn.", "viStatus": "draft" },
       { "id": "phone-calls-7", "text": "Sorry, I think you've got the wrong number.", "vi": "Xin lỗi, tôi nghĩ bạn gọi nhầm số rồi.", "viStatus": "draft" },
-      { "id": "phone-calls-8", "text": "Let me just grab a pen.", "vi": "Để tôi lấy cây bút đã.", "viStatus": "draft" },
+      { "id": "phone-calls-8", "text": "Let me just grab a pen.", "vi": "Để tôi lấy cái bút đã.", "viStatus": "draft" },
       { "id": "phone-calls-9", "text": "Thanks for calling. Talk to you soon.", "vi": "Cảm ơn bạn đã gọi. Nói chuyện sau nhé.", "viStatus": "draft" }
     ],
     "question": { "text": "What is one of the callers interested in?", "vi": "Một trong những người gọi quan tâm đến điều gì?", "choices": ["A job in an office", "A place to live", "A used car"], "answer": 1 },
