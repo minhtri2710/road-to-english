@@ -25,6 +25,7 @@ test("a word missed in dictation is listed in the summary and saved to Review", 
   await expect(missed.getByRole("button", { name: "Saved “today”, remove from review deck" })).toBeVisible();
 
   await viewLink(page, "Review").click();
-  await expect(page.getByText("1 due")).toBeVisible();
-  await expect(page.getByText("today", { exact: true })).toBeVisible();
+  // The saved word and the missed sentence's own card, which the miss queued.
+  await expect(page.getByText("2 due")).toBeVisible();
+  await expect(page.getByText("Good morning, how are you today?")).toBeVisible();
 });

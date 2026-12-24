@@ -23,6 +23,18 @@ const styles = stylex.create({
     padding: 0,
     listStyle: "none",
   },
+  // Enlarged text wraps a long choice instead of pushing it off a narrow screen.
+  choice: {
+    maxWidth: "100%",
+    height: "auto",
+    minHeight: "var(--size-element-md)",
+    whiteSpace: "normal",
+    textAlign: "start",
+  },
+  choiceLabel: {
+    whiteSpace: "normal",
+    overflowWrap: "anywhere",
+  },
   speaker: {
     marginInlineEnd: "var(--spacing-2)",
     fontFamily: "var(--rte-font-mono)",
@@ -138,6 +150,8 @@ export function LessonListen({
               <Button
                 key={choice}
                 label={choice}
+                children={<span className={stylex.props(styles.choiceLabel).className}>{choice}</span>}
+                xstyle={styles.choice}
                 variant="secondary"
                 aria-pressed={answer === choiceIndex}
                 onClick={() => setAnswer(choiceIndex)}
