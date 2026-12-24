@@ -79,7 +79,12 @@ export function SentenceRecall({
     [],
   );
 
+  // A round has one outcome: a result reached another way ends a Say it still listening, so its
+  // late transcript is dropped.
   const show = (next: Result) => {
+    recognitionRef.current?.abort();
+    recognitionRef.current = null;
+    setListening(false);
     resultFocus.current = true;
     setSayError(null);
     setResult(next);

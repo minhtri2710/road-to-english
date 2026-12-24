@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
-import { expect, openLibraryLesson, test } from "./fixtures";
+import { createLesson, expect, openLibraryLesson, test, TRANSCRIPT } from "./fixtures";
 
 const LESSON = "At the Market";
 const step = (page: Page, name: string) => page.getByRole("radiogroup", { name: "Lesson mode" }).getByRole("radio", { name });
@@ -95,6 +95,21 @@ test("a sentence missed in dictation is queued for review and named in the summa
   const queued = summary.getByRole("list", { name: "8 sentences you missed are now in your review" });
   await expect(queued.getByRole("listitem")).toHaveCount(8);
   await expect(queued.getByText("Are they sweet?")).toHaveCount(0);
+});
+
+test("Listen first hides a video lesson's clip caption until the text is revealed", async ({ page }) => {
+  await createLesson(page, { title: "Listen video", text: TRANSCRIPT, videoUrl: "https://youtu.be/dQw4w9WgXcQ" });
+  const clips = page.getByRole("button", { name: "Play clip" });
+  await expect(clips.nth(1)).toBeEnabled();
+  await clips.nth(1).click();
+  await expect(page.getByTestId("video-caption")).toHaveText("This is the second line.");
+
+  await step(page, "Listen first").click();
+  await expect(page.getByTestId("video-caption")).toHaveCount(0);
+  await expect(page.getByText("This is the second line.")).toHaveCount(0);
+  await page.getByRole("button", { name: "Play the lesson" }).click();
+  await expect(page.getByRole("list", { name: "Transcript" }).getByRole("listitem")).toHaveCount(2);
+  await expect(page.getByTestId("video-caption")).toHaveText("This is the second line.");
 });
 
 test.describe("at 320px with 200% text", () => {

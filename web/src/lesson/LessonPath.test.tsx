@@ -8,6 +8,7 @@ import {
   buttonsNamed,
   click,
   harnessAct,
+  menuItemsNamed,
   openLesson,
   resetApp,
   submitInput,
@@ -15,6 +16,7 @@ import {
   waitForCondition,
 } from "../test/app";
 import * as progressStore from "../lib/progressStore";
+import * as recallStore from "../lib/recall";
 import { installMediaDevices, installObjectUrlFakes, installSpeechFakes } from "../test/browser";
 import { greetingsLesson, userLesson } from "../test/fixtures";
 
@@ -326,5 +328,110 @@ describe("lesson path", () => {
     expect(buttonsNamed(container, "Continue to Dictation")).toHaveLength(1);
     await click(container, "Shadow");
     expect(container.textContent).not.toContain("Continue to");
+  });
+
+  // A scripted recognizer: each Say it adds an instance the test settles by hand.
+  function installRecognition() {
+    class FakeRecognition {
+      static instances: FakeRecognition[] = [];
+      lang = "";
+      continuous = true;
+      interimResults = true;
+      maxAlternatives = 5;
+      onresult: ((event: { results: { transcript: string }[][] }) => void) | null = null;
+      onerror: ((event: { error: string }) => void) | null = null;
+      onend: (() => void) | null = null;
+      start = vi.fn();
+      abort = vi.fn();
+      constructor() {
+        FakeRecognition.instances.push(this);
+      }
+    }
+    vi.stubGlobal("webkitSpeechRecognition", FakeRecognition);
+    localStorage.setItem("road-to-english.pronunciationCheck", "on");
+    return {
+      instances: FakeRecognition.instances,
+      hear: (transcript: string) => harnessAct(async () => FakeRecognition.instances.at(-1)!.onresult?.({ results: [[{ transcript }]] })),
+    };
+  }
+
+  it("stops Say it when the round ends another way, so a late transcript never counts", async () => {
+    const record = vi.spyOn(recallStore, "recordRecall");
+    const recognition = installRecognition();
+    const { container } = await openLesson();
+    await click(container, "Recall");
+
+    // A typed Check while listening: the typed answer is the round's one record.
+    await click(container, "Say it");
+    await submitInput(recallInput(container, first.id), first.text);
+    expect(recognition.instances.at(-1)!.abort).toHaveBeenCalled();
+    await recognition.hear("something else entirely");
+    expect(container.textContent).toContain("Correct: 6 of 6 words");
+    expect(container.textContent).not.toContain("What the browser heard");
+    expect(record).toHaveBeenCalledTimes(1);
+
+    // Try again starts a clean round; Show answer while listening ends the listening too.
+    await click(container, "Try again");
+    await click(container, "Say it");
+    await click(container, "Show answer");
+    expect(recognition.instances.at(-1)!.abort).toHaveBeenCalled();
+    await recognition.hear(first.text);
+    expect(container.textContent).not.toContain("What the browser heard");
+    expect(buttonsNamed(container, "I had it")).toHaveLength(1);
+    await click(container, "Try again");
+    await recognition.hear(first.text);
+    expect(recallInput(container, first.id).value).toBe("");
+    expect(buttonsNamed(container, "Listening…")).toHaveLength(0);
+
+    // Leaving the step while listening.
+    await click(container, "Say it");
+    await click(container, "Dictation");
+    expect(recognition.instances.at(-1)!.abort).toHaveBeenCalled();
+    await recognition.hear(first.text);
+    expect(record).toHaveBeenCalledTimes(1);
+  });
+
+  it("retries a failed save of a missed sentence when it is missed again in the same visit", async () => {
+    installSpeechFakes();
+    const queue = vi.spyOn(recallStore, "queueMissed").mockRejectedValueOnce(new Error("storage failed"));
+    const { container } = await openLesson();
+    await click(container, "Dictation");
+    const input = container.querySelector<HTMLInputElement>(`#dictation-${first.id}`)!;
+    await submitInput(input, "good evening");
+    await waitForCondition(() => container.textContent!.includes("Couldn't add a missed sentence to review."));
+    expect(await sentenceCards()).toEqual([]);
+
+    await click(container, "Try again");
+    await submitInput(input, "good evening");
+    await waitForCondition(() => !container.textContent!.includes("Couldn't add a missed sentence to review."));
+    expect(queue).toHaveBeenCalledTimes(2);
+    expect((await sentenceCards()).map((card) => card.source.sentenceId)).toEqual([first.id]);
+
+    // Once saved, a further miss does not queue it again.
+    await click(container, "Try again");
+    await submitInput(input, "good evening");
+    await settle();
+    expect(queue).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps its place in Listen first when the speed changes", async () => {
+    const speech = installSpeechFakes();
+    const { container } = await openLesson();
+    await click(container, "Listen first");
+    await click(container, "Play the lesson");
+    await harnessAct(async () => speech.finish());
+    expect(speech.spoken.at(-1)).toMatchObject({ text: second.text, rate: 0.5 });
+
+    await click(container, "Display");
+    await harnessAct(async () => menuItemsNamed(container, "0.5x")[0]!.click());
+    expect(speech.spoken.at(-1)).toMatchObject({ text: second.text, rate: 0.25 });
+    expect(container.textContent).toContain("Sentence 2 of 3");
+    await harnessAct(async () => speech.finish());
+    expect(speech.spoken.at(-1)).toMatchObject({ text: greetingsLesson.sentences[2].text, rate: 0.25 });
+    await harnessAct(async () => speech.finish());
+
+    // A new playback starts from the first sentence again.
+    await click(container, "Play again");
+    expect(speech.spoken.at(-1)?.text).toBe(first.text);
   });
 });

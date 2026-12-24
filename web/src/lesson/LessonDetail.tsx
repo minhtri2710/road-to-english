@@ -233,6 +233,7 @@ export function LessonDetail({
   // Listen first: the whole-lesson playback, and whether it reached the end this visit.
   const [listenPlaying, setListenPlaying] = useState(false);
   const [heard, setHeard] = useState(false);
+  const [listenRevealed, setListenRevealed] = useState(false);
   const stepsRef = useRef<HTMLDivElement>(null);
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>("1");
   const [loopingSentenceId, setLoopingSentenceId] = useState<string | null>(null);
@@ -554,8 +555,8 @@ export function LessonDetail({
           <VStack gap={1}>
             <div className={stylex.props(styles.player).className}>
               <div ref={video.containerRef} className={stylex.props(styles.video).className} />
-              {/* Hidden text stays hidden in the caption too. */}
-              {clipSentence && showTranscript && !hiddenText.has(clipSentence.id) && (
+              {/* Hidden text stays hidden in the caption too, as does the lesson's text in Listen first. */}
+              {clipSentence && showTranscript && !hiddenText.has(clipSentence.id) && (mode !== "listen" || listenRevealed) && (
                 <div data-testid="video-caption" className={stylex.props(styles.caption).className}>
                   <p lang="en" className={stylex.props(styles.captionEn).className}>{clipSentence.text}</p>
                   {showVietnamese && clipSentence.vi && (
@@ -634,6 +635,8 @@ export function LessonDetail({
             setPlaying={setListenPlaying}
             heard={heard}
             onHeard={() => setHeard(true)}
+            revealed={listenRevealed}
+            onReveal={() => setListenRevealed(true)}
             stopMedia={stopMedia}
           />
         ) : mode === "free" && data.prompt ? (

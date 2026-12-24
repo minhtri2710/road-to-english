@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { Button } from "@astryxdesign/core/Button";
 import { HStack } from "@astryxdesign/core/HStack";
@@ -50,6 +50,8 @@ export function LessonListen({
   setPlaying,
   heard,
   onHeard,
+  revealed,
+  onReveal,
   stopMedia,
 }: {
   lesson: Lesson;
@@ -60,10 +62,15 @@ export function LessonListen({
   // The lesson played to its end this visit.
   heard: boolean;
   onHeard: () => void;
+  // The text shows: after the playback, and after the question when the lesson has one.
+  revealed: boolean;
+  onReveal: () => void;
   stopMedia: StopMedia;
 }) {
   const t = useT();
   const [index, setIndex] = useState(0);
+  // The sentence to speak next, so a speed change mid-playback carries on from it.
+  const position = useRef(0);
   const [failed, setFailed] = useState(false);
   const [answer, setAnswer] = useState<number | null>(null);
   const questionId = useId();
@@ -80,8 +87,10 @@ export function LessonListen({
       if (next === lesson.sentences.length) {
         setPlaying(false);
         onHeard();
+        if (!lesson.question) onReveal();
         return;
       }
+      position.current = next;
       setIndex(next);
       const sentence = lesson.sentences[next];
       latest = speak(sentence.text, lesson.targetWpm, speed, {
@@ -93,7 +102,7 @@ export function LessonListen({
         },
       });
     };
-    play(0);
+    play(position.current);
     return () => stopSpeaking(latest);
   }, [playing, speed, lesson]);
 
@@ -116,6 +125,7 @@ export function LessonListen({
           onClick={() => {
             stopMedia();
             if (!playing) {
+              position.current = 0;
               setFailed(false);
               setPlaying(true);
             }
@@ -154,7 +164,10 @@ export function LessonListen({
                 xstyle={styles.choice}
                 variant="secondary"
                 aria-pressed={answer === choiceIndex}
-                onClick={() => setAnswer(choiceIndex)}
+                onClick={() => {
+                  setAnswer(choiceIndex);
+                  onReveal();
+                }}
               />
             ))}
           </HStack>
@@ -169,7 +182,7 @@ export function LessonListen({
           </Text>
         )}
       </Status>
-      {heard && (!question || answer !== null) && (
+      {revealed && (
         <ol aria-label={t("Transcript")} className={stylex.props(styles.lines).className}>
           {lesson.sentences.map((sentence) => (
             <li key={sentence.id}>
