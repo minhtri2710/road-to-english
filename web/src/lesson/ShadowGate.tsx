@@ -245,6 +245,7 @@ export function ShadowGate({
   text,
   targetWpm,
   speed,
+  voice,
   passed,
   busy,
   stopMedia,
@@ -255,6 +256,7 @@ export function ShadowGate({
   text: string;
   targetWpm: number;
   speed: number;
+  voice?: number;
   // Passed (or skipped) earlier — the only unlock source; a fresh score alone doesn't open Next.
   passed: boolean;
   // True while a Learn progress save is in flight.
@@ -336,7 +338,7 @@ export function ShadowGate({
   const locked = !passed && !nav.last;
   const listenSlowly = () => {
     stopMedia();
-    speak(text, targetWpm, SLOW_SPEED);
+    speak(text, targetWpm, SLOW_SPEED, { voice });
   };
 
   return (
@@ -386,7 +388,7 @@ export function ShadowGate({
               isDisabled={!canSpeak || listening}
               onClick={() => {
                 stopMedia();
-                speak(text, targetWpm, speed);
+                speak(text, targetWpm, speed, { voice });
               }}
             />
             <Button
@@ -431,6 +433,7 @@ export function ShadowGate({
           {result && (
             <VStack gap={1}>
               <ScoredWords result={result} />
+              <Text type="supporting">{t("The score compares the words your browser heard. It does not judge individual sounds.")}</Text>
               <VisuallyHidden>
                 {result.passed && passed
                   ? t("Score {score}. Next sentence unlocked.", { score: result.score })

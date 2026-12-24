@@ -34,7 +34,9 @@ import { loadStressDict, type StressDict } from "../lib/stress";
 import type { NewCard, VocabCard } from "../lib/vocab";
 import { splitWords } from "../lib/words";
 import { TextCover } from "../library/LessonCard";
+import { FreeSpeaking } from "./FreeSpeaking";
 import { GuidedShadowing } from "./GuidedShadowing";
+import { LessonListen } from "./LessonListen";
 import { SentenceCard, type LessonMode } from "./SentenceCard";
 import { LearnTranscript } from "./LearnView";
 import { LearnSentence } from "./LearnSentence";
@@ -139,6 +141,17 @@ const styles = stylex.create({
   },
 });
 
+// The lesson's path, in order: each step is a lesson mode, and any can be opened at any time.
+type Step = LessonMode | "listen" | "free";
+
+function DoneIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="100%" height="100%" fill="none" stroke="var(--color-success)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m3 8 3 3 7-7" />
+    </svg>
+  );
+}
+
 const SPEEDS = ["0.5", "0.75", "1"] as const;
 
 function readPronunciationCheck(): boolean {
@@ -161,6 +174,8 @@ interface LessonDetailProps extends SummaryProps {
   completedLessons: Set<string>;
   markLessonComplete: (lessonId: string) => Promise<void>;
   takeHeadingFocus: () => boolean;
+  // The review deck, tombstones included; the summary reads this lesson's sentence cards from it.
+  cards?: VocabCard[];
 }
 
 export function LibraryLessonDetail({ id, ...props }: LessonDetailProps & { id: string }) {
@@ -196,11 +211,15 @@ export function LessonDetail({
   completedLessons,
   markLessonComplete,
   takeHeadingFocus,
+  cards = [],
   ...summaryProps
 }: LessonDetailProps & { lesson: Lesson }) {
   const t = useT();
   const completed = completedLessons.has(data.id);
-  const [mode, setMode] = useState<LessonMode>("shadow");
+  const [mode, setMode] = useState<Step>("shadow");
+  // Listen first: the whole-lesson playback, and whether it reached the end this visit.
+  const [listenPlaying, setListenPlaying] = useState(false);
+  const [heard, setHeard] = useState(false);
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>("1");
   const [loopingSentenceId, setLoopingSentenceId] = useState<string | null>(null);
   const [showTranscript, setShowTranscript] = useState(true);
@@ -256,6 +275,7 @@ export function LessonDetail({
   const { stopMedia, video } = usePracticeMedia(data.videoId, () => {
     setLoopingSentenceId(null);
     setSpokenWord(null);
+    setListenPlaying(false);
   });
   // Opening and closing the disclosure disables or removes the focused control, so focus moves across.
   const disclosureFocus = useRef<"enable" | "display" | null>(null);
@@ -271,12 +291,21 @@ export function LessonDetail({
       displayButtonRef.current?.focus();
     }
   }, [disclosureOpen]);
-  const { hasPracticed, allAttempted, practice, missed, miss, saveFailed, saveCompletion } = useLessonProgress(
-    data,
-    completed,
-    recordPractice,
-    markLessonComplete,
-  );
+  const { hasPracticed, allAttempted, practice, practiceFree, missed, miss, missedSentences, recall, reviewSaveFailed, saveFailed, saveCompletion } =
+    useLessonProgress(data, completed, recordPractice, markLessonComplete);
+  const everySentence = (...modes: PracticeMode[]) =>
+    data.sentences.every((sentence) => modes.some((practiceMode) => hasPracticed(sentence.id, practiceMode)));
+  // Recall needs the Vietnamese and Speak the lesson's prompt; a lesson the learner imported has neither.
+  const steps: { value: Step; label: string; done: boolean }[] = [
+    { value: "listen", label: t("Listen"), done: heard },
+    { value: "dictation", label: t("Dictation"), done: everySentence("dictation") },
+    { value: "blank", label: t("Fill the blank"), done: everySentence("blank") },
+    { value: "shadow", label: t("Shadow"), done: everySentence("recording", "check") },
+    ...(data.sentences.every((sentence) => sentence.vi)
+      ? [{ value: "recall" as const, label: t("Recall"), done: everySentence("recall") }]
+      : []),
+    ...(data.prompt ? [{ value: "free" as const, label: t("Speak"), done: hasPracticed("", "free") }] : []),
+  ];
   // With autoHideText on, a sentence's first recording or check this visit hides its text.
   const shadowPractice = (sentenceId: string, mode: PracticeMode) => {
     const first = !(["recording", "check"] as const).some((shadowMode) => hasPracticed(sentenceId, shadowMode));
@@ -323,7 +352,7 @@ export function LessonDetail({
   // Props shared by every sentence's card, in the list and the guided view.
   const cardProps = {
     lesson: data,
-    mode,
+    mode: mode === "listen" || mode === "free" ? "shadow" : mode,
     speed,
     video,
     stopMedia,
@@ -342,6 +371,7 @@ export function LessonDetail({
     practice,
     shadowPractice,
     miss,
+    recall,
     bankWords,
     savedCardIds,
     addCard,
@@ -368,7 +398,7 @@ export function LessonDetail({
           </Button>
           <HStack gap={1} align="center">
             <Badge label={t("{wpm} WPM", { wpm: data.targetWpm })} variant="info" xstyle={styles.wpm} />
-            {completed && <Badge label={t("Completed")} variant="success" />}
+            {completed && <Badge label={t("Practised")} variant="success" />}
           </HStack>
         </HStack>
         {!data.videoId && !learnGuided && <TextCover id={data.id} title={data.title} level={data.level} xstyle={styles.cover} />}
@@ -382,14 +412,20 @@ export function LessonDetail({
             xstyle={styles.modeControl}
             value={mode}
             onChange={(nextMode) => {
-              setMode(nextMode as LessonMode);
+              setMode(nextMode as Step);
               setRequestedIndex(null);
               stopMedia({ keepVideo: true });
             }}
           >
-            <SegmentedControlItem value="shadow" label={t("Shadow")} />
-            <SegmentedControlItem value="dictation" label={t("Dictation")} />
-            <SegmentedControlItem value="blank" label={t("Fill the blank")} />
+            {steps.map((step) => (
+              <SegmentedControlItem
+                key={step.value}
+                value={step.value}
+                label={step.label}
+                icon={step.done ? <DoneIcon /> : undefined}
+                aria-label={step.done ? t("{step}, done this visit", { step: step.label }) : undefined}
+              />
+            ))}
           </SegmentedControl>
           <DropdownMenu
             button={{ label: t("Display"), variant: "secondary", ref: (element) => {
@@ -555,7 +591,20 @@ export function LessonDetail({
             </VStack>
           </Card>
         )}
-        {guidedIndex !== null ? (
+        {reviewSaveFailed && <Alert>{t("Couldn't add a missed sentence to review.")}</Alert>}
+        {mode === "listen" ? (
+          <LessonListen
+            lesson={data}
+            speed={Number(speed)}
+            playing={listenPlaying}
+            setPlaying={setListenPlaying}
+            heard={heard}
+            onHeard={() => setHeard(true)}
+            stopMedia={stopMedia}
+          />
+        ) : mode === "free" && data.prompt ? (
+          <FreeSpeaking prompt={data.prompt} stopMedia={stopMedia} onTake={practiceFree} />
+        ) : guidedIndex !== null ? (
           <div className={stylex.props(learnGuided && styles.learnLayout).className}>
             <GuidedShadowing
               index={guidedIndex}
@@ -676,7 +725,9 @@ export function LessonDetail({
         {allAttempted && (
           <LessonSummary
             lessonId={data.id}
-            sentenceCount={data.sentences.length}
+            sentences={data.sentences}
+            missedSentences={missedSentences}
+            cards={cards}
             saveFailed={saveFailed}
             retrySave={saveCompletion}
             onBack={onBack}
@@ -690,7 +741,7 @@ export function LessonDetail({
         )}
         {/* Only a stored completion is announced; a failed save announces through its Alert. */}
         <VisuallyHidden>
-          <Status>{allAttempted && completed && t("Lesson complete.")}</Status>
+          <Status>{allAttempted && completed && t("Lesson practised.")}</Status>
         </VisuallyHidden>
       </VStack>
     </div>

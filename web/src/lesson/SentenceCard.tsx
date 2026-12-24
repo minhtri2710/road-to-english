@@ -9,12 +9,13 @@ import { sharedStyles } from "../components/styles";
 import type { StopMedia } from "../hooks/usePracticeMedia";
 import type { useYouTubePlayer } from "../hooks/useYouTubePlayer";
 import type { PracticeMode } from "../lib/progress";
-import { speak } from "../lib/speech";
+import { speak, voiceSlot } from "../lib/speech";
 import type { StressDict } from "../lib/stress";
 import { cardId, sentenceCard, wordCard, type NewCard, type VocabCard } from "../lib/vocab";
 import { cardWord } from "../lib/words";
 import { SentenceShadowing } from "./SentenceShadowing";
 import { SentenceBlank, SentenceDictation } from "./SentenceQuiz";
+import { SentenceRecall } from "./SentenceRecall";
 import { SaveToReview, SentenceWords, WordPanel } from "./WordPanel";
 import { useT } from "../i18n";
 
@@ -49,7 +50,7 @@ const styles = stylex.create({
 
 const wordPanelId = (sentenceId: string) => `word-panel-${sentenceId}`;
 
-export type LessonMode = "shadow" | "dictation" | "blank";
+export type LessonMode = "shadow" | "dictation" | "blank" | "recall";
 
 type Sentence = Lesson["sentences"][number];
 
@@ -76,6 +77,7 @@ interface SentenceCardProps {
   practice: (sentenceId: string, mode: PracticeMode) => void;
   shadowPractice: (sentenceId: string, mode: PracticeMode) => void;
   miss: (sentence: Sentence, words: string[]) => void;
+  recall: (sentence: Sentence, recalled: boolean) => void;
   bankWords: string[] | undefined;
   savedCardIds: Set<string>;
   addCard: (input: NewCard) => Promise<void>;
@@ -108,6 +110,7 @@ export function SentenceCard({
   practice,
   shadowPractice,
   miss,
+  recall,
   bankWords,
   savedCardIds,
   addCard,
@@ -118,6 +121,7 @@ export function SentenceCard({
 }: SentenceCardProps) {
   const t = useT();
   const showText = showTranscript && !textHidden;
+  const voice = voiceSlot(data.id, sentence.speaker);
   const number = (
     <span aria-hidden="true" className={stylex.props(styles.number).className}>
       {String(data.sentences.indexOf(sentence) + 1).padStart(2, "0")}
@@ -207,7 +211,7 @@ export function SentenceCard({
               undoRemove={undoRemove}
               hear={() => {
                 stopMedia();
-                speak(selectedWord.text, data.targetWpm, Number(speed));
+                speak(selectedWord.text, data.targetWpm, Number(speed), { voice });
               }}
             />
           )}
@@ -215,6 +219,7 @@ export function SentenceCard({
             text={sentence.text}
             targetWpm={data.targetWpm}
             speed={Number(speed)}
+            voice={voice}
             looping={loopingSentenceId === sentence.id}
             setLooping={(looping) =>
               setLoopingSentenceId(looping ? sentence.id : null)
@@ -239,8 +244,22 @@ export function SentenceCard({
               notes={sentence.notes}
               targetWpm={data.targetWpm}
               speed={Number(speed)}
+              voice={voice}
               practice={(practiceMode) => practice(sentence.id, practiceMode)}
               miss={(words) => miss(sentence, words)}
+              stopMedia={stopMedia}
+            />
+          ) : mode === "recall" ? (
+            <SentenceRecall
+              id={sentence.id}
+              text={sentence.text}
+              vi={sentence.vi}
+              notes={sentence.notes}
+              targetWpm={data.targetWpm}
+              speed={Number(speed)}
+              voice={voice}
+              pronunciationCheck={pronunciationCheck}
+              recall={(recalled) => recall(sentence, recalled)}
               stopMedia={stopMedia}
             />
           ) : (
@@ -249,6 +268,7 @@ export function SentenceCard({
               text={sentence.text}
               targetWpm={data.targetWpm}
               speed={Number(speed)}
+              voice={voice}
               practice={(practiceMode) => practice(sentence.id, practiceMode)}
               miss={(words) => miss(sentence, words)}
               stopMedia={stopMedia}
