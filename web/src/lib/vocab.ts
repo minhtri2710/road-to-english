@@ -130,9 +130,27 @@ function reviewTime(card: VocabCard, now: Date): Date {
   return new Date(Math.max(now.getTime(), Date.parse(card.updatedAt) + 1, card.fsrs.last_review?.getTime() ?? 0));
 }
 
-export function reviewCard(card: VocabCard, rating: Grade, now: Date): VocabCard {
+function localDay(date: Date): number {
+  return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000;
+}
+
+export function reviewCard(card: VocabCard, rating: Grade, now: Date, lessonRecall = false): VocabCard {
   const at = reviewTime(card, now);
-  return { ...card, fsrs: scheduler.next(card.fsrs, at, rating).card, updatedAt: at.toISOString() };
+  const previous = card.fsrs;
+  const next = scheduler.next(previous, at, rating).card;
+  if (card.source.word === "") {
+    // ts-fsrs 5 recomputes intervals from last_review. Its deprecated elapsed_days stores local days
+    // since a previous success, retained on same-day successes and reset on Again. Only a lesson
+    // recall can demonstrate production while graduating from Learning (step 1 follows Good).
+    const review = previous.state === State.Review;
+    const learned = lessonRecall && previous.state === State.Learning && previous.learning_steps === 1;
+    next.elapsed_days = 0;
+    if (next.state === State.Review && previous.last_review && (review || learned)) {
+      const days = localDay(now) - localDay(previous.last_review);
+      next.elapsed_days = days > 0 ? days : review ? previous.elapsed_days : 0;
+    }
+  }
+  return { ...card, fsrs: next, updatedAt: at.toISOString() };
 }
 
 export const GRADES: readonly Grade[] = [Rating.Again, Rating.Hard, Rating.Good, Rating.Easy];
