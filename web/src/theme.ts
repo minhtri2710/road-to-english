@@ -157,8 +157,8 @@ export const projectTheme = defineTheme({
     },
     badge: {
       "variant:info": {
-        backgroundColor: "var(--color-background-blue)",
-        color: "var(--color-text-blue)",
+        backgroundColor: "var(--color-accent)",
+        color: "var(--color-on-accent)",
       },
     },
     text: {
