@@ -3,8 +3,7 @@ import { tr } from "../i18n";
 import type { StoredCard, StoredLearnProgress } from "./db";
 import { daysInMonth, todayKey } from "./progress";
 import { isValidUserLesson } from "./userLessons";
-import type { Card } from "ts-fsrs";
-import { cardId, isKeySize, isRecord, isText, type CardSource, type VocabCard } from "./vocab";
+import { cardId, isKeySize, isRecord, isText, type CardSchedule, type CardSource, type VocabCard } from "./vocab";
 import { isCardWord } from "./words";
 
 // The /sync wire state. User lessons are local-only and never part of it.
@@ -250,7 +249,7 @@ export function reviveSyncState(value: unknown): SyncState {
                   : reviveTimestamp(card.fsrs.last_review!),
             }
           : {}),
-      } as unknown as Card,
+      } as unknown as CardSchedule,
     })),
     practiceDays: value.practiceDays,
     lessonCompletion: value.lessonCompletion,

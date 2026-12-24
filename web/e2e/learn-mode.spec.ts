@@ -235,7 +235,7 @@ test.describe("Learn mode", () => {
     });
     await openGuided(page, { pronunciation: true });
     await page.getByRole("radio", { name: "Learn" }).click();
-    await expect(page.getByRole("alert")).toHaveText("Couldn't load Learn progress.");
+    await expect(page.getByRole("alert").filter({ hasText: /./ })).toHaveText("Couldn't load Learn progress.");
     await expect(gate(page)).toHaveCount(0);
     await page.evaluate(() => {
       delete (window as unknown as { __failLearnReads?: boolean }).__failLearnReads;
@@ -272,7 +272,7 @@ test.describe("Learn mode", () => {
     await gate(page).getByRole("button", { name: "Say the sentence" }).click();
     await expect(gate(page).getByRole("img", { name: "Score 100 of 100" })).toBeVisible();
     await expect(gate(page).getByText("100 points")).toBeVisible();
-    await expect(page.getByRole("alert")).toHaveText("Couldn't save Learn progress.");
+    await expect(page.getByRole("alert").filter({ hasText: /./ })).toHaveText("Couldn't save Learn progress.");
     await expect(gate(page).getByText(/Unlocked/)).toHaveCount(0);
     await expect(next(page)).toBeDisabled();
 

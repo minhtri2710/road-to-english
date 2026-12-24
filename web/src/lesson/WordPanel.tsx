@@ -103,8 +103,9 @@ export function SaveToReview({
   const buttonRef = useRef<HTMLButtonElement>(null);
   const showToast = useToast();
 
-  const undo = async (tombstone: VocabCard, dismiss: () => void, undoButton: HTMLElement) => {
-    const toast = undoButton.closest("[data-toast-id]") ?? undoButton;
+  const undo = async (tombstone: VocabCard, dismiss: () => void) => {
+    // Dismissing the toast takes the focused Undo with it, and Astryx would hand focus to another open toast.
+    buttonRef.current?.focus();
     dismiss();
     try {
       if (!(await undoRemove(tombstone))) {
@@ -112,12 +113,6 @@ export function SaveToReview({
       }
     } catch {
       showToast({ body: tr("Couldn't undo. Try again.") });
-    }
-    // The dismissed toast took the focused Undo with it; the toggle it undid is the next target,
-    // unless the user moved focus elsewhere during the await.
-    const active = document.activeElement;
-    if (active === null || active === document.body || toast.contains(active)) {
-      buttonRef.current?.focus();
     }
   };
 
@@ -137,7 +132,7 @@ export function SaveToReview({
         const dismiss = showToast({
           body: tr("Removed from your review deck. Undo restores it."),
           isAutoHide: false,
-          endContent: <Button label={tr("Undo")} variant="secondary" size="sm" onClick={(event) => void undo(tombstone, dismiss, event.currentTarget)} />,
+          endContent: <Button label={tr("Undo")} variant="secondary" size="sm" onClick={() => void undo(tombstone, dismiss)} />,
         });
       } else {
         await addCard(card);

@@ -1,4 +1,4 @@
-import { fsrs, generatorParameters } from "ts-fsrs";
+import { fsrs, generatorParameters, type Card } from "ts-fsrs";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { exportData, importData } from "./backup";
@@ -66,9 +66,9 @@ it.each(["lesson", "deck"])("tracks later local days through %s ratings, indepen
   const start = new Date("2026-01-01T23:40Z");
   expect(start.getHours()).toBe(6);
   const scheduler = fsrs(generatorParameters({ enable_fuzz: false }));
-  let plain = createCard(input, start).fsrs;
+  let plain: Card = createCard(input, start).fsrs;
   if (path === "deck") await putCard(createCard(input, start));
-  const rate = async (time: string, rating: Rating.Good | Rating.Again, mastered: boolean) => {
+  const rate = async (time: string, rating: typeof Rating.Good | typeof Rating.Again, mastered: boolean) => {
     const date = new Date(time);
     if (path === "lesson") {
       await recordRecall(input, rating === Rating.Good, date);

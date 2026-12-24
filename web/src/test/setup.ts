@@ -8,6 +8,13 @@ beforeEach(() => {
   localStorage.setItem("road-to-english.welcomed", "done");
 });
 
+// Browsers never report a cancelled animation's `finished` promise as an unhandled rejection; happy-dom does.
+const cancelAnimation = Animation.prototype.cancel;
+Animation.prototype.cancel = function () {
+  this.finished.catch(() => undefined);
+  cancelAnimation.call(this);
+};
+
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
 }

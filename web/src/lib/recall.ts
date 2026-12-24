@@ -9,7 +9,7 @@ export function onRecallChange(listener: () => void) {
   return () => { listeners.delete(listener); };
 }
 
-async function save(card: NewCard, now: Date, rating?: Rating.Good | Rating.Again): Promise<void> {
+async function save(card: NewCard, now: Date, rating?: typeof Rating.Good | typeof Rating.Again): Promise<void> {
   await withDb(async (db) => {
     const tx = db.transaction("cards", "readwrite");
     const stored = await tx.store.get(cardId(card.source));

@@ -13,6 +13,7 @@ import {
   click,
   harnessAct,
   hasText,
+  isDisabled,
   renderApp,
   resetApp,
   waitForCondition,
@@ -61,7 +62,7 @@ const settledOn = (container: HTMLElement, text: string) => () =>
 
 // Clicks a rating once a previous rating's save has finished and re-enabled it.
 async function rate(container: HTMLElement, grade: string) {
-  await waitForCondition(() => buttonsNamed(container, grade)[0]?.disabled === false);
+  await waitForCondition(() => buttonsNamed(container, grade).length > 0 && !isDisabled(buttonsNamed(container, grade)[0]));
   await click(container, grade);
 }
 
@@ -240,7 +241,7 @@ describe("ReviewDeck", () => {
     await press("1");
     await press("2");
     expect(spy).toHaveBeenCalledTimes(1);
-    expect(buttonsNamed(container, "Again")[0]?.disabled).toBe(true);
+    expect(isDisabled(buttonsNamed(container, "Again")[0])).toBe(true);
     expect(kbdKeys(buttonsNamed(container, "Again")[0])).toEqual([]);
     expect(kbdKeys(buttonsNamed(container, "Easy")[0])).toEqual([]);
 
@@ -649,7 +650,7 @@ describe("ReviewDeck", () => {
       removeBrowserGlobals();
       localStorage.setItem(LISTEN_FIRST_KEY, "on");
       const { container } = await openReview("alpha");
-      expect(toggle(container).disabled).toBe(true);
+      expect(isDisabled(toggle(container))).toBe(true);
       expect(toggle(container).getAttribute("aria-pressed")).toBe("false");
       expect(container.textContent).toContain("Listen first disabled: speech synthesis is not supported in this browser.");
       expect(prompt(container).textContent).toBe("alpha");
@@ -696,7 +697,7 @@ describe("ReviewDeck", () => {
       await putCard(vocab.reviewCard(createCard(input, old), Rating.Easy, old));
       const { container } = await openReview();
       expect(prompt(container).textContent).toBe("Chào buổi sáng!");
-      expect(buttonsNamed(container, "Listen first")[0]?.disabled).toBe(true);
+      expect(isDisabled(buttonsNamed(container, "Listen first")[0])).toBe(true);
       expect(buttonsNamed(container, "Listen")).toHaveLength(0);
       await focusPrompt(container);
       await press("r");

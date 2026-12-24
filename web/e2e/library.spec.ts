@@ -92,7 +92,7 @@ test("Today offers Continue for the lesson opened last", async ({ page }) => {
 test("the own-lessons empty state's Create a lesson opens Manage and focuses the Title field", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "No lessons of your own yet" })).toBeVisible();
-  await expect(page.getByText("Paste a transcript or any English text to practise it as a lesson.")).toBeVisible();
+  await expect(page.getByText("Paste a transcript or any English text to practise it as a lesson.").first()).toBeVisible();
   await page.getByRole("button", { name: "Create a lesson" }).click();
   await expect(page).toHaveURL(/#\/manage$/);
   await expect(page.getByRole("heading", { level: 1, name: "Manage lessons and data" })).toBeVisible();

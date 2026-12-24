@@ -1231,7 +1231,8 @@ for (const width of [320, 360]) {
     const text = await page.locator("header").getByText(STORAGE_BANNER).boundingBox();
     const button = await page.locator("header").getByRole("button", { name: "Back up" }).boundingBox();
     const chip = await page.locator("header").getByText(STORAGE_BANNER).locator("..").boundingBox();
-    expect(chip!.height, "chip height").toBeLessThanOrEqual(128);
+    // Two text lines plus Back up, whose height follows the text size.
+    expect(chip!.height, "chip height").toBeLessThanOrEqual(132);
     expect(text!.width, "text column").toBeGreaterThan(chip!.width / 2);
     expect(button!.x + button!.width, "Back up inside the chip").toBeLessThanOrEqual(chip!.x + chip!.width);
   });

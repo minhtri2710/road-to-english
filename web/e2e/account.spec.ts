@@ -23,7 +23,7 @@ test("create an account, see it sync, sign out, reject a wrong password, show th
   await expect(page.getByText(/^Synced /)).toHaveCount(0);
 
   await submitAccount(page, "Sign in", email, "wrong password");
-  await expect(page.getByRole("alert")).toHaveText("Invalid email or password.");
+  await expect(page.getByRole("alert").filter({ hasText: /./ })).toHaveText("Invalid email or password.");
 
   const password = page.getByLabel("Password", { exact: true });
   const show = page.getByRole("button", { name: "Show password" });

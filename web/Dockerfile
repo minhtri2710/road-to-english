@@ -1,8 +1,8 @@
 # The web app built with Node, then served by nginx with long caching for hashed assets. Built by the root
 # compose.yaml.
-FROM node:22-slim AS build
+FROM node:26-slim AS build
 WORKDIR /app
-RUN corepack enable && corepack prepare pnpm@10 --activate
+RUN npm install --global pnpm@10
 COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY . .

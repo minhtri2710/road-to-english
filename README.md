@@ -32,7 +32,7 @@ Open http://localhost:5173 (the API is on port 8080). This runs a production bui
 
 ## Run locally for development
 
-Requirements: Go 1.27 or newer, Node with pnpm, and Docker.
+Requirements: Go 1.27 or newer, Node 24 or newer with pnpm, and Docker.
 
 1. Start the dev database (Postgres on port 5435, disposable data):
 

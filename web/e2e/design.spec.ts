@@ -3,16 +3,23 @@ import { createLesson, expect, test, TRANSCRIPT, viewLink } from "./fixtures";
 test("from tablet width up, body text is 16px and buttons are 44px; phones keep the compact sizes", async ({ page }) => {
   const sizes = async () =>
     page.evaluate(() => ({
-      text: getComputedStyle(document.querySelector("[data-astryx-theme]")!).getPropertyValue("--font-size-base").trim(),
+      text: (() => {
+        const probe = document.createElement("span");
+        probe.style.fontSize = "var(--font-size-base)";
+        document.querySelector("main")!.append(probe);
+        const size = getComputedStyle(probe).fontSize;
+        probe.remove();
+        return size;
+      })(),
     }));
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
   await expect(page.getByRole("button", { name: "About Me" })).toBeVisible();
-  expect((await sizes()).text).toBe("1rem");
+  expect((await sizes()).text).toBe("16px");
   await expect(page.getByRole("button", { name: "Start lesson" })).toHaveCSS("height", "44px");
 
   await page.setViewportSize({ width: 375, height: 667 });
-  expect((await sizes()).text).toBe("0.875rem");
+  expect((await sizes()).text).toBe("14px");
 });
 
 test("a video lesson's card shows its YouTube thumbnail", async ({ page }) => {

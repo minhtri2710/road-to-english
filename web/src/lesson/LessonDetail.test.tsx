@@ -16,6 +16,7 @@ import {
   harnessAct,
   harnessActSync,
   hasText,
+  isDisabled,
   menuItemsNamed,
   openLesson,
   renderApp,
@@ -341,12 +342,12 @@ describe("LessonDetail", () => {
       expect(view.container.textContent).toContain("Video from YouTube; playing it connects to YouTube.");
       expect(view.container.textContent).toContain("We drink it every morning.");
       expect(buttonsNamed(view.container, "Play clip")).toHaveLength(3);
-      expect(buttonsNamed(view.container, "Play clip").every((button) => button.disabled)).toBe(true);
+      expect(buttonsNamed(view.container, "Play clip").every(isDisabled)).toBe(true);
 
       await harnessAct(async () => {
         player?.options.events.onReady();
       });
-      expect(buttonsNamed(view.container, "Play clip").some((button) => button.disabled)).toBe(false);
+      expect(buttonsNamed(view.container, "Play clip").some(isDisabled)).toBe(false);
       expect(document.querySelector(`script[src="${iframeApi}"]`)).toBeNull();
       const [stored] = await listUserLessons();
       expect(stored).toMatchObject({
@@ -529,7 +530,7 @@ describe("LessonDetail", () => {
       expect(view.container.textContent).not.toContain("Loading video…");
       expect(append.mock.calls.map(([node]) => (node as HTMLScriptElement).src)).toEqual([iframeApi]);
       expect(document.querySelector(`script[src="${iframeApi}"]`)).toBeNull();
-      expect(buttonsNamed(view.container, "Play clip").every((button) => button.disabled)).toBe(true);
+      expect(buttonsNamed(view.container, "Play clip").every(isDisabled)).toBe(true);
       await click(view.container, "Dictation");
       expect(view.container.querySelector("#dictation-s1")).not.toBeNull();
     });
@@ -568,13 +569,13 @@ describe("LessonDetail", () => {
       });
       expect(view.container.textContent).toContain(failed);
       expect(view.container.textContent).not.toContain("Loading video…");
-      expect(buttonsNamed(view.container, "Listen")[0]?.disabled).toBe(false);
+      expect(isDisabled(buttonsNamed(view.container, "Listen")[0])).toBe(false);
 
       await harnessAct(async () => {
         player.options.events.onReady();
       });
       expect(view.container.textContent).not.toContain(failed);
-      expect(buttonsNamed(view.container, "Play clip").every((button) => !button.disabled)).toBe(true);
+      expect(buttonsNamed(view.container, "Play clip").every((button) => !isDisabled(button))).toBe(true);
     });
 
     it("stops speech and the loop when the video starts playing, and Listen pauses the video", async () => {
@@ -798,18 +799,18 @@ describe("LessonDetail", () => {
       await enable(view.container);
       await click(view.container, "Record");
       await click(view.container, "Stop");
-      expect(buttonsNamed(view.container, "Compare")[0]?.disabled).toBe(false);
-      expect(buttonsNamed(view.container, "Listen")[0]?.disabled).toBe(false);
-      expect(buttonsNamed(view.container, "Loop")[0]?.disabled).toBe(false);
+      expect(isDisabled(buttonsNamed(view.container, "Compare")[0])).toBe(false);
+      expect(isDisabled(buttonsNamed(view.container, "Listen")[0])).toBe(false);
+      expect(isDisabled(buttonsNamed(view.container, "Loop")[0])).toBe(false);
       const speech = window.speechSynthesis as unknown as { cancel: ReturnType<typeof vi.fn> };
       speech.cancel.mockClear();
       await checkFirstSentence(view.container);
       expect(speech.cancel).toHaveBeenCalled();
-      expect(buttonsNamed(view.container, "Listen")[0]?.disabled).toBe(true);
-      expect(buttonsNamed(view.container, "Loop")[0]?.disabled).toBe(true);
-      expect(buttonsNamed(view.container, "Compare")[0]?.disabled).toBe(true);
-      expect(buttonsNamed(view.container, "Listen")[1]?.disabled).toBe(false);
-      expect(buttonsNamed(view.container, "Loop")[1]?.disabled).toBe(false);
+      expect(isDisabled(buttonsNamed(view.container, "Listen")[0])).toBe(true);
+      expect(isDisabled(buttonsNamed(view.container, "Loop")[0])).toBe(true);
+      expect(isDisabled(buttonsNamed(view.container, "Compare")[0])).toBe(true);
+      expect(isDisabled(buttonsNamed(view.container, "Listen")[1])).toBe(false);
+      expect(isDisabled(buttonsNamed(view.container, "Loop")[1])).toBe(false);
     });
 
     it.each([

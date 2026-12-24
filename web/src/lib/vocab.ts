@@ -19,12 +19,15 @@ export interface CardSource {
   word: string;
 }
 
+// The stored, synced and exported schedule. ts-fsrs 6 dropped elapsed_days; the app keeps it (see reviewCard).
+export type CardSchedule = Card & { elapsed_days: number };
+
 export interface VocabCard {
   id: string;
   front: string;
   back: string;
   source: CardSource;
-  fsrs: Card;
+  fsrs: CardSchedule;
   // ISO 8601 UTC time of the last create, review, delete, undo or re-save; the sync merge key.
   updatedAt: string;
   // Set on a tombstone: the card stays stored so the delete syncs, but is out of the deck.
@@ -118,7 +121,7 @@ export function createCard(input: NewCard, now: Date): VocabCard {
   return {
     id,
     ...input,
-    fsrs: createEmptyCard(now),
+    fsrs: { ...createEmptyCard(now), elapsed_days: 0 },
     updatedAt: now.toISOString(),
     deletedAt: null,
   };
@@ -138,14 +141,13 @@ function localDay(date: Date): number {
 export function reviewCard(card: VocabCard, rating: Grade, now: Date, lessonRecall = false): VocabCard {
   const at = reviewTime(card, now);
   const previous = card.fsrs;
-  const next = scheduler.next(previous, at, rating).card;
+  const next: CardSchedule = { ...scheduler.next(previous, at, rating).card, elapsed_days: 0 };
   if (card.source.word === "") {
-    // ts-fsrs 5 recomputes intervals from last_review. Its deprecated elapsed_days stores local days
+    // ts-fsrs computes intervals from last_review. elapsed_days is the app's own: a sentence card's local days
     // since a previous success, retained on same-day successes and reset on Again. Only a lesson
     // recall can demonstrate production while graduating from Learning (step 1 follows Good).
     const review = previous.state === State.Review;
     const learned = lessonRecall && previous.state === State.Learning && previous.learning_steps === 1;
-    next.elapsed_days = 0;
     if (next.state === State.Review && previous.last_review && (review || learned)) {
       const days = localDay(now) - localDay(previous.last_review);
       next.elapsed_days = days > 0 ? days : review ? previous.elapsed_days : 0;

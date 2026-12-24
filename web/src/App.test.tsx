@@ -24,6 +24,7 @@ import {
   h1Texts,
   harnessAct,
   hasText,
+  isDisabled,
   openLesson,
   pathOf,
   renderApp,
@@ -952,7 +953,7 @@ describe("App", () => {
       const save = await click(container, "Save to review");
       await waitForCondition(hasText(container, "Couldn't save. Try again."));
       expect(save.getAttribute("aria-disabled")).not.toBe("true");
-      expect((save as HTMLButtonElement).disabled).toBe(false);
+      expect(isDisabled(save)).toBe(false);
       await click(container, "Save to review");
       await waitForCondition(() => buttonsNamed(container, "Saved").length === 1);
       expect(container.textContent).not.toContain("Couldn't save.");
@@ -977,7 +978,7 @@ describe("App", () => {
       vi.spyOn(vocabStore, "saveReview").mockRejectedValueOnce(new Error("quota"));
       await click(container, "Good");
       await waitForCondition(hasText(container, "Couldn't save. Try again."));
-      expect(buttonsNamed(container, "Good")[0]?.disabled).toBe(false);
+      expect(isDisabled(buttonsNamed(container, "Good")[0])).toBe(false);
       await click(container, "Good");
       await waitForCondition(hasText(container, "All caught up"));
       expect((await getAllCards())[0]?.fsrs.reps).toBe(1);
