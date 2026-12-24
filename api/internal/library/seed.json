@@ -202,8 +202,8 @@
       { "id": "at-the-market-5", "text": "It's good! I want two kilos, please.", "vi": "Ngon quá! Cho em hai cân ạ.", "viStatus": "draft", "speaker": "A", "notes": "\"kilos\" ends in /z/" },
       { "id": "at-the-market-6", "text": "Do you want anything else?", "vi": "Em có lấy gì nữa không?", "viStatus": "draft", "speaker": "B" },
       { "id": "at-the-market-7", "text": "Yes, I need ten eggs.", "vi": "Có, em cần mười quả trứng.", "viStatus": "draft", "speaker": "A", "notes": "\"eggs\" ends in /gz/" },
-      { "id": "at-the-market-8", "text": "That's one hundred and thirty thousand dong.", "vi": "Của em hết một trăm ba mươi nghìn.", "viStatus": "draft", "speaker": "B", "notes": "\"thirty\" stresses the first syllable; \"thirteen\" stresses the second" },
-      { "id": "at-the-market-9", "text": "Here you are. Thank you!", "vi": "Em gửi chị tiền. Em cảm ơn chị!", "viStatus": "draft", "speaker": "A", "notes": "say \"Here you are\" when you give something to someone" }
+      { "id": "at-the-market-8", "text": "Sure. Here are your mangoes and eggs.", "vi": "Có ngay. Xoài với trứng của em đây.", "viStatus": "draft", "speaker": "B", "notes": "link \"mangoes and eggs\": mango-zan-deggz" },
+      { "id": "at-the-market-9", "text": "Thank you. Here is the money.", "vi": "Em cảm ơn chị. Em gửi tiền ạ.", "viStatus": "draft", "speaker": "A", "notes": "\"money\" has no -s: \"the money is\", not \"the money are\"" }
     ],
     "question": { "text": "What does the customer buy?", "vi": "Khách mua những gì?", "choices": ["Mangoes and eggs", "Mangoes and bananas", "Oranges and eggs"], "answer": 0 },
     "prompt": { "text": "What do you usually buy at the market?", "vi": "Bạn thường mua gì ở chợ?" }
