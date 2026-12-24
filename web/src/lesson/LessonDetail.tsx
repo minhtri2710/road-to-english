@@ -297,7 +297,7 @@ export function LessonDetail({
     data.sentences.every((sentence) => modes.some((practiceMode) => hasPracticed(sentence.id, practiceMode)));
   // Recall needs the Vietnamese and Speak the lesson's prompt; a lesson the learner imported has neither.
   const steps: { value: Step; label: string; done: boolean }[] = [
-    { value: "listen", label: t("Listen"), done: heard },
+    { value: "listen", label: t("Listen first"), done: heard },
     { value: "dictation", label: t("Dictation"), done: everySentence("dictation") },
     { value: "blank", label: t("Fill the blank"), done: everySentence("blank") },
     { value: "shadow", label: t("Shadow"), done: everySentence("recording", "check") },
@@ -423,10 +423,12 @@ export function LessonDetail({
                 value={step.value}
                 label={step.label}
                 icon={step.done ? <DoneIcon /> : undefined}
-                aria-label={step.done ? t("{step}, done this visit", { step: step.label }) : undefined}
+                aria-describedby={step.done ? "lesson-step-done" : undefined}
               />
             ))}
           </SegmentedControl>
+          {/* Describes each step that carries the done mark. */}
+          <VisuallyHidden id="lesson-step-done">{t("Done this visit")}</VisuallyHidden>
           <DropdownMenu
             button={{ label: t("Display"), variant: "secondary", ref: (element) => {
               displayButtonRef.current = element;

@@ -258,7 +258,7 @@ export const lesson: Record<string, string> = {
   // Lesson path: listen first, recall, speak freely
   "Recall": "Nhớ lại",
   "Speak": "Nói tự do",
-  "{step}, done this visit": "{step}, đã xong trong lần học này",
+  "Done this visit": "Đã xong trong lần học này",
   "Couldn't add a missed sentence to review.": "Không thêm được câu bị sai vào phần ôn tập.",
   "Listen to the whole lesson first, without reading.": "Trước tiên hãy nghe cả bài, không nhìn chữ.",
   "Then answer one question about what you heard.": "Sau đó trả lời một câu hỏi về nội dung vừa nghe.",

@@ -39,10 +39,13 @@ describe("LessonDetail", () => {
     const { container } = await openLesson();
     const modes = container.querySelector('[role="radiogroup"][aria-label="Lesson mode"]');
     expect(Array.from(modes?.querySelectorAll('[role="radio"]') ?? []).map((radio) => radio.textContent?.trim())).toEqual([
-      "Shadow",
+      "Listen first",
       "Dictation",
       "Fill the blank",
+      "Shadow",
+      "Recall",
     ]);
+    expect(modes?.querySelector('[role="radio"][aria-checked="true"]')?.textContent?.trim()).toBe("Shadow");
     const display = buttonsNamed(container, "Display")[0]!;
     expect(display.getAttribute("aria-haspopup")).toBe("menu");
     expect(display.getAttribute("aria-expanded")).toBe("false");

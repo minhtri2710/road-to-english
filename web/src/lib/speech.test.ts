@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { installSpeechFakes } from "../test/browser";
-import { speak, stopSpeaking } from "./speech";
+import { speak, stopSpeaking, voiceSlot } from "./speech";
 
 interface FakeUtterance {
   onend: (() => void) | null;
@@ -83,5 +83,43 @@ describe("speak", () => {
     stopSpeaking();
     stopped.onerror?.({ error: "canceled" });
     expect(onError).not.toHaveBeenCalled();
+  });
+});
+
+describe("voices", () => {
+  const voice = (name: string, lang: string) => ({ name, lang }) as SpeechSynthesisVoice;
+  const spokenVoice = (slot?: number) =>
+    speak("Hello", 180, 1, { voice: slot }) as unknown as { voice?: SpeechSynthesisVoice; lang: string };
+
+  it("gives speakers A and B different English voices, skipping other languages and novelty voices", () => {
+    installSpeechFakes();
+    const voices = [voice("Linh", "vi-VN"), voice("Samantha", "en-US"), voice("Bells", "en-US"), voice("Daniel", "en-GB")];
+    Object.assign(window.speechSynthesis, { getVoices: () => voices });
+    const a = spokenVoice(voiceSlot("at-the-market", "A"));
+    const b = spokenVoice(voiceSlot("at-the-market", "B"));
+    expect([a.voice?.name, b.voice?.name].sort()).toEqual(["Daniel", "Samantha"]);
+    expect(a.lang).toBe(a.voice?.lang);
+    expect(spokenVoice(voiceSlot("at-the-market")).voice).toBe(a.voice);
+  });
+
+  it("rotates voices between lessons", () => {
+    installSpeechFakes();
+    const voices = [voice("Samantha", "en-US"), voice("Daniel", "en-GB"), voice("Karen", "en_GB")];
+    Object.assign(window.speechSynthesis, { getVoices: () => voices });
+    const names = new Set(["lesson-a", "lesson-b", "lesson-c"].map((id) => spokenVoice(voiceSlot(id)).voice?.name));
+    expect(names.size).toBe(3);
+  });
+
+  it("falls back to the default en-US voice before voices load, with one voice, or without a slot", () => {
+    installSpeechFakes();
+    expect(spokenVoice(3)).toMatchObject({ lang: "en-US" });
+    expect(spokenVoice(3).voice).toBeUndefined();
+    let voices: SpeechSynthesisVoice[] = [];
+    Object.assign(window.speechSynthesis, { getVoices: () => voices });
+    expect(spokenVoice(3).voice).toBeUndefined();
+    voices = [voice("Samantha", "en-US")];
+    expect(spokenVoice(3).voice?.name).toBe("Samantha");
+    expect(spokenVoice(4).voice?.name).toBe("Samantha");
+    expect(spokenVoice().voice).toBeUndefined();
   });
 });

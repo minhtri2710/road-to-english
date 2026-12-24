@@ -4,14 +4,14 @@ test("attempting every sentence completes the lesson and shows the summary", asy
   await openLibraryLesson(page, "Greetings & Basics");
   await attemptEverySentence(page);
 
-  const summary = page.getByRole("region", { name: "Lesson complete" });
+  const summary = page.getByRole("region", { name: "Lesson practised" });
   await expect(summary.getByText("You practised all 9 sentences.")).toBeVisible();
-  await expect(page.getByRole("status").filter({ hasText: "Lesson complete." })).toHaveCount(1);
-  await expect(page.getByText("Completed", { exact: true })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Lesson practised." })).toHaveCount(1);
+  await expect(page.getByText("Practised", { exact: true })).toBeVisible();
   await expect(summary.getByRole("button", { name: "Next lesson: Shopping Basics" })).toBeVisible();
 
   await summary.getByRole("button", { name: "Back to lessons" }).click();
-  await expect(page.getByRole("button", { name: /Greetings & Basics/ })).toContainText("Completed");
+  await expect(page.getByRole("button", { name: /Greetings & Basics/ })).toContainText("Practised");
 });
 
 test("a word missed in dictation is listed in the summary and saved to Review", async ({ page }) => {
