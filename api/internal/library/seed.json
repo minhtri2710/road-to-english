@@ -376,7 +376,7 @@
       { "id": "final-sounds-t-k-s-z-8", "text": "Don't put ice in your eyes.", "vi": "Đừng cho đá vào mắt.", "viStatus": "draft", "notes": "\"ice\" ends in /s/, \"eyes\" ends in /z/; \"don't\" and \"put\" end in /t/" },
       { "id": "final-sounds-t-k-s-z-9", "text": "Take a seat and look at the clock.", "vi": "Hãy ngồi xuống và nhìn đồng hồ.", "viStatus": "draft", "notes": "\"take\", \"look\" and \"clock\" end in /k/; \"seat\" and \"at\" end in /t/" }
     ],
-    "question": { "text": "Where does the woman keep her keys?", "vi": "Cô ấy để chìa khóa ở đâu?", "choices": ["On the back seat", "Under her hat", "In her bag"], "answer": 2 },
+    "question": { "text": "What does the speaker need?", "vi": "Người nói cần gì?", "choices": ["A black hat", "A new bag", "A white hat"], "answer": 2 },
     "prompt": { "text": "What do you always have in your bag?", "vi": "Trong túi của bạn lúc nào cũng có những gì?" }
   },
   {
@@ -490,7 +490,7 @@
       { "id": "stress-pairs-nouns-verbs-8", "text": "The police suspect the suspect may be hiding nearby.", "vi": "Cảnh sát ngờ rằng nghi phạm có thể đang lẩn trốn gần đây.", "viStatus": "draft", "notes": "\"suspect\": noun SUS-pect (stress 1st), verb sus-PECT (stress 2nd)" },
       { "id": "stress-pairs-nouns-verbs-9", "text": "We progress faster when we track our progress each week.", "vi": "Chúng tôi tiến bộ nhanh hơn khi theo dõi tiến độ mỗi tuần.", "viStatus": "draft", "notes": "\"progress\": noun PRO-gress (stress 1st), verb pro-GRESS (stress 2nd)" }
     ],
-    "question": { "text": "What does the speaker say about tracking progress?", "vi": "Người nói cho biết điều gì về việc theo dõi tiến độ?", "choices": ["It helps people improve faster", "It takes too much time", "It is only useful at work"], "answer": 0 },
+    "question": { "text": "What might spoil the weekend plans?", "vi": "Điều gì có thể làm hỏng kế hoạch cuối tuần?", "choices": ["A conflict", "Bad weather", "Extra guests"], "answer": 0 },
     "prompt": { "text": "What skill are you trying to improve, and how is it going?", "vi": "Bạn đang cố gắng cải thiện kỹ năng nào, và việc đó tiến triển ra sao?" }
   },
   {
@@ -642,7 +642,7 @@
       { "id": "returning-a-product-8", "text": "How long does a refund usually take?", "vi": "Hoàn tiền thường mất bao lâu?", "viStatus": "draft" },
       { "id": "returning-a-product-9", "text": "Thanks for sorting this out so quickly.", "vi": "Cảm ơn bạn đã giải quyết nhanh như vậy.", "viStatus": "draft", "notes": "\"sort out\" = solve a problem" }
     ],
-    "question": { "text": "What does the customer choose in the end?", "vi": "Cuối cùng khách chọn điều gì?", "choices": ["The money back", "A free repair", "New headphones"], "answer": 2 },
+    "question": { "text": "What is wrong with the headphones?", "vi": "Tai nghe bị làm sao?", "choices": ["They hurt the customer's ears", "The sound is too quiet", "One side doesn't work"], "answer": 2 },
     "prompt": { "text": "Have you ever returned something you bought? What happened?", "vi": "Bạn đã bao giờ trả lại món đồ mình mua chưa? Chuyện diễn ra thế nào?" }
   },
   {
@@ -661,7 +661,7 @@
       { "id": "keeping-fit-8", "text": "I feel much more energetic than I used to.", "vi": "Tôi thấy tràn đầy năng lượng hơn trước nhiều.", "viStatus": "draft", "notes": "\"used to\" sounds like \"yoos-tuh\"" },
       { "id": "keeping-fit-9", "text": "Would you like to join me for a run on Saturday?", "vi": "Thứ Bảy bạn có muốn chạy bộ cùng tôi không?", "viStatus": "draft", "notes": "\"Would you\" often sounds like \"wou-joo\"" }
     ],
-    "question": { "text": "How has the speaker changed since starting to run?", "vi": "Từ khi bắt đầu chạy bộ, người nói đã thay đổi thế nào?", "choices": ["They can run far and have more energy", "They run fast but often get injured", "They got bored and took up yoga"], "answer": 0 },
+    "question": { "text": "How often does the speaker go running?", "vi": "Người nói chạy bộ bao lâu một lần?", "choices": ["Three times a week", "Twice a week", "Every morning"], "answer": 0 },
     "prompt": { "text": "What do you do to stay healthy?", "vi": "Bạn làm gì để giữ sức khỏe?" }
   },
   {
@@ -794,7 +794,7 @@
       { "id": "negotiating-8", "text": "Let me check with my manager and get back to you tomorrow.", "vi": "Để tôi hỏi lại quản lý và ngày mai sẽ phản hồi bạn.", "viStatus": "draft", "notes": "\"get back to you\" = reply to you later" },
       { "id": "negotiating-9", "text": "I think we have a deal.", "vi": "Tôi nghĩ chúng ta đã đạt được thỏa thuận.", "viStatus": "draft" }
     ],
-    "question": { "text": "How does the talk end?", "vi": "Cuộc trao đổi kết thúc như thế nào?", "choices": ["The two sides reach an agreement", "The buyer decides to walk away", "The seller refuses to lower the price"], "answer": 0 },
+    "question": { "text": "What offer is made about the shipping costs?", "vi": "Một bên đề nghị thế nào về chi phí vận chuyển?", "choices": ["To share them", "To pay all of them", "To discuss them next month"], "answer": 0 },
     "prompt": { "text": "When did you last bargain for something, and how did it go?", "vi": "Lần gần đây nhất bạn mặc cả là khi nào, và kết quả ra sao?" }
   },
   {
@@ -832,7 +832,7 @@
       { "id": "news-and-media-8", "text": "Some channels focus more on opinion than on facts.", "vi": "Một số kênh tập trung vào quan điểm nhiều hơn là dữ kiện.", "viStatus": "draft" },
       { "id": "news-and-media-9", "text": "I try to read at least two points of view on every issue.", "vi": "Tôi cố gắng đọc ít nhất hai quan điểm về mỗi vấn đề.", "viStatus": "draft" }
     ],
-    "question": { "text": "What does the speaker do before believing a story?", "vi": "Người nói làm gì trước khi tin một tin tức?", "choices": ["Asks friends on social media", "Waits for the evening TV news", "Looks for it in other sources"], "answer": 2 },
+    "question": { "text": "What was the news report based on?", "vi": "Bản tin dựa trên điều gì?", "choices": ["Interviews with a few experts", "Posts on social media", "A survey of two thousand people"], "answer": 2 },
     "prompt": { "text": "Where do you get your news, and how much do you trust it?", "vi": "Bạn xem tin tức ở đâu, và bạn tin những nguồn đó đến mức nào?" }
   },
   {
