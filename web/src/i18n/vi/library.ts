@@ -43,7 +43,11 @@ export const library: Record<string, string> = {
 
   // Lesson cards and library list
   "{wpm} WPM": "{wpm} từ/phút",
-  "Completed": "Đã hoàn thành",
+  "Practised": "Đã luyện",
+  "{done} of {total} mastered": "Đã nắm {done}/{total} câu",
+  "{done} of {total} sentences mastered": "Đã nắm {done}/{total} câu",
+  "Practise again: {title}": "Luyện lại: {title}",
+  "Practise again": "Luyện lại",
   "· {count} sentences": "· {count} câu",
   "Continue: {title}": "Tiếp tục: {title}",
   "Continue": "Tiếp tục",
@@ -55,7 +59,7 @@ export const library: Record<string, string> = {
   "Retry": "Thử lại",
   "No lessons available.": "Chưa có bài học nào.",
   "No lessons at this level.": "Chưa có bài học nào ở trình độ này.",
-  "{done} of {total} completed": "Đã hoàn thành {done}/{total}",
+  "{done} of {total} practised": "Đã luyện {done}/{total}",
   "Library lessons": "Bài học trong thư viện",
   "Library level": "Trình độ trong thư viện",
   "All": "Tất cả",

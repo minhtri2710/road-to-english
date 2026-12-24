@@ -33,6 +33,7 @@ export function UserLessonList({
   onDelete,
   deleteFailedId,
   completedLessons,
+  masteredByLesson,
   takeFocus,
   onCreateLesson,
 }: {
@@ -41,6 +42,7 @@ export function UserLessonList({
   onDelete: (lesson: Lesson) => void;
   deleteFailedId: string | null;
   completedLessons: Set<string>;
+  masteredByLesson: ReadonlyMap<string, number>;
   takeFocus: (id: string) => boolean;
   onCreateLesson: () => void;
 }) {
@@ -83,6 +85,7 @@ export function UserLessonList({
                   sentenceCount={lesson.sentences.length}
                   targetWpm={lesson.targetWpm}
                   completed={completedLessons.has(lesson.id)}
+                  mastered={masteredByLesson.get(lesson.id) ?? 0}
                   onSelect={() => onSelect(lesson)}
                   takeFocus={() => takeFocus(lesson.id)}
                 />

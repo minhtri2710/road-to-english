@@ -20,8 +20,9 @@ import { WordDiffResult } from "../lesson/SentenceQuiz";
 import { PRONUNCIATION_CHECK_KEY, readPref, writePref } from "../lib/prefs";
 import { recognitionSupported } from "../lib/recognition";
 import { speak, speechSupported, stopSpeaking } from "../lib/speech";
-import { splitWords, wordIndexAtChar } from "../lib/words";
+import { cardWord, replaceWords, splitWords, wordIndexAtChar } from "../lib/words";
 import {
+  CARD_BACK_SEPARATOR,
   formatInterval,
   GRADES,
   NEW_CARDS_PER_DAY,
@@ -277,9 +278,12 @@ export function ReviewDeck({
   const card = due[0];
   const cardTurn = card ? `${card.id}@${card.updatedAt}` : null;
   const showAnswer = cardTurn !== null && revealedFor === cardTurn;
+  const split = card?.fsrs.state === State.Review ? splitCardBack(card) : null;
+  const production = split?.vi ? split : null;
   const canSpeak = speechSupported();
+  const canListen = canSpeak && (!production || showAnswer);
   const [listenFirstPref, setListenFirstPref] = useState(() => readPref(LISTEN_FIRST_KEY) === "on");
-  const listenFirst = canSpeak && listenFirstPref;
+  const listenFirst = canSpeak && !production && listenFirstPref;
   const canSayIt = readPref(PRONUNCIATION_CHECK_KEY) === "on" && recognitionSupported();
   const stopReviewSpeech = () => {
     setSpokenWord(null);
@@ -447,6 +451,14 @@ export function ReviewDeck({
   };
 
   const now = Date.now();
+  const english = (
+    <SpokenText
+      text={card.front}
+      charIndex={spokenWord?.surface === "card" && spokenWord.cardTurn === cardTurn ? spokenWord.charIndex : null}
+      lang={card.source.lessonId.startsWith("user-") ? undefined : "en"}
+    />
+  );
+  const context = production?.before.slice(0, -CARD_BACK_SEPARATOR.length);
   const intervals = showAnswer ? previewIntervals(card, new Date(now)) : null;
 
   // Shortcuts fire only while focus is inside the card. A text field keeps every key; a focused
@@ -466,7 +478,7 @@ export function ReviewDeck({
       reveal();
     } else if (showAnswer && /^[1-4]$/.test(event.key)) {
       void rate(GRADES[Number(event.key) - 1]!);
-    } else if (canSpeak && event.key.toLowerCase() === "r") {
+    } else if (canListen && event.key.toLowerCase() === "r") {
       startListening(card.front, "card");
     } else {
       return;
@@ -480,7 +492,7 @@ export function ReviewDeck({
         <ToggleButton
           label={t("Listen first")}
           isPressed={listenFirst}
-          isDisabled={!canSpeak}
+          isDisabled={!canSpeak || !!production}
           xstyle={sharedStyles.viewToggle}
           onPressedChange={(pressed) => {
             writePref(LISTEN_FIRST_KEY, pressed ? "on" : null);
@@ -501,9 +513,19 @@ export function ReviewDeck({
       >
         <VStack gap={2}>
           <Text as="p" type="reading" weight="semibold" ref={promptRef} tabIndex={-1}>
-            {listenFirst && !showAnswer ? t("Listen and recall the card.") : <SpokenText text={card.front} charIndex={spokenWord?.surface === "card" && spokenWord.cardTurn === cardTurn ? spokenWord.charIndex : null} lang={card.source.lessonId.startsWith("user-") ? undefined : "en"} />}
+            {production ? (
+              <>
+                <span lang="vi">{production.vi}</span>
+                {context && (
+                  <span lang="en"><br />{replaceWords(context, (word) => cardWord(word) === card.source.word ? "____" : word)}</span>
+                )}
+              </>
+            ) : listenFirst && !showAnswer ? t("Listen and recall the card.") : english}
           </Text>
-          {canSpeak && (
+          {production && !showAnswer && (
+            <Text type="supporting">{t(context ? "Say the missing word." : "Say the sentence in English.")}</Text>
+          )}
+          {canListen && (
             <HStack gap={1} vAlign="center">
               <Button
                 label={t("Listen")}
@@ -516,7 +538,9 @@ export function ReviewDeck({
             </HStack>
           )}
           {showAnswer && (
-            <Text as="p" xstyle={styles.answer} ref={answerRef} tabIndex={-1}><CardBack card={card} /></Text>
+            <Text as="p" xstyle={styles.answer} ref={answerRef} tabIndex={-1}>
+              {production ? <>{english}<span lang="en">{production.after}</span></> : <CardBack card={card} />}
+            </Text>
           )}
           {canSayIt && !showAnswer && (
             <VStack gap={1}>
@@ -530,7 +554,8 @@ export function ReviewDeck({
                 onClick={startSayIt}
               />
               <Status>
-                {sayItState.status === "heard" && (
+                {sayItState.status === "heard" && production && t("Show the answer to check what you said.")}
+                {sayItState.status === "heard" && !production && (
                   <WordDiffResult
                     text={card.front}
                     answer={sayItState.transcript}

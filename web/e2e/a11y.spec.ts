@@ -283,7 +283,7 @@ const STATES: [string, (page: Page, inspect: () => Promise<void>) => Promise<voi
     await openLibraryLesson(page, "Daily Routine");
     await page.getByRole("button", { name: "Back to lessons" }).click();
     await page.getByRole("radio", { name: "B1" }).click();
-    await expect(page.getByText("B1: 0 of 10 completed")).toBeVisible();
+    await expect(page.getByText("B1: 0 of 12 practised")).toBeVisible();
     await expect(page.getByText("Continue: Daily Routine")).toBeVisible();
     await expect(page.getByRole("heading", { name: "No lessons of your own yet" })).toBeVisible();
     await inspect();
@@ -585,7 +585,7 @@ const STATES: [string, (page: Page, inspect: () => Promise<void>) => Promise<voi
     });
     await openLibraryLesson(page, LIBRARY_LESSON);
     await attemptEverySentence(page);
-    await expect(page.getByRole("region", { name: "Lesson complete" }).getByRole("alert")).toHaveText("Couldn't save your progress.");
+    await expect(page.getByRole("region", { name: "Lesson practised" }).getByRole("alert")).toHaveText("Couldn't save your progress.");
     await expect(page.getByRole("button", { name: "Try again" }).last()).toBeVisible();
     await inspect();
   }],
@@ -717,7 +717,7 @@ const STATES: [string, (page: Page, inspect: () => Promise<void>) => Promise<voi
     await openLibraryLesson(page, LIBRARY_LESSON);
     await attemptEverySentence(page);
     await expect(page.getByRole("button", { name: "Next lesson: Shopping Basics" })).toBeVisible();
-    const mark = page.getByRole("region", { name: "Lesson complete" }).getByRole("heading", { name: "Lesson complete" }).locator('[data-motion="milestone"]');
+    const mark = page.getByRole("region", { name: "Lesson practised" }).getByRole("heading", { name: "Lesson practised" }).locator('[data-motion="milestone"]');
     await expect(mark).toHaveCount(1);
     if (!(await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches))) {
       const animation = await mark.evaluate((element) => {

@@ -5,7 +5,7 @@ import { readPref, writePref } from "../lib/prefs";
 import { todayKey } from "../lib/progress";
 import type { LessonSummary } from "../api/lessons";
 import { putUserLesson } from "../lib/userLessons";
-import { createCard } from "../lib/vocab";
+import { createCard, deleteCard, Rating, reviewCard } from "../lib/vocab";
 import * as vocabStore from "../lib/vocabStore";
 import { putCard } from "../lib/vocabStore";
 import {
@@ -38,7 +38,7 @@ describe("LessonList", () => {
   it("names each lesson row by its title and describes it by level, sentence count, WPM and completion", async () => {
     await progressStore.markLessonComplete("greetings-basics");
     const { container } = await renderApp();
-    await waitForCondition(hasText(container, "Completed"));
+    await waitForCondition(hasText(container, "Practised"));
     const described = (title: string) => {
       const row = Array.from(container.querySelectorAll("main li button")).find((button) => button.getAttribute("aria-label") === title);
       if (!row) throw new Error(`${title} row not found`);
@@ -47,8 +47,8 @@ describe("LessonList", () => {
         .map((id) => document.getElementById(id)?.textContent)
         .join(" ");
     };
-    expect(described("Greetings & Basics")).toBe("A2 · 3 sentences 90 WPM Completed");
-    expect(described("Daily Routine")).toBe("B1 · 3 sentences 110 WPM");
+    expect(described("Greetings & Basics")).toBe("A2 · 3 sentences · 0 of 3 mastered 90 WPM Practised");
+    expect(described("Daily Routine")).toBe("B1 · 3 sentences · 0 of 3 mastered 110 WPM");
   });
 
   it("shows four ordered level groups and group completion counts under All, then one group for a level filter", async () => {
@@ -63,24 +63,24 @@ describe("LessonList", () => {
     const { container } = await renderApp({ route: (path) =>
       path === "/lessons" ? new Response(JSON.stringify(lessons), { status: 200 }) : undefined,
     });
-    await waitForCondition(hasText(container, "1 of 1 completed"));
+    await waitForCondition(hasText(container, "1 of 1 practised"));
 
     const groups = Array.from(container.querySelectorAll("main section")).filter((section) =>
       ["A1", "A2", "B1", "B2"].includes(section.querySelector("h3")?.textContent ?? ""),
     );
     expect(groups.map((group) => group.querySelector("h3")?.textContent)).toEqual(["A1", "A2", "B1", "B2"]);
     expect(groups.map((group) => group.textContent)).toEqual([
-      expect.stringContaining("0 of 1 completed"),
-      expect.stringContaining("1 of 1 completed"),
-      expect.stringContaining("0 of 1 completed"),
-      expect.stringContaining("0 of 1 completed"),
+      expect.stringContaining("0 of 1 practised"),
+      expect.stringContaining("1 of 1 practised"),
+      expect.stringContaining("0 of 1 practised"),
+      expect.stringContaining("0 of 1 practised"),
     ]);
     await choose(container, "B1");
     const filteredGroups = Array.from(container.querySelectorAll("main section")).filter((section) =>
       ["A1", "A2", "B1", "B2"].includes(section.querySelector("h3")?.textContent ?? ""),
     );
     expect(filteredGroups.map((group) => group.querySelector("h3")?.textContent)).toEqual(["B1"]);
-    expect(container.textContent).toContain("B1: 0 of 1 completed");
+    expect(container.textContent).toContain("B1: 0 of 1 practised");
   });
 
   it("describes Start lesson and Continue by the lesson they open", async () => {
@@ -170,7 +170,16 @@ describe("LessonList", () => {
     expect(document.activeElement).toBe(container.querySelector("h1"));
   });
 
-  it("offers the first lesson not yet completed when no cards are due", async () => {
+  function masteredCard(sentenceId: string, word = "") {
+    const now = new Date();
+    const yesterday = new Date(now.getTime() - 86_400_000);
+    const source = { lessonId: "greetings-basics", sentenceId, word };
+    const fresh = createCard({ front: "hi", back: "chào", source }, yesterday);
+    return reviewCard(reviewCard(fresh, Rating.Easy, yesterday), Rating.Good, now);
+  }
+
+  it("offers the first lesson not yet practised when earlier lessons are mastered", async () => {
+    for (const id of ["one", "two", "three"]) await putCard(masteredCard(id));
     await progressStore.markLessonComplete("greetings-basics");
     const view = await renderApp();
     const { container } = view;
@@ -341,7 +350,7 @@ describe("LessonList", () => {
       await progressStore.markLessonComplete("greetings-basics");
       await putUserLesson(userLesson);
       const { container } = await renderApp();
-      await waitForCondition(hasText(container, "1 of 2 completed"));
+      await waitForCondition(hasText(container, "1 of 2 practised"));
       // The Today card's goal bar comes first; the level's bar follows the Level control.
       const bar = container.querySelectorAll('[role="progressbar"]')[1]!;
       expect(bar.getAttribute("aria-valuenow")).toBe("1");
@@ -349,10 +358,10 @@ describe("LessonList", () => {
       expect(bar.getAttribute("aria-labelledby")).not.toBeNull();
 
       await choose(container, "A2");
-      expect(container.textContent).toContain("A2: 1 of 1 completed");
+      expect(container.textContent).toContain("A2: 1 of 1 practised");
       expect(bar.getAttribute("aria-valuenow")).toBe("1");
       await choose(container, "B1");
-      expect(container.textContent).toContain("B1: 0 of 1 completed");
+      expect(container.textContent).toContain("B1: 0 of 1 practised");
     });
 
     it("offers the first unfinished lesson in the selected level as Next", async () => {
@@ -391,7 +400,7 @@ describe("LessonList", () => {
       await waitForCondition(() => window.location.hash === "#/lesson/daily-routine");
     });
 
-    it("continues an own lesson, and never a deleted or completed one", async () => {
+    it("continues an own lesson, and never a deleted or practised one", async () => {
       await putUserLesson(userLesson);
       vi.stubGlobal("confirm", () => true);
       const { container } = await renderApp();
@@ -406,13 +415,19 @@ describe("LessonList", () => {
       expect(todayCard(container)!.textContent).toContain("Next: Greetings & Basics");
     });
 
-    it("shows Next instead of Continue for a completed lesson, and Review while cards are due", async () => {
-      await progressStore.markLessonComplete("daily-routine");
-      localStorage.setItem("road-to-english.lastLesson", "#/lesson/daily-routine");
+    it("suggests practising again before a new lesson, counting only live mastered sentences", async () => {
+      await progressStore.markLessonComplete("greetings-basics");
+      await putCard(masteredCard("one"));
+      await putCard(masteredCard("one", "hi"));
+      await putCard(deleteCard(masteredCard("two"), new Date()));
+      localStorage.setItem("road-to-english.lastLesson", "#/lesson/greetings-basics");
       const { container } = await renderApp();
-      await waitForCondition(() => buttonsNamed(container, "Start lesson").length === 1);
+      await waitForCondition(hasText(container, "1 of 6 sentences mastered"));
+      expect(container.textContent).toContain("1 of 3 mastered");
       expect(buttonsNamed(container, "Continue")).toHaveLength(0);
-      expect(todayCard(container)!.textContent).toContain("Next: Greetings & Basics");
+      expect(todayCard(container)!.textContent).toContain("Practise again: Greetings & Basics");
+      await click(todayCard(container)!, "Practise again");
+      await waitForCondition(() => window.location.hash === "#/lesson/greetings-basics");
     });
 
     it("keeps Review ahead of Continue while cards are due", async () => {
