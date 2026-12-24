@@ -39,19 +39,30 @@ export function useLessonProgress(
   // Sentences missed this visit in dictation, blank or recall: each goes to review.
   const [missedSentences, setMissedSentences] = useState<ReadonlySet<string>>(new Set());
   const [reviewSaveFailed, setReviewSaveFailed] = useState(false);
+  // Sentences whose queueMissed is in flight or saved; a failed one leaves, so its next miss retries.
+  const queued = useRef(new Set<string>());
   const toReview = (sentence: Sentence, save: Promise<void>) => {
     setMissedSentences((current) => (current.has(sentence.id) ? current : new Set(current).add(sentence.id)));
-    save.then(
-      () => setReviewSaveFailed(false),
-      () => setReviewSaveFailed(true),
+    return save.then(
+      () => {
+        setReviewSaveFailed(false);
+        return true;
+      },
+      () => {
+        setReviewSaveFailed(true);
+        return false;
+      },
     );
   };
   // Card words missed in a typed answer this visit, in first-occurrence order, each under the sentence
   // where it was first missed.
   const [missed, setMissed] = useState<readonly NewCard[]>([]);
   const miss = (sentence: Sentence, words: string[]) => {
-    if (words.length > 0 && !missedSentences.has(sentence.id)) {
-      toReview(sentence, queueMissed(sentenceCard(data.id, sentence), new Date()));
+    if (words.length > 0 && !queued.current.has(sentence.id)) {
+      queued.current.add(sentence.id);
+      void toReview(sentence, queueMissed(sentenceCard(data.id, sentence), new Date())).then((saved) => {
+        if (!saved) queued.current.delete(sentence.id);
+      });
     }
     setMissed((current) => {
       const next = [...current];
@@ -71,7 +82,7 @@ export function useLessonProgress(
     if (recalled) {
       save.catch(() => setReviewSaveFailed(true));
     } else {
-      toReview(sentence, save);
+      void toReview(sentence, save);
     }
   };
 
