@@ -3,13 +3,14 @@
 A web app for daily English practice, built for Vietnamese speakers.
 
 - Lesson library: 48 lessons from A1 to B2, eight of them dialogues. Listen to each sentence in your browser's voice and shadow it, with optional Vietnamese translation and a pronunciation check.
-- Dictation and fill-in-the-blank quizzes, plus guided shadowing.
+- A learning path in each lesson, with steps you can open in any order: listen to the whole lesson without the text and answer one question about it, dictation, fill in the blank, shadow, recall each sentence from its Vietnamese, then speak freely about your own life. Free-speaking takes are not scored and stay in the page's memory. Your own lessons have no Vietnamese, question or prompt, so they skip recall and free speaking.
+- Practised and mastered are counted apart: a lesson is practised once you have tried every sentence, and a sentence is mastered when you recall it again on a later day. Sentences you miss in dictation or fill in the blank go to review.
 - Learn mode (Shadow Gate): in guided shadowing, each word you say is scored clear, close or missed, and the next sentence unlocks at 70 points, with three skips per lesson and keyboard shortcuts.
 - A recording is drawn as a waveform and scored by its sound: your pace against the lesson's target, and long pauses mid-sentence.
 - A "How it works" page at `#/about`.
 - Import your own text as a lesson, or paste a YouTube link and its transcript to shadow along with the video, captioned with the clip that played. The library lessons have no video.
 - Installable as an app (web app manifest and service worker, production builds only). Once installed or visited, it opens offline, with the library lessons you have already opened.
-- Save words and sentences as cards and review them with spaced repetition.
+- Save words and sentences as cards and review them with spaced repetition. Once a library card is learned, review shows the Vietnamese and asks you for the English.
 - Everything is stored on your device. Sign in to sync with an account, or export a backup file.
 
 The project is pre-launch. Data may be reset at any time.
