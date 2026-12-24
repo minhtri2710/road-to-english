@@ -581,6 +581,16 @@ describe("ReviewDeck", () => {
     expect(answer().querySelector("[lang]")).toBeNull();
   });
 
+  it("keeps English first in Review without a Vietnamese translation", async () => {
+    const input = vocab.sentenceCard("user-1", { id: "one", text: "Good morning!", vi: "", notes: "Greeting" });
+    const old = new Date("2020-01-01");
+    await putCard(vocab.reviewCard(createCard(input, old), Rating.Easy, old));
+    const { container } = await openReview();
+    expect(prompt(container).textContent).toBe("Good morning!");
+    await click(container, "Show answer");
+    expect(document.activeElement?.textContent).toBe("Greeting");
+  });
+
   describe("Listen first", () => {
     const LISTEN_FIRST_KEY = "road-to-english.listenFirst";
     const toggle = (container: HTMLElement) => buttonsNamed(container, "Listen first")[0]!;

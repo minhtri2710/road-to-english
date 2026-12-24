@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import * as progressStore from "../lib/progressStore";
 import { readPref, writePref } from "../lib/prefs";
+import { queueMissed, recordRecall } from "../lib/recall";
 import { todayKey } from "../lib/progress";
 import type { LessonSummary } from "../api/lessons";
 import { putUserLesson } from "../lib/userLessons";
@@ -168,6 +169,27 @@ describe("LessonList", () => {
     await click(card, "Review 2 cards");
     expect(h1Texts(container)).toEqual(["Review deck"]);
     expect(document.activeElement).toBe(container.querySelector("h1"));
+  });
+
+  it("refreshes Today and the header after lesson mutations without bypassing the daily cap", async () => {
+    const now = new Date();
+    for (let i = 0; i < 19; i += 1) await progressStore.recordPractice(todayKey(now), { newCard: true });
+    const { container } = await renderApp();
+    await waitForCondition(hasText(container, "0 cards due"));
+    const first = { front: "hi", back: "chào", source: { lessonId: "l", sentenceId: "a", word: "" } };
+    const second = { ...first, source: { ...first.source, sentenceId: "b" } };
+    await harnessAct(async () => {
+      await queueMissed(first, now);
+      await queueMissed(second, now);
+    });
+    await waitForCondition(hasText(container, "1 card due"));
+    expect(container.querySelector('[aria-label="Review, 1 due"]')).not.toBeNull();
+    await harnessAct(async () => {
+      await recordRecall(first, true, now);
+      await recordRecall(second, false, now);
+    });
+    await waitForCondition(hasText(container, "0 cards due"));
+    expect(container.querySelector('[aria-label="Review, 1 due"]')).toBeNull();
   });
 
   function masteredCard(sentenceId: string, word = "") {

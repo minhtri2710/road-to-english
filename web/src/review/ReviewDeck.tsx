@@ -42,6 +42,7 @@ const cardFlip = stylex.keyframes({
 
 const styles = stylex.create({
   reviewCard: {
+    overflowWrap: "anywhere",
     padding: "var(--spacing-6)",
     borderWidth: "1px",
     borderStyle: "solid",
@@ -103,11 +104,12 @@ const styles = stylex.create({
   ratingRow: {
     containerType: "inline-size",
   },
-  // Four ratings in a row when 4.5rem columns fit, else 2x2: never a lone rating on its own row.
+  // Use four, two or one column as space allows for the interval labels.
   ratingGrid: {
     display: "grid",
     gridTemplateColumns: {
-      default: "repeat(2, minmax(0, 1fr))",
+      default: "minmax(0, 1fr)",
+      "@container (min-width: 9.5rem)": "repeat(2, minmax(0, 1fr))",
       "@container (min-width: 19.5rem)": "repeat(4, minmax(0, 1fr))",
     },
     gap: "var(--spacing-2)",
@@ -578,7 +580,7 @@ export function ReviewDeck({
             </VStack>
           )}
           {!showAnswer ? (
-            <HStack gap={1} vAlign="center">
+            <HStack gap={1} vAlign="center" wrap="wrap">
               <Button label={t("Show answer")} variant="primary" aria-keyshortcuts="Space Enter" onClick={reveal} />
               {hint("space")}
             </HStack>
