@@ -29,10 +29,11 @@ function playReference(
   speed: number,
   sentenceId: string,
   setSpokenWord: (spoken: { sentenceId: string; charIndex: number } | null) => void,
-  handlers: { onEnd?: () => void; onError?: () => void } = {},
+  handlers: { onEnd?: () => void; onError?: () => void; voice?: number } = {},
 ): SpeechSynthesisUtterance {
   setSpokenWord(null);
   return speak(text, targetWpm, speed, {
+    voice: handlers.voice,
     onWord: (charIndex) => setSpokenWord({ sentenceId, charIndex }),
     onEnd: () => {
       setSpokenWord(null);
@@ -101,6 +102,7 @@ export function SentenceShadowing({
   text,
   targetWpm,
   speed,
+  voice,
   looping,
   setLooping,
   sentenceId,
@@ -112,6 +114,7 @@ export function SentenceShadowing({
   text: string;
   targetWpm: number;
   speed: number;
+  voice?: number;
   looping: boolean;
   setLooping: (looping: boolean) => void;
   sentenceId: string;
@@ -159,6 +162,7 @@ export function SentenceShadowing({
     let latest: SpeechSynthesisUtterance | null = null;
     const repeat = () => {
       latest = playReference(text, targetWpm, speed, sentenceId, setSpokenWord, {
+        voice,
         onEnd: repeat,
         onError: () => {
           setLooping(false);
@@ -171,7 +175,7 @@ export function SentenceShadowing({
       stopSpeaking(latest);
       setSpokenWord(null);
     };
-  }, [looping, speed, targetWpm, text, sentenceId, setSpokenWord]);
+  }, [looping, speed, voice, targetWpm, text, sentenceId, setSpokenWord]);
 
   useEffect(() => {
     if (!pronunciationCheck) {
@@ -230,6 +234,7 @@ export function SentenceShadowing({
             stopMedia();
             setSpeechFailed(false);
             playReference(text, targetWpm, speed, sentenceId, setSpokenWord, {
+              voice,
               onError: () => setSpeechFailed(true),
             });
           }}
@@ -295,6 +300,7 @@ export function SentenceShadowing({
               audioRef.current?.play().catch(() => setPlayBlocked(true));
             };
             playReference(text, targetWpm, speed, sentenceId, setSpokenWord, {
+              voice,
               onEnd: playRecording,
               onError: playRecording,
             });
@@ -362,6 +368,7 @@ export function SentenceShadowing({
             checkId={checkId}
             targetWpm={targetWpm}
             speed={speed}
+            voice={voice}
             stopMedia={stopMedia}
           />
         )}

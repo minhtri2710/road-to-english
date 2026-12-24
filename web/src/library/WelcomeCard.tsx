@@ -45,7 +45,7 @@ export function WelcomeCard({
   const focusQuestion = useRef(false);
   return (
     <Card xstyle={[sharedStyles.sentence, styles.todayCard]}>
-      <VStack as="section" gap={3} aria-labelledby={headingId}>
+      <VStack as="section" gap={2} aria-labelledby={headingId}>
         <HStack gap={2} align="center" justify="between" xstyle={sharedStyles.shadowingControls}>
           <Heading level={2} id={headingId}>{t("Welcome to Road to English")}</Heading>
           <Text type="supporting">{t("Step {step} of {count}", { step, count: 2 })}</Text>

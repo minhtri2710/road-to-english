@@ -2,35 +2,57 @@ import { useEffect, useRef, useState } from "react";
 
 import type { Lesson } from "../api/lessons";
 import type { PracticeMode } from "../lib/progress";
-import { wordCard, type NewCard } from "../lib/vocab";
+import { queueMissed, recordRecall } from "../lib/recall";
+import { sentenceCard, wordCard, type NewCard } from "../lib/vocab";
 import { cardWord, isCardWord } from "../lib/words";
 
-// Practice, missed words and the completion save for one lesson visit.
+type Sentence = Lesson["sentences"][number];
+
+// Practice, missed words and sentences, and the completion save for one lesson visit.
 export function useLessonProgress(
   data: Lesson,
   completed: boolean,
   recordPractice: (options: { newCard: boolean }) => Promise<void>,
   markLessonComplete: (lessonId: string) => Promise<void>,
 ) {
-  // Each sentence and mode counts once per lesson visit; retries are not counted.
+  // Each sentence and mode counts once per lesson visit; retries are not counted. The free answer
+  // belongs to the lesson, under an empty sentence id.
   const practiced = useRef(new Set<string>());
+  const [, setPracticedCount] = useState(0);
   const hasPracticed = (sentenceId: string, mode: PracticeMode) => practiced.current.has(`${sentenceId}:${mode}`);
+  const count = (key: string) => {
+    if (practiced.current.has(key)) {
+      return;
+    }
+    practiced.current.add(key);
+    setPracticedCount(practiced.current.size);
+    void recordPractice({ newCard: false });
+  };
   // Sentences attempted in any mode this visit; attempting every one completes the lesson.
   const [attempted, setAttempted] = useState<ReadonlySet<string>>(new Set());
   const allAttempted = data.sentences.every((sentence) => attempted.has(sentence.id));
   const practice = (sentenceId: string, mode: PracticeMode) => {
     setAttempted((current) => (current.has(sentenceId) ? current : new Set(current).add(sentenceId)));
-    const key = `${sentenceId}:${mode}`;
-    if (practiced.current.has(key)) {
-      return;
-    }
-    practiced.current.add(key);
-    void recordPractice({ newCard: false });
+    count(`${sentenceId}:${mode}`);
+  };
+  const practiceFree = () => count(":free");
+  // Sentences missed this visit in dictation, blank or recall: each goes to review.
+  const [missedSentences, setMissedSentences] = useState<ReadonlySet<string>>(new Set());
+  const [reviewSaveFailed, setReviewSaveFailed] = useState(false);
+  const toReview = (sentence: Sentence, save: Promise<void>) => {
+    setMissedSentences((current) => (current.has(sentence.id) ? current : new Set(current).add(sentence.id)));
+    save.then(
+      () => setReviewSaveFailed(false),
+      () => setReviewSaveFailed(true),
+    );
   };
   // Card words missed in a typed answer this visit, in first-occurrence order, each under the sentence
   // where it was first missed.
   const [missed, setMissed] = useState<readonly NewCard[]>([]);
-  const miss = (sentence: Lesson["sentences"][number], words: string[]) =>
+  const miss = (sentence: Sentence, words: string[]) => {
+    if (words.length > 0 && !missedSentences.has(sentence.id)) {
+      toReview(sentence, queueMissed(sentenceCard(data.id, sentence), new Date()));
+    }
     setMissed((current) => {
       const next = [...current];
       for (const word of words) {
@@ -41,6 +63,17 @@ export function useLessonProgress(
       }
       return next.length === current.length ? current : next;
     });
+  };
+  // One recall attempt round: rates the sentence's card Good or Again, creating it when absent.
+  const recall = (sentence: Sentence, recalled: boolean) => {
+    practice(sentence.id, "recall");
+    const save = recordRecall(sentenceCard(data.id, sentence), recalled, new Date());
+    if (recalled) {
+      save.catch(() => setReviewSaveFailed(true));
+    } else {
+      toReview(sentence, save);
+    }
+  };
 
   // The save runs once per visit; a failure waits for Try again, and a lesson already complete is never saved again.
   const saveStarted = useRef(false);
@@ -63,5 +96,17 @@ export function useLessonProgress(
     }
   }, [allAttempted, completed]);
 
-  return { hasPracticed, allAttempted, practice, missed, miss, saveFailed, saveCompletion };
+  return {
+    hasPracticed,
+    allAttempted,
+    practice,
+    practiceFree,
+    missed,
+    miss,
+    missedSentences,
+    recall,
+    reviewSaveFailed,
+    saveFailed,
+    saveCompletion,
+  };
 }
