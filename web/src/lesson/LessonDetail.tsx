@@ -131,6 +131,19 @@ const styles = stylex.create({
     flexWrap: "wrap",
     maxWidth: "100%",
   },
+  // Enlarged text wraps the label instead of pushing the button off a narrow screen.
+  wrapButton: {
+    alignSelf: "start",
+    maxWidth: "100%",
+    height: "auto",
+    minHeight: "var(--size-element-md)",
+    whiteSpace: "normal",
+    textAlign: "start",
+  },
+  wrapLabel: {
+    whiteSpace: "normal",
+    overflowWrap: "anywhere",
+  },
   displayMenu: {
     backgroundColor: "var(--color-background-popover)",
   },
@@ -220,6 +233,7 @@ export function LessonDetail({
   // Listen first: the whole-lesson playback, and whether it reached the end this visit.
   const [listenPlaying, setListenPlaying] = useState(false);
   const [heard, setHeard] = useState(false);
+  const stepsRef = useRef<HTMLDivElement>(null);
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>("1");
   const [loopingSentenceId, setLoopingSentenceId] = useState<string | null>(null);
   const [showTranscript, setShowTranscript] = useState(true);
@@ -306,6 +320,18 @@ export function LessonDetail({
       : []),
     ...(data.prompt ? [{ value: "free" as const, label: t("Speak"), done: hasPracticed("", "free") }] : []),
   ];
+  const openStep = (step: Step) => {
+    setMode(step);
+    setRequestedIndex(null);
+    stopMedia({ keepVideo: true });
+  };
+  // A button that opens a step removes itself, so focus goes to that step in the guide.
+  const goToStep = (step: Step) => {
+    openStep(step);
+    stepsRef.current?.querySelector<HTMLElement>(`[data-value="${step}"]`)?.focus();
+  };
+  const currentStep = steps.findIndex((step) => step.value === mode);
+  const nextStep = steps[currentStep]?.done ? steps[currentStep + 1] : undefined;
   // With autoHideText on, a sentence's first recording or check this visit hides its text.
   const shadowPractice = (sentenceId: string, mode: PracticeMode) => {
     const first = !(["recording", "check"] as const).some((shadowMode) => hasPracticed(sentenceId, shadowMode));
@@ -410,12 +436,9 @@ export function LessonDetail({
           <SegmentedControl
             label={t("Lesson mode")}
             xstyle={styles.modeControl}
+            ref={stepsRef}
             value={mode}
-            onChange={(nextMode) => {
-              setMode(nextMode as Step);
-              setRequestedIndex(null);
-              stopMedia({ keepVideo: true });
-            }}
+            onChange={(nextMode) => openStep(nextMode as Step)}
           >
             {steps.map((step) => (
               <SegmentedControlItem
@@ -507,6 +530,15 @@ export function LessonDetail({
             )}
           </DropdownMenu>
         </HStack>
+        {!completed && !heard && mode !== "listen" && (
+          <Button
+            label={t("Start by hearing the whole lesson")}
+            children={<span className={stylex.props(styles.wrapLabel).className}>{t("Start by hearing the whole lesson")}</span>}
+            variant="primary"
+            xstyle={styles.wrapButton}
+            onClick={() => goToStep("listen")}
+          />
+        )}
           {mode === "shadow" && (
           <Status>
             {showStress && stressDict === "failed" && (
@@ -723,6 +755,15 @@ export function LessonDetail({
               </li>
             ))}
           </VStack>
+        )}
+        {nextStep && (
+          <Button
+            label={t("Continue to {step}", { step: nextStep.label })}
+            children={<span className={stylex.props(styles.wrapLabel).className}>{t("Continue to {step}", { step: nextStep.label })}</span>}
+            variant="primary"
+            xstyle={styles.wrapButton}
+            onClick={() => goToStep(nextStep.value)}
+          />
         )}
         {allAttempted && (
           <LessonSummary

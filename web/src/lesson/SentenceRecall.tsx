@@ -4,6 +4,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
+import * as stylex from "@stylexjs/stylex";
 
 import { Status } from "../components/feedback";
 import { IconLabel } from "../components/icons";
@@ -15,8 +16,24 @@ import { speak, speechSupported } from "../lib/speech";
 import { AnswerForm, WordDiffResult } from "./SentenceQuiz";
 import { useT } from "../i18n";
 
-// One attempt round: an answer said or typed is judged by its match; a revealed one by the learner.
-type Result = { kind: "said" | "typed"; answer: string } | { kind: "revealed"; had: boolean | null };
+// Enlarged text wraps a long choice instead of pushing it off a narrow screen.
+const styles = stylex.create({
+  choice: {
+    maxWidth: "100%",
+    height: "auto",
+    minHeight: "var(--size-element-md)",
+    whiteSpace: "normal",
+    textAlign: "start",
+  },
+  choiceLabel: {
+    whiteSpace: "normal",
+    overflowWrap: "anywhere",
+  },
+});
+
+// One attempt round. An exact match counts at once; several English sentences can be right for one
+// Vietnamese prompt, so the learner judges any other answer, and a revealed one. Null until judged.
+type Result = { kind: "said" | "typed"; answer: string; recalled: boolean | null } | { kind: "revealed"; recalled: boolean | null };
 
 // Recall: only the Vietnamese shows, and the learner produces the English.
 export function SentenceRecall({
@@ -39,7 +56,7 @@ export function SentenceRecall({
   speed: number;
   voice: number;
   pronunciationCheck: boolean;
-  // Called once per attempt round.
+  // Called once per attempt round, and not at all for a round the learner leaves unjudged.
   recall: (recalled: boolean) => void;
   stopMedia: StopMedia;
 }) {
@@ -68,8 +85,9 @@ export function SentenceRecall({
     setResult(next);
   };
   const judge = (kind: "said" | "typed", answer: string) => {
-    show({ kind, answer });
-    recall(diffWords(answer, text).every((entry) => entry.kind === "correct"));
+    const matched = diffWords(answer, text).every((entry) => entry.kind === "correct");
+    show({ kind, answer, recalled: matched ? true : null });
+    if (matched) recall(true);
   };
 
   const sayIt = () => {
@@ -106,6 +124,9 @@ export function SentenceRecall({
     requestAnimationFrame(() => inputRef.current?.focus());
   };
 
+  const matched = result !== null && result.kind !== "revealed" && diffWords(result.answer, text).every((entry) => entry.kind === "correct");
+  const question = result?.kind === "revealed" ? t("Did you have it?") : t("Another sentence can be right too. Does yours mean the same?");
+
   return (
     <VStack gap={1}>
       <Text as="p" type="reading">
@@ -115,7 +136,7 @@ export function SentenceRecall({
         <>
           <AnswerForm
             id={`recall-${id}`}
-            label={t("Say or type it in English")}
+            label={pronunciationCheck ? t("Say or type it in English") : t("Type it in English")}
             inputRef={inputRef}
             value={typed}
             onChange={setTyped}
@@ -138,7 +159,7 @@ export function SentenceRecall({
               variant="ghost"
               onClick={() => {
                 stopMedia();
-                show({ kind: "revealed", had: null });
+                show({ kind: "revealed", recalled: null });
               }}
             />
           </HStack>
@@ -171,30 +192,6 @@ export function SentenceRecall({
                     {notes}
                   </Text>
                 )}
-                <HStack gap={1} align="center" role="group" aria-label={t("Did you have it?")} xstyle={sharedStyles.shadowingControls}>
-                  <Text as="span">{t("Did you have it?")}</Text>
-                  {([true, false] as const).map((had) => (
-                    <Button
-                      key={String(had)}
-                      label={had ? t("I had it") : t("Not yet")}
-                      variant="secondary"
-                      aria-pressed={result.had === had}
-                      onClick={() => {
-                        if (result.had === null) {
-                          setResult({ kind: "revealed", had });
-                          recall(had);
-                        }
-                      }}
-                    />
-                  ))}
-                </HStack>
-                <Status>
-                  {result.had !== null && (
-                    <Text as="p" type="supporting">
-                      {result.had ? t("Counted as recalled.") : t("It will come back in review.")}
-                    </Text>
-                  )}
-                </Status>
               </>
             ) : (
               <WordDiffResult
@@ -208,6 +205,39 @@ export function SentenceRecall({
                 voice={voice}
                 stopMedia={stopMedia}
               />
+            )}
+            {(result.kind === "revealed" || !matched) && (
+              <>
+                <HStack gap={1} align="center" role="group" aria-label={question} xstyle={sharedStyles.shadowingControls}>
+                  <Text as="span">{question}</Text>
+                  {([true, false] as const).map((recalled) => {
+                    const label = !recalled ? t("Not yet") : result.kind === "revealed" ? t("I had it") : t("My answer also works");
+                    return (
+                    <Button
+                      key={String(recalled)}
+                      label={label}
+                      children={<span className={stylex.props(styles.choiceLabel).className}>{label}</span>}
+                      xstyle={styles.choice}
+                      variant="secondary"
+                      aria-pressed={result.recalled === recalled}
+                      onClick={() => {
+                        if (result.recalled === null) {
+                          setResult({ ...result, recalled });
+                          recall(recalled);
+                        }
+                      }}
+                    />
+                    );
+                  })}
+                </HStack>
+                <Status>
+                  {result.recalled !== null && (
+                    <Text as="p" type="supporting">
+                      {result.recalled ? t("Counted as recalled.") : t("It will come back in review.")}
+                    </Text>
+                  )}
+                </Status>
+              </>
             )}
             <HStack gap={1} xstyle={sharedStyles.shadowingControls}>
               <Button

@@ -29,7 +29,10 @@ test("the path runs from listening without text to recall and a free answer", as
     "Speak",
   ]);
 
-  await step(page, "Listen first").click();
+  await expect(step(page, "Shadow")).toBeChecked();
+  await page.getByRole("button", { name: "Start by hearing the whole lesson" }).click();
+  await expect(step(page, "Listen first")).toBeFocused();
+  await expect(step(page, "Listen first")).toBeChecked();
   await expect(page.getByText("How much are the mangoes?")).toHaveCount(0);
   await page.getByRole("button", { name: "Play the lesson" }).click();
   await expect(page.getByText("What does the customer buy?")).toBeVisible();
@@ -39,11 +42,14 @@ test("the path runs from listening without text to recall and a free answer", as
   await page.getByRole("button", { name: "Mangoes and bananas" }).click();
   await expect(page.getByText("Not quite — the answer is: Mangoes and eggs")).toBeVisible();
   await expect(page.getByRole("list", { name: "Transcript" }).getByRole("listitem")).toHaveCount(9);
+  await page.getByRole("button", { name: "Continue to Dictation" }).click();
+  await expect(step(page, "Dictation")).toBeFocused();
+  await expect(step(page, "Dictation")).toBeChecked();
 
   await step(page, "Recall").click();
   await expect(page.getByText("Xoài bao nhiêu tiền ạ?")).toBeVisible();
   await expect(page.getByText("How much are the mangoes?")).toHaveCount(0);
-  const answers = page.getByLabel("Say or type it in English");
+  const answers = page.getByLabel("Type it in English");
   await answers.first().fill("good morning how much are the mangoes");
   await answers.first().press("Enter");
   await expect(page.getByText("Correct: 7 of 7 words")).toBeVisible();
@@ -53,6 +59,13 @@ test("the path runs from listening without text to recall and a free answer", as
   await expect(page.getByText("It will come back in review.")).toBeVisible();
   // Both sentences now have a card: one rated Good, one Again.
   await expect(page.getByRole("button", { name: "Saved, remove from review deck" })).toHaveCount(2);
+  // Another right sentence does not match the model: the learner decides, and only then is it recorded.
+  await answers.first().fill("Is it sweet?");
+  await answers.first().press("Enter");
+  await expect(page.getByText("Reference: Are they sweet?")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Saved, remove from review deck" })).toHaveCount(2);
+  await page.getByRole("button", { name: "My answer also works" }).click();
+  await expect(page.getByRole("button", { name: "Saved, remove from review deck" })).toHaveCount(3);
 
   await step(page, "Speak").click();
   await expect(page.getByText("What do you usually buy at the market?")).toBeVisible();
@@ -98,15 +111,17 @@ test.describe("at 320px with 200% text", () => {
       const radios = page.getByRole("radiogroup").first().getByRole("radio");
       await expectAccessibleAndInsideViewport(page);
 
-      await radios.nth(0).click();
+      await page.locator("button", { hasText: lang === "vi" ? "Bắt đầu bằng cách nghe cả bài" : "Start by hearing the whole lesson" }).click();
       await page.locator("button", { hasText: lang === "vi" ? "Phát cả bài" : "Play the lesson" }).click();
       await page.getByRole("button", { name: "Mangoes and eggs" }).click();
       await expect(page.locator("ol[aria-label] > li")).toHaveCount(9);
+      await expect(page.locator("button", { hasText: lang === "vi" ? "Tiếp tục: Chép chính tả" : "Continue to Dictation" })).toBeVisible();
       await expectAccessibleAndInsideViewport(page);
 
       await radios.nth(4).click();
       await page.locator("form input").first().fill("good morning");
       await page.locator("form input").first().press("Enter");
+      await expect(page.locator("button", { hasText: lang === "vi" ? "Câu của tôi cũng đúng" : "My answer also works" })).toBeVisible();
       await page.locator("button", { hasText: lang === "vi" ? "Xem đáp án" : "Show answer" }).first().click();
       await expectAccessibleAndInsideViewport(page);
 

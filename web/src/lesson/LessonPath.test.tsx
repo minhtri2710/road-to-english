@@ -3,7 +3,18 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Lesson } from "../api/lessons";
 import { getAllCards, putCard } from "../lib/vocabStore";
 import { createCard, State } from "../lib/vocab";
-import { click, harnessAct, openLesson, resetApp, submitInput, waitForActions, waitForCondition } from "../test/app";
+import {
+  actionsToday,
+  buttonsNamed,
+  click,
+  harnessAct,
+  openLesson,
+  resetApp,
+  submitInput,
+  waitForActions,
+  waitForCondition,
+} from "../test/app";
+import * as progressStore from "../lib/progressStore";
 import { installMediaDevices, installObjectUrlFakes, installSpeechFakes } from "../test/browser";
 import { greetingsLesson, userLesson } from "../test/fixtures";
 
@@ -21,6 +32,12 @@ const steps = (container: HTMLElement) =>
 const stepNames = (container: HTMLElement) => steps(container).map((step) => step.textContent?.trim());
 const doneSteps = (container: HTMLElement) =>
   steps(container).filter((step) => step.getAttribute("aria-describedby") === "lesson-step-done").map((step) => step.textContent?.trim());
+// Lets queued saves and reloads settle.
+async function settle() {
+  for (let index = 0; index < 5; index += 1) {
+    await harnessAct(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
+  }
+}
 const sentenceCards = async () => (await getAllCards()).filter((card) => card.source.word === "");
 
 function recallInput(container: HTMLElement, sentenceId: string): HTMLInputElement {
@@ -97,34 +114,63 @@ describe("lesson path", () => {
     expect(container.querySelectorAll('ol[aria-label="Transcript"] li')).toHaveLength(2);
   });
 
-  it("recall shows only the Vietnamese and rates the sentence card once per attempt round by the typed match", async () => {
+  it("recall shows only the Vietnamese and records an exact typed match at once", async () => {
     installSpeechFakes();
     const { container } = await openLesson();
     await click(container, "Recall");
     expect(container.textContent).toContain(first.vi);
     expect(container.textContent).not.toContain(first.text);
+    // No Say it without the pronunciation check, so the label offers typing only.
+    expect(container.querySelector(`label[for="recall-${first.id}"]`)?.textContent).toBe("Type it in English");
+    expect(buttonsNamed(container, "Say it")).toHaveLength(0);
 
     await submitInput(recallInput(container, first.id), "  ");
     expect(await sentenceCards()).toEqual([]);
 
-    await submitInput(recallInput(container, first.id), "good evening how are you today");
-    expect(container.textContent).toContain("Not quite: 5 of 6 words matched");
-    await waitForCondition(() => container.textContent!.includes("Saved"));
-    const [again] = await sentenceCards();
-    expect(again).toMatchObject({ front: first.text, back: first.vi, fsrs: { reps: 1, lapses: 0 } });
-    expect(container.querySelector(`#recall-${first.id}`)).toBeNull();
-
-    await click(container, "Try again");
     await submitInput(recallInput(container, first.id), "good morning, HOW are you today");
     expect(container.textContent).toContain("Correct: 6 of 6 words");
-    await waitForActions(1);
-    let cards = await sentenceCards();
-    for (let tries = 0; tries < 50 && cards[0].fsrs.reps < 2; tries += 1) {
-      await harnessAct(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
-      cards = await sentenceCards();
-    }
-    expect(cards).toHaveLength(1);
-    expect(cards[0].fsrs.reps).toBe(2);
+    expect(buttonsNamed(container, "My answer also works")).toHaveLength(0);
+    await waitForCondition(() => container.textContent!.includes("Saved"));
+    expect(await sentenceCards()).toMatchObject([{ front: first.text, back: first.vi, fsrs: { reps: 1, lapses: 0 } }]);
+  });
+
+  it("a recall answer that differs is shown against the model and rated only by the learner's choice, once", async () => {
+    installSpeechFakes();
+    const { container } = await openLesson();
+    await click(container, "Recall");
+
+    // Left unjudged: nothing is recorded, by Try again or by leaving the step.
+    await submitInput(recallInput(container, first.id), "hello how are you today");
+    expect(container.textContent).toContain("Not quite: 4 of 6 words matched");
+    expect(container.textContent).toContain(`Reference: ${first.text}`);
+    expect(container.textContent).toContain("Another sentence can be right too. Does yours mean the same?");
+    await click(container, "Try again");
+    await submitInput(recallInput(container, first.id), "hello how are you today");
+    await click(container, "Dictation");
+    await click(container, "Recall");
+    await settle();
+    expect(await sentenceCards()).toEqual([]);
+    expect(await actionsToday()).toBe(0);
+
+    await submitInput(recallInput(container, first.id), "hello how are you today");
+    await click(container, "My answer also works");
+    expect(container.textContent).toContain("Counted as recalled.");
+    await click(container, "Not yet");
+    expect(container.textContent).not.toContain("It will come back in review.");
+    await waitForCondition(() => container.textContent!.includes("Saved"));
+    await settle();
+    expect(await sentenceCards()).toMatchObject([{ front: first.text, fsrs: { reps: 1, lapses: 0 } }]);
+
+    await submitInput(recallInput(container, second.id), "nice to see you");
+    await click(container, "Not yet", 1);
+    expect(container.textContent).toContain("It will come back in review.");
+    await waitForActions(2);
+    await settle();
+    const cards = await sentenceCards();
+    expect(cards.map((card) => [card.source.sentenceId, card.fsrs.reps])).toEqual([
+      [first.id, 1],
+      [second.id, 1],
+    ]);
   });
 
   it("recall by reveal asks the learner, counts one answer per round, and never revives a removed card", async () => {
@@ -172,6 +218,7 @@ describe("lesson path", () => {
     localStorage.setItem("road-to-english.pronunciationCheck", "on");
     const { container } = await openLesson();
     await click(container, "Recall");
+    expect(container.querySelector(`label[for="recall-${first.id}"]`)?.textContent).toBe("Say or type it in English");
     await click(container, "Say it");
     await harnessAct(async () => {
       FakeRecognition.instances.at(-1)!.onresult?.({ results: [[{ transcript: "Good morning how are you today" }]] });
@@ -237,5 +284,47 @@ describe("lesson path", () => {
       await submitInput(input, sentence.text);
     }
     expect(doneSteps(container)).toEqual(["Dictation"]);
+  });
+
+  it("suggests Listen first in a lesson not yet practised, one press away", async () => {
+    installSpeechFakes();
+    const { container } = await openLesson(dialogue);
+    expect(steps(container).find((step) => step.getAttribute("aria-checked") === "true")?.textContent?.trim()).toBe("Shadow");
+    await click(container, "Start by hearing the whole lesson");
+    const listen = steps(container)[0];
+    expect(listen.getAttribute("aria-checked")).toBe("true");
+    expect(document.activeElement).toBe(listen);
+    expect(buttonsNamed(container, "Play the lesson")).toHaveLength(1);
+    expect(buttonsNamed(container, "Start by hearing the whole lesson")).toHaveLength(0);
+    await click(container, "Shadow");
+    expect(buttonsNamed(container, "Start by hearing the whole lesson")).toHaveLength(1);
+  });
+
+  it("does not suggest Listen first in a lesson already practised", async () => {
+    await progressStore.markLessonComplete(greetingsLesson.id);
+    const { container } = await openLesson(dialogue);
+    await waitForCondition(() => buttonsNamed(container, "Start by hearing the whole lesson").length === 0);
+    expect(container.textContent).toContain("Practised");
+  });
+
+  it("offers one button to the next available step once a step is done, and moves focus to that step", async () => {
+    const speech = installSpeechFakes();
+    const { container } = await openLesson({ ...userLesson, id: greetingsLesson.id });
+    await click(container, "Listen first");
+    await click(container, "Play the lesson");
+    expect(container.textContent).not.toContain("Continue to");
+    await harnessAct(async () => speech.finish());
+    await harnessAct(async () => speech.finish());
+    await click(container, "Continue to Dictation");
+    const dictation = steps(container)[1];
+    expect(dictation.getAttribute("aria-checked")).toBe("true");
+    expect(document.activeElement).toBe(dictation);
+    expect(container.textContent).not.toContain("Continue to");
+
+    // Shadow is the last step of a lesson without Vietnamese or a prompt.
+    await click(container, "Listen first");
+    expect(buttonsNamed(container, "Continue to Dictation")).toHaveLength(1);
+    await click(container, "Shadow");
+    expect(container.textContent).not.toContain("Continue to");
   });
 });
