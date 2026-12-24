@@ -236,7 +236,7 @@
       { "id": "greetings-basics-1", "text": "Good morning, how are you today?", "vi": "Chào buổi sáng, hôm nay bạn thế nào?", "viStatus": "draft" },
       { "id": "greetings-basics-2", "text": "It is nice to meet you.", "vi": "Rất vui được gặp bạn.", "viStatus": "draft" },
       { "id": "greetings-basics-3", "text": "See you tomorrow.", "vi": "Hẹn gặp lại ngày mai.", "viStatus": "draft", "notes": "casual sign-off" },
-      { "id": "greetings-basics-4", "text": "What's your name?", "vi": "Bạn tên là gì?", "viStatus": "draft", "notes": "\"What's your\" often sounds like \"whatcha\" in fast speech" },
+      { "id": "greetings-basics-4", "text": "What's your name?", "vi": "Bạn tên là gì?", "viStatus": "draft", "notes": "a \"what\" question: your voice goes down at the end" },
       { "id": "greetings-basics-5", "text": "I'm from Vietnam, and I live in Hanoi.", "vi": "Tôi đến từ Việt Nam và tôi sống ở Hà Nội.", "viStatus": "draft" },
       { "id": "greetings-basics-6", "text": "Sorry, could you say that again?", "vi": "Xin lỗi, bạn có thể nói lại được không?", "viStatus": "draft" },
       { "id": "greetings-basics-7", "text": "Thanks a lot for your help.", "vi": "Cảm ơn bạn rất nhiều vì đã giúp đỡ.", "viStatus": "draft", "notes": "link \"thanks a lot\": thank-sa-lot" },
