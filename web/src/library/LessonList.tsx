@@ -209,9 +209,9 @@ export function LessonList({
   const completedCount = shown?.filter((lesson) => !unfinished(lesson)).length ?? 0;
   const suggestion = continueLesson
     ? { text: t("Continue: {title}", { title: continueLesson.title }), action: t("Continue"), onOpen: onContinue }
-    : revisit
-      ? { text: t("Practise again: {title}", { title: revisit.title }), action: t("Practise again"), onOpen: () => onSelect(revisit.id) }
-      : nextLesson && { text: t("Next: {title}", { title: nextLesson.title }), action: t("Start lesson"), onOpen: () => onSelect(nextLesson.id) };
+    : nextLesson
+      ? { text: t("Next: {title}", { title: nextLesson.title }), action: t("Start lesson"), onOpen: () => onSelect(nextLesson.id) }
+      : revisit && { text: t("Practise again: {title}", { title: revisit.title }), action: t("Practise again"), onOpen: () => onSelect(revisit.id) };
 
   let content: ReactNode;
   if (loading) {

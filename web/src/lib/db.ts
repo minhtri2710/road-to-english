@@ -48,8 +48,8 @@ const STORES = {
 } as const;
 
 export function openAppDatabase(): Promise<IDBPDatabase<AppDatabase>> {
-  return openDB<AppDatabase>("road-to-english", 3, {
-    async upgrade(db, _oldVersion, _newVersion, tx) {
+  return openDB<AppDatabase>("road-to-english", 4, {
+    async upgrade(db, oldVersion, _newVersion, tx) {
       // ponytail: one local DB per browser profile; upgrade = key the IndexedDB name by user id.
       // Version 1 was redefined in place, so an older database can lack any store: add what is missing, keep the rest.
       for (const [name, keyPath] of Object.entries(STORES) as [keyof typeof STORES, string][]) {
@@ -57,8 +57,18 @@ export function openAppDatabase(): Promise<IDBPDatabase<AppDatabase>> {
           db.createObjectStore(name, { keyPath });
         }
       }
-      // Early cards have a random id and no word, merge fields or dirty flag; rewrite those in today's shape.
       const cards = tx.objectStore("cards");
+      // v3 and earlier used plain FSRS elapsed days, not production mastery. A later old
+      // backup or sync can still over-report mastery because cards carry no version.
+      if (oldVersion < 4) {
+        for (const card of await cards.getAll()) {
+          if (!card.source.word && card.fsrs.elapsed_days !== 0) {
+            card.fsrs.elapsed_days = 0;
+            await cards.put(card);
+          }
+        }
+      }
+      // Early cards have a random id and no word, merge fields or dirty flag; rewrite those in today's shape.
       for (const card of (await cards.getAll()) as EarlyCard[]) {
         const source = { ...card.source, word: card.source.word ?? "" };
         const id = cardId(source);
@@ -69,7 +79,7 @@ export function openAppDatabase(): Promise<IDBPDatabase<AppDatabase>> {
           await cards.delete(card.id);
           // The same sentence could be saved twice under random ids: the copy with more reviews stays.
           const other = await cards.get(id);
-          if (other && other.fsrs.reps >= card.fsrs.reps) {
+          if (other && (other.deletedAt || other.fsrs.reps >= card.fsrs.reps)) {
             continue;
           }
         }

@@ -581,8 +581,8 @@ describe("ReviewDeck", () => {
     expect(answer().querySelector("[lang]")).toBeNull();
   });
 
-  it("keeps English first in Review without a Vietnamese translation", async () => {
-    const input = vocab.sentenceCard("user-1", { id: "one", text: "Good morning!", vi: "", notes: "Greeting" });
+  it.each(["user-1", "legacy-library"])("keeps English first in Review without a Vietnamese translation (%s)", async (id) => {
+    const input = vocab.sentenceCard(id, { id: "one", text: "Good morning!", vi: "", notes: "Greeting" });
     const old = new Date("2020-01-01");
     await putCard(vocab.reviewCard(createCard(input, old), Rating.Easy, old));
     const { container } = await openReview();
@@ -710,6 +710,17 @@ describe("ReviewDeck", () => {
       expect(document.activeElement?.textContent).toContain("Good morning! — Greeting");
       await press("r");
       expect(speech.spoken.at(-1)?.text).toBe("Good morning!");
+    });
+
+    it("blanks the answer in both languages when a word is shared", async () => {
+      const input = vocab.wordCard("lesson", { id: "one", text: "Taxi or bus?", vi: "Taxi hay xe buýt?" }, "taxi");
+      const old = new Date("2020-01-01");
+      await putCard(vocab.reviewCard(createCard(input, old), Rating.Easy, old));
+      const { container } = await openReview();
+      expect(prompt(container).textContent).toContain("____ hay xe buýt?");
+      expect(prompt(container).textContent).toContain("____ or bus?");
+      await click(container, "Show answer");
+      expect(document.activeElement?.textContent).toBe("taxi");
     });
 
     it("blanks all occurrences of the Review word, leaving other compounds alone", async () => {

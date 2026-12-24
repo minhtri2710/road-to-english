@@ -437,7 +437,18 @@ describe("LessonList", () => {
       expect(todayCard(container)!.textContent).toContain("Next: Greetings & Basics");
     });
 
-    it("suggests practising again before a new lesson, counting only live mastered sentences", async () => {
+    it("prefers a new lesson to repeating a practised but unmastered lesson", async () => {
+      await progressStore.markLessonComplete("greetings-basics");
+      localStorage.setItem("road-to-english.lastLesson", "#/lesson/greetings-basics");
+      const { container } = await renderApp();
+      await waitForCondition(hasText(container, "Next: Daily Routine"));
+      expect(buttonsNamed(container, "Practise again")).toHaveLength(0);
+      await click(todayCard(container)!, "Start lesson");
+      await waitForCondition(() => window.location.hash === "#/lesson/daily-routine");
+    });
+
+    it("suggests practising again after all lessons are practised, counting only live mastered sentences", async () => {
+      await progressStore.markLessonComplete("daily-routine");
       await progressStore.markLessonComplete("greetings-basics");
       await putCard(masteredCard("one"));
       await putCard(masteredCard("one", "hi"));
