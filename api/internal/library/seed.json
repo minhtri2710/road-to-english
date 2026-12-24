@@ -5,15 +5,15 @@
     "level": "A1",
     "targetWpm": 80,
     "sentences": [
-      { "id": "about-me-1", "text": "My name is Lan.", "vi": "Tôi tên là Lan.", "viStatus": "draft" },
-      { "id": "about-me-2", "text": "I am twenty-five years old.", "vi": "Tôi hai mươi lăm tuổi.", "viStatus": "draft", "notes": "\"twenty-five\": the first t is always clear; in American English the second t often disappears (\"twenny\")" },
-      { "id": "about-me-3", "text": "I come from Vietnam.", "vi": "Tôi đến từ Việt Nam.", "viStatus": "draft", "notes": "\"I come\", but \"he comes\" and \"my friend comes\": add -s after he, she, it or one person" },
-      { "id": "about-me-4", "text": "I am a nurse.", "vi": "Tôi là y tá.", "viStatus": "draft", "notes": "use \"a\" before a job: a nurse, a teacher" },
-      { "id": "about-me-5", "text": "I work in a big hospital.", "vi": "Tôi làm việc ở một bệnh viện lớn.", "viStatus": "draft", "notes": "say the final /k/ in \"work\"" },
-      { "id": "about-me-6", "text": "I like music and coffee.", "vi": "Tôi thích âm nhạc và cà phê.", "viStatus": "draft" },
-      { "id": "about-me-7", "text": "I can speak a little English.", "vi": "Tôi có thể nói một chút tiếng Anh.", "viStatus": "draft" },
-      { "id": "about-me-8", "text": "My best friend is Mai.", "vi": "Bạn thân nhất của tôi là Mai.", "viStatus": "draft", "notes": "link \"best friend\": keep the /t/ short" },
-      { "id": "about-me-9", "text": "I don't like cold weather.", "vi": "Tôi không thích thời tiết lạnh.", "viStatus": "draft", "notes": "\"don't\" = do not" }
+      { "id": "about-me-1", "text": "My name is Lan.", "vi": "Tôi tên là Lan." },
+      { "id": "about-me-2", "text": "I am twenty-five years old.", "vi": "Tôi hai mươi lăm tuổi.", "notes": "\"twenty-five\": the first t is always clear; in American English the second t often disappears (\"twenny\")" },
+      { "id": "about-me-3", "text": "I come from Vietnam.", "vi": "Tôi đến từ Việt Nam.", "notes": "\"I come\", but \"he comes\" and \"my friend comes\": add -s after he, she, it or one person" },
+      { "id": "about-me-4", "text": "I am a nurse.", "vi": "Tôi là y tá.", "notes": "use \"a\" before a job: a nurse, a teacher" },
+      { "id": "about-me-5", "text": "I work in a big hospital.", "vi": "Tôi làm việc ở một bệnh viện lớn.", "notes": "say the final /k/ in \"work\"" },
+      { "id": "about-me-6", "text": "I like music and coffee.", "vi": "Tôi thích âm nhạc và cà phê." },
+      { "id": "about-me-7", "text": "I can speak a little English.", "vi": "Tôi có thể nói một chút tiếng Anh." },
+      { "id": "about-me-8", "text": "My best friend is Mai.", "vi": "Bạn thân nhất của tôi là Mai.", "notes": "link \"best friend\": keep the /t/ short" },
+      { "id": "about-me-9", "text": "I don't like cold weather.", "vi": "Tôi không thích thời tiết lạnh.", "notes": "\"don't\" = do not" }
     ],
     "question": { "text": "Who is Lan?", "vi": "Lan là ai?", "choices": ["A teacher from Vietnam", "A nurse from Vietnam", "A nurse from England"], "answer": 1 },
     "prompt": { "text": "What do you do, and what do you like?", "vi": "Bạn làm nghề gì và bạn thích gì?" }
@@ -24,15 +24,15 @@
     "level": "A1",
     "targetWpm": 80,
     "sentences": [
-      { "id": "my-family-1", "text": "I have a small family.", "vi": "Tôi có một gia đình nhỏ.", "viStatus": "draft", "notes": "link \"have a\": ha-va" },
-      { "id": "my-family-2", "text": "My father is a doctor.", "vi": "Bố tôi là bác sĩ.", "viStatus": "draft", "notes": "\"father\": th /ð/, tongue between the teeth" },
-      { "id": "my-family-3", "text": "My mother cooks every day.", "vi": "Mẹ tôi nấu ăn mỗi ngày.", "viStatus": "draft", "notes": "\"cooks\" ends in /ks/: say the -s" },
-      { "id": "my-family-4", "text": "I have one brother and two sisters.", "vi": "Tôi có một anh trai và hai chị gái.", "viStatus": "draft", "notes": "\"sisters\" ends in /z/" },
-      { "id": "my-family-5", "text": "My brother is tall and funny.", "vi": "Anh trai tôi cao và vui tính.", "viStatus": "draft" },
-      { "id": "my-family-6", "text": "My sister has long black hair.", "vi": "Chị gái tôi có mái tóc đen dài.", "viStatus": "draft", "notes": "\"has\" after he, she, it; \"have\" after I, you, we, they" },
-      { "id": "my-family-7", "text": "My grandmother lives with us.", "vi": "Bà tôi sống cùng chúng tôi.", "viStatus": "draft", "notes": "\"lives\" ends in /vz/" },
-      { "id": "my-family-8", "text": "We eat dinner together.", "vi": "Chúng tôi ăn tối cùng nhau.", "viStatus": "draft" },
-      { "id": "my-family-9", "text": "I love my family very much.", "vi": "Tôi rất yêu gia đình mình.", "viStatus": "draft" }
+      { "id": "my-family-1", "text": "I have a small family.", "vi": "Tôi có một gia đình nhỏ.", "notes": "link \"have a\": ha-va" },
+      { "id": "my-family-2", "text": "My father is a doctor.", "vi": "Bố tôi là bác sĩ.", "notes": "\"father\": th /ð/, tongue between the teeth" },
+      { "id": "my-family-3", "text": "My mother cooks every day.", "vi": "Mẹ tôi nấu ăn mỗi ngày.", "notes": "\"cooks\" ends in /ks/: say the -s" },
+      { "id": "my-family-4", "text": "I have one brother and two sisters.", "vi": "Tôi có một anh trai và hai chị gái.", "notes": "\"sisters\" ends in /z/" },
+      { "id": "my-family-5", "text": "My brother is tall and funny.", "vi": "Anh trai tôi cao và vui tính." },
+      { "id": "my-family-6", "text": "My sister has long black hair.", "vi": "Chị gái tôi có mái tóc đen dài.", "notes": "\"has\" after he, she, it; \"have\" after I, you, we, they" },
+      { "id": "my-family-7", "text": "My grandmother lives with us.", "vi": "Bà tôi sống cùng chúng tôi.", "notes": "\"lives\" ends in /vz/" },
+      { "id": "my-family-8", "text": "We eat dinner together.", "vi": "Chúng tôi ăn tối cùng nhau." },
+      { "id": "my-family-9", "text": "I love my family very much.", "vi": "Tôi rất yêu gia đình mình." }
     ],
     "question": { "text": "What is this family like?", "vi": "Gia đình này như thế nào?", "choices": ["They live and eat together", "They live far from each other", "They always eat in restaurants"], "answer": 0 },
     "prompt": { "text": "Who is in your family?", "vi": "Gia đình bạn có những ai?" }
@@ -43,15 +43,15 @@
     "level": "A1",
     "targetWpm": 80,
     "sentences": [
-      { "id": "numbers-and-time-1", "text": "What time is it?", "vi": "Mấy giờ rồi?", "viStatus": "draft" },
-      { "id": "numbers-and-time-2", "text": "It's seven o'clock.", "vi": "Bây giờ là bảy giờ.", "viStatus": "draft", "notes": "\"o'clock\" only for whole hours" },
-      { "id": "numbers-and-time-3", "text": "It's half past three.", "vi": "Bây giờ là ba giờ rưỡi.", "viStatus": "draft", "notes": "half past three = 3:30" },
-      { "id": "numbers-and-time-4", "text": "I get up at six thirty.", "vi": "Tôi thức dậy lúc sáu giờ ba mươi.", "viStatus": "draft", "notes": "\"thirty\": th /θ/, air between tongue and teeth" },
-      { "id": "numbers-and-time-5", "text": "Today is Monday.", "vi": "Hôm nay là thứ Hai.", "viStatus": "draft", "notes": "days of the week start with a capital letter" },
-      { "id": "numbers-and-time-6", "text": "I have class on Tuesday and Thursday.", "vi": "Tôi có giờ học vào thứ Ba và thứ Năm.", "viStatus": "draft", "notes": "Tuesday /ˈtuːzdeɪ/ vs Thursday /ˈθɝːzdeɪ/" },
-      { "id": "numbers-and-time-7", "text": "There are seven days in a week.", "vi": "Một tuần có bảy ngày.", "viStatus": "draft" },
-      { "id": "numbers-and-time-8", "text": "My phone number is zero nine one two.", "vi": "Số điện thoại của tôi là không chín một hai.", "viStatus": "draft", "notes": "say phone numbers one digit at a time" },
-      { "id": "numbers-and-time-9", "text": "The shop opens at nine.", "vi": "Cửa hàng mở cửa lúc chín giờ.", "viStatus": "draft", "notes": "\"opens\" ends in /z/" }
+      { "id": "numbers-and-time-1", "text": "What time is it?", "vi": "Mấy giờ rồi?" },
+      { "id": "numbers-and-time-2", "text": "It's seven o'clock.", "vi": "Bây giờ là bảy giờ.", "notes": "\"o'clock\" only for whole hours" },
+      { "id": "numbers-and-time-3", "text": "It's half past three.", "vi": "Bây giờ là ba giờ rưỡi.", "notes": "half past three = 3:30" },
+      { "id": "numbers-and-time-4", "text": "I get up at six thirty.", "vi": "Tôi thức dậy lúc sáu giờ ba mươi.", "notes": "\"thirty\": th /θ/, air between tongue and teeth" },
+      { "id": "numbers-and-time-5", "text": "Today is Monday.", "vi": "Hôm nay là thứ Hai.", "notes": "days of the week start with a capital letter" },
+      { "id": "numbers-and-time-6", "text": "I have class on Tuesday and Thursday.", "vi": "Tôi có giờ học vào thứ Ba và thứ Năm.", "notes": "Tuesday /ˈtuːzdeɪ/ vs Thursday /ˈθɝːzdeɪ/" },
+      { "id": "numbers-and-time-7", "text": "There are seven days in a week.", "vi": "Một tuần có bảy ngày." },
+      { "id": "numbers-and-time-8", "text": "My phone number is zero nine one two.", "vi": "Số điện thoại của tôi là không chín một hai.", "notes": "say phone numbers one digit at a time" },
+      { "id": "numbers-and-time-9", "text": "The shop opens at nine.", "vi": "Cửa hàng mở cửa lúc chín giờ.", "notes": "\"opens\" ends in /z/" }
     ],
     "question": { "text": "What does the speaker do at six thirty?", "vi": "Người nói làm gì lúc sáu giờ ba mươi?", "choices": ["Go to class", "Open the shop", "Get up"], "answer": 2 },
     "prompt": { "text": "What time do you get up, and what do you do first?", "vi": "Bạn thức dậy lúc mấy giờ và làm gì đầu tiên?" }
@@ -62,15 +62,15 @@
     "level": "A1",
     "targetWpm": 80,
     "sentences": [
-      { "id": "my-home-1", "text": "I live in a small flat.", "vi": "Tôi sống trong một căn hộ nhỏ.", "viStatus": "draft" },
-      { "id": "my-home-2", "text": "My home has two bedrooms.", "vi": "Nhà tôi có hai phòng ngủ.", "viStatus": "draft" },
-      { "id": "my-home-3", "text": "The kitchen is next to the living room.", "vi": "Bếp ở cạnh phòng khách.", "viStatus": "draft" },
-      { "id": "my-home-4", "text": "There is a sofa in the living room.", "vi": "Có một cái ghế sofa trong phòng khách.", "viStatus": "draft", "notes": "\"there is\" for one thing, \"there are\" for two or more" },
-      { "id": "my-home-5", "text": "My bed is near the window.", "vi": "Giường của tôi ở gần cửa sổ.", "viStatus": "draft" },
-      { "id": "my-home-6", "text": "The books are on the table.", "vi": "Những quyển sách ở trên bàn.", "viStatus": "draft", "notes": "\"books\" ends in /ks/" },
-      { "id": "my-home-7", "text": "The cat is under the chair.", "vi": "Con mèo ở dưới cái ghế.", "viStatus": "draft" },
-      { "id": "my-home-8", "text": "We have a big fridge.", "vi": "Nhà chúng tôi có một cái tủ lạnh lớn.", "viStatus": "draft" },
-      { "id": "my-home-9", "text": "I like my room a lot.", "vi": "Tôi rất thích phòng của mình.", "viStatus": "draft" }
+      { "id": "my-home-1", "text": "I live in a small flat.", "vi": "Tôi sống trong một căn hộ nhỏ." },
+      { "id": "my-home-2", "text": "My home has two bedrooms.", "vi": "Nhà tôi có hai phòng ngủ." },
+      { "id": "my-home-3", "text": "The kitchen is next to the living room.", "vi": "Bếp ở cạnh phòng khách." },
+      { "id": "my-home-4", "text": "There is a sofa in the living room.", "vi": "Có một cái ghế sofa trong phòng khách.", "notes": "\"there is\" for one thing, \"there are\" for two or more" },
+      { "id": "my-home-5", "text": "My bed is near the window.", "vi": "Giường của tôi ở gần cửa sổ." },
+      { "id": "my-home-6", "text": "The books are on the table.", "vi": "Những quyển sách ở trên bàn.", "notes": "\"books\" ends in /ks/" },
+      { "id": "my-home-7", "text": "The cat is under the chair.", "vi": "Con mèo ở dưới cái ghế." },
+      { "id": "my-home-8", "text": "We have a big fridge.", "vi": "Nhà chúng tôi có một cái tủ lạnh lớn." },
+      { "id": "my-home-9", "text": "I like my room a lot.", "vi": "Tôi rất thích phòng của mình." }
     ],
     "question": { "text": "What is the speaker's home like?", "vi": "Nhà của người nói như thế nào?", "choices": ["Big, with four bedrooms", "Small, with one bedroom", "Small, with two bedrooms"], "answer": 2 },
     "prompt": { "text": "What is your favorite room at home? Why?", "vi": "Ở nhà bạn thích phòng nào nhất? Vì sao?" }
@@ -81,15 +81,15 @@
     "level": "A1",
     "targetWpm": 80,
     "sentences": [
-      { "id": "weather-and-clothes-1", "text": "It's sunny today.", "vi": "Hôm nay trời nắng.", "viStatus": "draft" },
-      { "id": "weather-and-clothes-2", "text": "It's very hot in summer.", "vi": "Mùa hè trời rất nóng.", "viStatus": "draft" },
-      { "id": "weather-and-clothes-3", "text": "It's raining now.", "vi": "Bây giờ trời đang mưa.", "viStatus": "draft" },
-      { "id": "weather-and-clothes-4", "text": "Take your umbrella.", "vi": "Hãy mang ô theo nhé.", "viStatus": "draft" },
-      { "id": "weather-and-clothes-5", "text": "It's cold and windy in winter.", "vi": "Mùa đông trời lạnh và có gió.", "viStatus": "draft" },
-      { "id": "weather-and-clothes-6", "text": "I wear a jacket when it's cold.", "vi": "Tôi mặc áo khoác khi trời lạnh.", "viStatus": "draft", "notes": "\"wear\" sounds like \"where\"" },
-      { "id": "weather-and-clothes-7", "text": "She likes her red dress.", "vi": "Cô ấy thích chiếc váy đỏ của mình.", "viStatus": "draft", "notes": "\"likes\" ends in /ks/" },
-      { "id": "weather-and-clothes-8", "text": "These shoes are new.", "vi": "Đôi giày này mới.", "viStatus": "draft", "notes": "\"shoes\" ends in /z/" },
-      { "id": "weather-and-clothes-9", "text": "I wear a T-shirt and shorts.", "vi": "Tôi mặc áo phông và quần soóc.", "viStatus": "draft" }
+      { "id": "weather-and-clothes-1", "text": "It's sunny today.", "vi": "Hôm nay trời nắng." },
+      { "id": "weather-and-clothes-2", "text": "It's very hot in summer.", "vi": "Mùa hè trời rất nóng." },
+      { "id": "weather-and-clothes-3", "text": "It's raining now.", "vi": "Bây giờ trời đang mưa." },
+      { "id": "weather-and-clothes-4", "text": "Take your umbrella.", "vi": "Hãy mang ô theo nhé." },
+      { "id": "weather-and-clothes-5", "text": "It's cold and windy in winter.", "vi": "Mùa đông trời lạnh và có gió." },
+      { "id": "weather-and-clothes-6", "text": "I wear a jacket when it's cold.", "vi": "Tôi mặc áo khoác khi trời lạnh.", "notes": "\"wear\" sounds like \"where\"" },
+      { "id": "weather-and-clothes-7", "text": "She likes her red dress.", "vi": "Cô ấy thích chiếc váy đỏ của mình.", "notes": "\"likes\" ends in /ks/" },
+      { "id": "weather-and-clothes-8", "text": "These shoes are new.", "vi": "Đôi giày này mới.", "notes": "\"shoes\" ends in /z/" },
+      { "id": "weather-and-clothes-9", "text": "I wear a T-shirt and shorts.", "vi": "Tôi mặc áo phông và quần soóc." }
     ],
     "question": { "text": "What is winter like in this place?", "vi": "Mùa đông ở nơi này như thế nào?", "choices": ["Cold and snowy", "Cold and windy", "Warm and sunny"], "answer": 1 },
     "prompt": { "text": "What is the weather like today, and what are you wearing?", "vi": "Hôm nay thời tiết thế nào và bạn đang mặc gì?" }
@@ -100,15 +100,15 @@
     "level": "A1",
     "targetWpm": 80,
     "sentences": [
-      { "id": "at-school-1", "text": "I go to school by bike.", "vi": "Tôi đi học bằng xe đạp.", "viStatus": "draft" },
-      { "id": "at-school-2", "text": "My school is near my house.", "vi": "Trường tôi ở gần nhà.", "viStatus": "draft", "notes": "\"school\": the \"ch\" sounds like /k/" },
-      { "id": "at-school-3", "text": "I have English on Monday.", "vi": "Tôi có tiết tiếng Anh vào thứ Hai.", "viStatus": "draft", "notes": "days of the week start with a capital letter" },
-      { "id": "at-school-4", "text": "Our teacher is very kind.", "vi": "Giáo viên của chúng tôi rất tốt bụng.", "viStatus": "draft" },
-      { "id": "at-school-5", "text": "I sit next to my friend.", "vi": "Tôi ngồi cạnh bạn tôi.", "viStatus": "draft", "notes": "link \"next to\": say the /t/ once" },
-      { "id": "at-school-6", "text": "We read books in class.", "vi": "Chúng tôi đọc sách trong lớp.", "viStatus": "draft", "notes": "\"books\" ends in /ks/" },
-      { "id": "at-school-7", "text": "I have a lot of homework.", "vi": "Tôi có rất nhiều bài tập về nhà.", "viStatus": "draft", "notes": "\"homework\" has no -s: not \"homeworks\"" },
-      { "id": "at-school-8", "text": "Lunch is at twelve o'clock.", "vi": "Giờ ăn trưa là mười hai giờ.", "viStatus": "draft" },
-      { "id": "at-school-9", "text": "School finishes at four.", "vi": "Trường tan học lúc bốn giờ.", "viStatus": "draft", "notes": "\"finishes\" ends in /ɪz/: an extra syllable" }
+      { "id": "at-school-1", "text": "I go to school by bike.", "vi": "Tôi đi học bằng xe đạp." },
+      { "id": "at-school-2", "text": "My school is near my house.", "vi": "Trường tôi ở gần nhà.", "notes": "\"school\": the \"ch\" sounds like /k/" },
+      { "id": "at-school-3", "text": "I have English on Monday.", "vi": "Tôi có tiết tiếng Anh vào thứ Hai.", "notes": "days of the week start with a capital letter" },
+      { "id": "at-school-4", "text": "Our teacher is very kind.", "vi": "Giáo viên của chúng tôi rất tốt bụng." },
+      { "id": "at-school-5", "text": "I sit next to my friend.", "vi": "Tôi ngồi cạnh bạn tôi.", "notes": "link \"next to\": say the /t/ once" },
+      { "id": "at-school-6", "text": "We read books in class.", "vi": "Chúng tôi đọc sách trong lớp.", "notes": "\"books\" ends in /ks/" },
+      { "id": "at-school-7", "text": "I have a lot of homework.", "vi": "Tôi có rất nhiều bài tập về nhà.", "notes": "\"homework\" has no -s: not \"homeworks\"" },
+      { "id": "at-school-8", "text": "Lunch is at twelve o'clock.", "vi": "Giờ ăn trưa là mười hai giờ." },
+      { "id": "at-school-9", "text": "School finishes at four.", "vi": "Trường tan học lúc bốn giờ.", "notes": "\"finishes\" ends in /ɪz/: an extra syllable" }
     ],
     "question": { "text": "What does the speaker say about the school?", "vi": "Người nói kể gì về trường học?", "choices": ["It is near, and the teacher is kind", "It is far, but the teacher is kind", "It is near, and there is no homework"], "answer": 0 },
     "prompt": { "text": "What was your favorite subject at school?", "vi": "Hồi đi học, bạn thích môn nào nhất?" }
@@ -119,15 +119,15 @@
     "level": "A1",
     "targetWpm": 80,
     "sentences": [
-      { "id": "my-day-off-1", "text": "Today is my day off.", "vi": "Hôm nay là ngày nghỉ của tôi.", "viStatus": "draft" },
-      { "id": "my-day-off-2", "text": "I get up late on Sunday.", "vi": "Chủ nhật tôi dậy muộn.", "viStatus": "draft", "notes": "link \"get up\": ge-tup" },
-      { "id": "my-day-off-3", "text": "I drink tea in the garden.", "vi": "Tôi uống trà trong vườn.", "viStatus": "draft" },
-      { "id": "my-day-off-4", "text": "I clean my room.", "vi": "Tôi dọn phòng của mình.", "viStatus": "draft" },
-      { "id": "my-day-off-5", "text": "I call my mother.", "vi": "Tôi gọi điện cho mẹ.", "viStatus": "draft" },
-      { "id": "my-day-off-6", "text": "In the afternoon, I watch a film.", "vi": "Buổi chiều, tôi xem một bộ phim.", "viStatus": "draft", "notes": "\"watch\" ends in /tʃ/" },
-      { "id": "my-day-off-7", "text": "My friends come to my house.", "vi": "Các bạn tôi đến nhà tôi chơi.", "viStatus": "draft", "notes": "\"friends\" ends in /dz/" },
-      { "id": "my-day-off-8", "text": "We cook dinner together.", "vi": "Chúng tôi cùng nhau nấu bữa tối.", "viStatus": "draft" },
-      { "id": "my-day-off-9", "text": "I go to bed early.", "vi": "Tôi đi ngủ sớm.", "viStatus": "draft", "notes": "\"bed\" ends in /d/: don't say \"bet\"" }
+      { "id": "my-day-off-1", "text": "Today is my day off.", "vi": "Hôm nay là ngày nghỉ của tôi." },
+      { "id": "my-day-off-2", "text": "I get up late on Sunday.", "vi": "Chủ nhật tôi dậy muộn.", "notes": "link \"get up\": ge-tup" },
+      { "id": "my-day-off-3", "text": "I drink tea in the garden.", "vi": "Tôi uống trà trong vườn." },
+      { "id": "my-day-off-4", "text": "I clean my room.", "vi": "Tôi dọn phòng của mình." },
+      { "id": "my-day-off-5", "text": "I call my mother.", "vi": "Tôi gọi điện cho mẹ." },
+      { "id": "my-day-off-6", "text": "In the afternoon, I watch a film.", "vi": "Buổi chiều, tôi xem một bộ phim.", "notes": "\"watch\" ends in /tʃ/" },
+      { "id": "my-day-off-7", "text": "My friends come to my house.", "vi": "Các bạn tôi đến nhà tôi chơi.", "notes": "\"friends\" ends in /dz/" },
+      { "id": "my-day-off-8", "text": "We cook dinner together.", "vi": "Chúng tôi cùng nhau nấu bữa tối." },
+      { "id": "my-day-off-9", "text": "I go to bed early.", "vi": "Tôi đi ngủ sớm.", "notes": "\"bed\" ends in /d/: don't say \"bet\"" }
     ],
     "question": { "text": "How does the speaker spend the day?", "vi": "Người nói trải qua ngày hôm đó như thế nào?", "choices": ["At home, and friends visit", "At home, alone all day", "At the beach with friends"], "answer": 0 },
     "prompt": { "text": "What do you do on your day off?", "vi": "Bạn làm gì vào ngày nghỉ?" }
@@ -138,15 +138,15 @@
     "level": "A1",
     "targetWpm": 80,
     "sentences": [
-      { "id": "pets-and-animals-1", "text": "I have a small dog.", "vi": "Tôi có một con chó nhỏ.", "viStatus": "draft", "notes": "\"dog\" ends in /g/" },
-      { "id": "pets-and-animals-2", "text": "My dog is brown and white.", "vi": "Con chó của tôi màu nâu và trắng.", "viStatus": "draft" },
-      { "id": "pets-and-animals-3", "text": "He likes to run in the park.", "vi": "Nó thích chạy trong công viên.", "viStatus": "draft", "notes": "\"likes\" ends in /ks/" },
-      { "id": "pets-and-animals-4", "text": "My sister has a black cat.", "vi": "Chị gái tôi có một con mèo đen.", "viStatus": "draft" },
-      { "id": "pets-and-animals-5", "text": "The cat sleeps all day.", "vi": "Con mèo ngủ cả ngày.", "viStatus": "draft", "notes": "\"sleeps\": add -s after he, she, it" },
-      { "id": "pets-and-animals-6", "text": "Birds sing in the morning.", "vi": "Chim hót vào buổi sáng.", "viStatus": "draft", "notes": "\"birds\" ends in /dz/" },
-      { "id": "pets-and-animals-7", "text": "I feed my dog twice a day.", "vi": "Tôi cho chó ăn hai lần một ngày.", "viStatus": "draft" },
-      { "id": "pets-and-animals-8", "text": "Cows and horses live on farms.", "vi": "Bò và ngựa sống ở trang trại.", "viStatus": "draft" },
-      { "id": "pets-and-animals-9", "text": "My favorite animal is the elephant.", "vi": "Con vật tôi thích nhất là con voi.", "viStatus": "draft" }
+      { "id": "pets-and-animals-1", "text": "I have a small dog.", "vi": "Tôi có một con chó nhỏ.", "notes": "\"dog\" ends in /g/" },
+      { "id": "pets-and-animals-2", "text": "My dog is brown and white.", "vi": "Con chó của tôi màu nâu và trắng." },
+      { "id": "pets-and-animals-3", "text": "He likes to run in the park.", "vi": "Nó thích chạy trong công viên.", "notes": "\"likes\" ends in /ks/" },
+      { "id": "pets-and-animals-4", "text": "My sister has a black cat.", "vi": "Chị gái tôi có một con mèo đen." },
+      { "id": "pets-and-animals-5", "text": "The cat sleeps all day.", "vi": "Con mèo ngủ cả ngày.", "notes": "\"sleeps\": add -s after he, she, it" },
+      { "id": "pets-and-animals-6", "text": "Birds sing in the morning.", "vi": "Chim hót vào buổi sáng.", "notes": "\"birds\" ends in /dz/" },
+      { "id": "pets-and-animals-7", "text": "I feed my dog twice a day.", "vi": "Tôi cho chó ăn hai lần một ngày." },
+      { "id": "pets-and-animals-8", "text": "Cows and horses live on farms.", "vi": "Bò và ngựa sống ở trang trại." },
+      { "id": "pets-and-animals-9", "text": "My favorite animal is the elephant.", "vi": "Con vật tôi thích nhất là con voi." }
     ],
     "question": { "text": "What pets do the speaker and the sister have?", "vi": "Người nói và chị gái nuôi những con vật nào?", "choices": ["Two small dogs", "A cat and some birds", "A dog and a cat"], "answer": 2 },
     "prompt": { "text": "What animal do you like? Why?", "vi": "Bạn thích con vật nào? Vì sao?" }
@@ -157,15 +157,15 @@
     "level": "A1",
     "targetWpm": 80,
     "sentences": [
-      { "id": "how-i-feel-1", "text": "I feel happy today.", "vi": "Hôm nay tôi thấy vui.", "viStatus": "draft" },
-      { "id": "how-i-feel-2", "text": "I am a little tired.", "vi": "Tôi hơi mệt.", "viStatus": "draft", "notes": "\"a little\": link the two words, \"a-little\"" },
-      { "id": "how-i-feel-3", "text": "My head hurts.", "vi": "Tôi bị đau đầu.", "viStatus": "draft", "notes": "say the final /ts/ in \"hurts\"" },
-      { "id": "how-i-feel-4", "text": "I am hungry, so I want to eat.", "vi": "Tôi đói, nên tôi muốn ăn.", "viStatus": "draft" },
-      { "id": "how-i-feel-5", "text": "Are you okay?", "vi": "Bạn có ổn không?", "viStatus": "draft", "notes": "a yes/no question: your voice goes up at the end" },
-      { "id": "how-i-feel-6", "text": "Yes, I am fine, thank you.", "vi": "Vâng, tôi ổn, cảm ơn bạn.", "viStatus": "draft", "notes": "\"thank\": put your tongue between your teeth for /θ/" },
-      { "id": "how-i-feel-7", "text": "She is sad because her cat is sick.", "vi": "Cô ấy buồn vì con mèo của cô ấy bị ốm.", "viStatus": "draft" },
-      { "id": "how-i-feel-8", "text": "We are excited about the trip.", "vi": "Chúng tôi háo hức mong chờ chuyến đi.", "viStatus": "draft", "notes": "stress \"ex-CI-ted\"" },
-      { "id": "how-i-feel-9", "text": "I feel better after a good sleep.", "vi": "Tôi thấy khỏe hơn sau một giấc ngủ ngon.", "viStatus": "draft" }
+      { "id": "how-i-feel-1", "text": "I feel happy today.", "vi": "Hôm nay tôi thấy vui." },
+      { "id": "how-i-feel-2", "text": "I am a little tired.", "vi": "Tôi hơi mệt.", "notes": "\"a little\": link the two words, \"a-little\"" },
+      { "id": "how-i-feel-3", "text": "My head hurts.", "vi": "Tôi bị đau đầu.", "notes": "say the final /ts/ in \"hurts\"" },
+      { "id": "how-i-feel-4", "text": "I am hungry, so I want to eat.", "vi": "Tôi đói, nên tôi muốn ăn." },
+      { "id": "how-i-feel-5", "text": "Are you okay?", "vi": "Bạn có ổn không?", "notes": "a yes/no question: your voice goes up at the end" },
+      { "id": "how-i-feel-6", "text": "Yes, I am fine, thank you.", "vi": "Vâng, tôi ổn, cảm ơn bạn.", "notes": "\"thank\": put your tongue between your teeth for /θ/" },
+      { "id": "how-i-feel-7", "text": "She is sad because her cat is sick.", "vi": "Cô ấy buồn vì con mèo của cô ấy bị ốm." },
+      { "id": "how-i-feel-8", "text": "We are excited about the trip.", "vi": "Chúng tôi háo hức mong chờ chuyến đi.", "notes": "stress \"ex-CI-ted\"" },
+      { "id": "how-i-feel-9", "text": "I feel better after a good sleep.", "vi": "Tôi thấy khỏe hơn sau một giấc ngủ ngon." }
     ],
     "question": { "text": "Why is the woman sad?", "vi": "Vì sao cô ấy buồn?", "choices": ["Her head hurts", "Her cat is sick", "She can't go on the trip"], "answer": 1 },
     "prompt": { "text": "How do you feel today? Why?", "vi": "Hôm nay bạn cảm thấy thế nào? Vì sao?" }
@@ -176,15 +176,15 @@
     "level": "A1",
     "targetWpm": 80,
     "sentences": [
-      { "id": "my-town-1", "text": "I live in a small town.", "vi": "Tôi sống ở một thị trấn nhỏ.", "viStatus": "draft" },
-      { "id": "my-town-2", "text": "There is a market near my house.", "vi": "Có một cái chợ gần nhà tôi.", "viStatus": "draft", "notes": "\"There is\" for one thing, \"There are\" for many" },
-      { "id": "my-town-3", "text": "The school is next to the park.", "vi": "Trường học ở cạnh công viên.", "viStatus": "draft" },
-      { "id": "my-town-4", "text": "There are two cafes on my street.", "vi": "Có hai quán cà phê trên phố của tôi.", "viStatus": "draft", "notes": "say the final /z/ in \"cafes\"" },
-      { "id": "my-town-5", "text": "The post office opens at eight.", "vi": "Bưu điện mở cửa lúc tám giờ.", "viStatus": "draft" },
-      { "id": "my-town-6", "text": "I walk to the bus stop every morning.", "vi": "Sáng nào tôi cũng đi bộ ra trạm xe buýt.", "viStatus": "draft", "notes": "\"walk\": the l is silent" },
-      { "id": "my-town-7", "text": "My town has a beautiful river.", "vi": "Thị trấn của tôi có một con sông đẹp.", "viStatus": "draft" },
-      { "id": "my-town-8", "text": "It is quiet at night.", "vi": "Ban đêm ở đây yên tĩnh.", "viStatus": "draft", "notes": "\"quiet\" has two syllables: \"QUI-et\"" },
-      { "id": "my-town-9", "text": "I love my town.", "vi": "Tôi yêu thị trấn của mình.", "viStatus": "draft" }
+      { "id": "my-town-1", "text": "I live in a small town.", "vi": "Tôi sống ở một thị trấn nhỏ." },
+      { "id": "my-town-2", "text": "There is a market near my house.", "vi": "Có một cái chợ gần nhà tôi.", "notes": "\"There is\" for one thing, \"There are\" for many" },
+      { "id": "my-town-3", "text": "The school is next to the park.", "vi": "Trường học ở cạnh công viên." },
+      { "id": "my-town-4", "text": "There are two cafes on my street.", "vi": "Có hai quán cà phê trên phố của tôi.", "notes": "say the final /z/ in \"cafes\"" },
+      { "id": "my-town-5", "text": "The post office opens at eight.", "vi": "Bưu điện mở cửa lúc tám giờ." },
+      { "id": "my-town-6", "text": "I walk to the bus stop every morning.", "vi": "Sáng nào tôi cũng đi bộ ra trạm xe buýt.", "notes": "\"walk\": the l is silent" },
+      { "id": "my-town-7", "text": "My town has a beautiful river.", "vi": "Thị trấn của tôi có một con sông đẹp." },
+      { "id": "my-town-8", "text": "It is quiet at night.", "vi": "Ban đêm ở đây yên tĩnh.", "notes": "\"quiet\" has two syllables: \"QUI-et\"" },
+      { "id": "my-town-9", "text": "I love my town.", "vi": "Tôi yêu thị trấn của mình." }
     ],
     "question": { "text": "What is the town like?", "vi": "Thị trấn này như thế nào?", "choices": ["Big, with a river", "Small, near the sea", "Small, with a river"], "answer": 2 },
     "prompt": { "text": "What is there near your house?", "vi": "Gần nhà bạn có những gì?" }
@@ -195,15 +195,15 @@
     "level": "A1",
     "targetWpm": 80,
     "sentences": [
-      { "id": "at-the-market-1", "text": "Good morning. How much are the mangoes?", "vi": "Chào chị. Xoài bao nhiêu tiền ạ?", "viStatus": "draft", "speaker": "A", "notes": "\"How much is\" for one thing, \"How much are\" for two or more" },
-      { "id": "at-the-market-2", "text": "They are fifty thousand dong a kilo.", "vi": "Năm mươi nghìn một cân.", "viStatus": "draft", "speaker": "B", "notes": "\"a kilo\" = for one kilo" },
-      { "id": "at-the-market-3", "text": "Are they sweet?", "vi": "Có ngọt không chị?", "viStatus": "draft", "speaker": "A", "notes": "a yes/no question: your voice goes up at the end" },
-      { "id": "at-the-market-4", "text": "Yes, very sweet. Try one!", "vi": "Ngọt lắm. Em ăn thử đi!", "viStatus": "draft", "speaker": "B" },
-      { "id": "at-the-market-5", "text": "It's good! I want two kilos, please.", "vi": "Ngon quá! Cho em hai cân ạ.", "viStatus": "draft", "speaker": "A", "notes": "\"kilos\" ends in /z/" },
-      { "id": "at-the-market-6", "text": "Do you want anything else?", "vi": "Em có lấy gì nữa không?", "viStatus": "draft", "speaker": "B" },
-      { "id": "at-the-market-7", "text": "Yes, I need ten eggs.", "vi": "Có, em cần mười quả trứng.", "viStatus": "draft", "speaker": "A", "notes": "\"eggs\" ends in /gz/" },
-      { "id": "at-the-market-8", "text": "Sure. Here are your mangoes and eggs.", "vi": "Có ngay. Xoài với trứng của em đây.", "viStatus": "draft", "speaker": "B", "notes": "link \"mangoes and eggs\": mango-zan-deggz" },
-      { "id": "at-the-market-9", "text": "Thank you. Here is the money.", "vi": "Em cảm ơn chị. Em gửi tiền ạ.", "viStatus": "draft", "speaker": "A", "notes": "\"money\" has no -s: \"the money is\", not \"the money are\"" }
+      { "id": "at-the-market-1", "text": "Good morning. How much are the mangoes?", "vi": "Chào chị. Xoài bao nhiêu tiền ạ?", "speaker": "A", "notes": "\"How much is\" for one thing, \"How much are\" for two or more" },
+      { "id": "at-the-market-2", "text": "They are fifty thousand dong a kilo.", "vi": "Năm mươi nghìn một cân.", "speaker": "B", "notes": "\"a kilo\" = for one kilo" },
+      { "id": "at-the-market-3", "text": "Are they sweet?", "vi": "Có ngọt không chị?", "speaker": "A", "notes": "a yes/no question: your voice goes up at the end" },
+      { "id": "at-the-market-4", "text": "Yes, very sweet. Try one!", "vi": "Ngọt lắm. Em ăn thử đi!", "speaker": "B" },
+      { "id": "at-the-market-5", "text": "It's good! I want two kilos, please.", "vi": "Ngon quá! Cho em hai cân ạ.", "speaker": "A", "notes": "\"kilos\" ends in /z/" },
+      { "id": "at-the-market-6", "text": "Do you want anything else?", "vi": "Em có lấy gì nữa không?", "speaker": "B" },
+      { "id": "at-the-market-7", "text": "Yes, I need ten eggs.", "vi": "Có, em cần mười quả trứng.", "speaker": "A", "notes": "\"eggs\" ends in /gz/" },
+      { "id": "at-the-market-8", "text": "Sure. Here are your mangoes and eggs.", "vi": "Có ngay. Xoài với trứng của em đây.", "speaker": "B", "notes": "link \"mangoes and eggs\": mango-zan-deggz" },
+      { "id": "at-the-market-9", "text": "Thank you. Here is the money.", "vi": "Em cảm ơn chị. Em gửi tiền ạ.", "speaker": "A", "notes": "\"money\" has no -s: \"the money is\", not \"the money are\"" }
     ],
     "question": { "text": "What does the customer buy?", "vi": "Khách mua những gì?", "choices": ["Mangoes and eggs", "Mangoes and bananas", "Oranges and eggs"], "answer": 0 },
     "prompt": { "text": "What do you usually buy at the market?", "vi": "Bạn thường mua gì ở chợ?" }
@@ -214,15 +214,15 @@
     "level": "A1",
     "targetWpm": 80,
     "sentences": [
-      { "id": "a-new-neighbor-1", "text": "Hello! Are you new here?", "vi": "Chào bạn! Bạn mới chuyển đến đây à?", "viStatus": "draft", "speaker": "A" },
-      { "id": "a-new-neighbor-2", "text": "Yes, I am. My name is Tom.", "vi": "Ừ, đúng rồi. Mình tên là Tom.", "viStatus": "draft", "speaker": "B", "notes": "in the short answer \"Yes, I am\", don't say \"I'm\"" },
-      { "id": "a-new-neighbor-3", "text": "Nice to meet you, Tom. I'm Hoa.", "vi": "Rất vui được gặp bạn, Tom. Mình là Hoa.", "viStatus": "draft", "speaker": "A", "notes": "link \"meet you\": mee-chu" },
-      { "id": "a-new-neighbor-4", "text": "Do you live on this floor?", "vi": "Bạn sống ở tầng này à?", "viStatus": "draft", "speaker": "B" },
-      { "id": "a-new-neighbor-5", "text": "Yes, I live next door.", "vi": "Ừ, mình ở ngay nhà bên cạnh.", "viStatus": "draft", "speaker": "A", "notes": "\"next door\": say the /t/ very lightly" },
-      { "id": "a-new-neighbor-6", "text": "Is there a supermarket near here?", "vi": "Gần đây có siêu thị không?", "viStatus": "draft", "speaker": "B", "notes": "\"Is there\" asks about one thing; \"Are there\" asks about two or more" },
-      { "id": "a-new-neighbor-7", "text": "Yes, there is one behind the bank.", "vi": "Có, có một cái ở phía sau ngân hàng.", "viStatus": "draft", "speaker": "A" },
-      { "id": "a-new-neighbor-8", "text": "Great. I need some milk and bread.", "vi": "Hay quá. Mình cần mua ít sữa và bánh mì.", "viStatus": "draft", "speaker": "B", "notes": "\"bread\" ends in /d/" },
-      { "id": "a-new-neighbor-9", "text": "Let's go together. I need milk too.", "vi": "Đi cùng nhau nhé. Mình cũng cần mua sữa.", "viStatus": "draft", "speaker": "A", "notes": "\"let's\" = let us" }
+      { "id": "a-new-neighbor-1", "text": "Hello! Are you new here?", "vi": "Chào bạn! Bạn mới chuyển đến đây à?", "speaker": "A" },
+      { "id": "a-new-neighbor-2", "text": "Yes, I am. My name is Tom.", "vi": "Ừ, đúng rồi. Mình tên là Tom.", "speaker": "B", "notes": "in the short answer \"Yes, I am\", don't say \"I'm\"" },
+      { "id": "a-new-neighbor-3", "text": "Nice to meet you, Tom. I'm Hoa.", "vi": "Rất vui được gặp bạn, Tom. Mình là Hoa.", "speaker": "A", "notes": "link \"meet you\": mee-chu" },
+      { "id": "a-new-neighbor-4", "text": "Do you live on this floor?", "vi": "Bạn sống ở tầng này à?", "speaker": "B" },
+      { "id": "a-new-neighbor-5", "text": "Yes, I live next door.", "vi": "Ừ, mình ở ngay nhà bên cạnh.", "speaker": "A", "notes": "\"next door\": say the /t/ very lightly" },
+      { "id": "a-new-neighbor-6", "text": "Is there a supermarket near here?", "vi": "Gần đây có siêu thị không?", "speaker": "B", "notes": "\"Is there\" asks about one thing; \"Are there\" asks about two or more" },
+      { "id": "a-new-neighbor-7", "text": "Yes, there is one behind the bank.", "vi": "Có, có một cái ở phía sau ngân hàng.", "speaker": "A" },
+      { "id": "a-new-neighbor-8", "text": "Great. I need some milk and bread.", "vi": "Hay quá. Mình cần mua ít sữa và bánh mì.", "speaker": "B", "notes": "\"bread\" ends in /d/" },
+      { "id": "a-new-neighbor-9", "text": "Let's go together. I need milk too.", "vi": "Đi cùng nhau nhé. Mình cũng cần mua sữa.", "speaker": "A", "notes": "\"let's\" = let us" }
     ],
     "question": { "text": "Where are they going now?", "vi": "Bây giờ họ đi đâu?", "choices": ["To the bank", "To the supermarket", "To Tom's home"], "answer": 1 },
     "prompt": { "text": "Do you know your neighbors? What are they like?", "vi": "Bạn có quen hàng xóm không? Họ là người như thế nào?" }
@@ -233,15 +233,15 @@
     "level": "A2",
     "targetWpm": 90,
     "sentences": [
-      { "id": "greetings-basics-1", "text": "Good morning, how are you today?", "vi": "Chào buổi sáng, hôm nay bạn thế nào?", "viStatus": "draft" },
-      { "id": "greetings-basics-2", "text": "It is nice to meet you.", "vi": "Rất vui được gặp bạn.", "viStatus": "draft" },
-      { "id": "greetings-basics-3", "text": "See you tomorrow.", "vi": "Hẹn gặp lại ngày mai.", "viStatus": "draft", "notes": "casual sign-off" },
-      { "id": "greetings-basics-4", "text": "What's your name?", "vi": "Bạn tên là gì?", "viStatus": "draft", "notes": "a \"what\" question: your voice goes down at the end" },
-      { "id": "greetings-basics-5", "text": "I'm from Vietnam, and I live in Hanoi.", "vi": "Tôi đến từ Việt Nam và tôi sống ở Hà Nội.", "viStatus": "draft" },
-      { "id": "greetings-basics-6", "text": "Sorry, could you say that again?", "vi": "Xin lỗi, bạn có thể nói lại được không?", "viStatus": "draft" },
-      { "id": "greetings-basics-7", "text": "Thanks a lot for your help.", "vi": "Cảm ơn bạn rất nhiều vì đã giúp đỡ.", "viStatus": "draft", "notes": "link \"thanks a lot\": thank-sa-lot" },
-      { "id": "greetings-basics-8", "text": "Have a good weekend!", "vi": "Chúc bạn cuối tuần vui vẻ!", "viStatus": "draft" },
-      { "id": "greetings-basics-9", "text": "Long time no see. How have you been?", "vi": "Lâu rồi không gặp. Dạo này bạn thế nào?", "viStatus": "draft" }
+      { "id": "greetings-basics-1", "text": "Good morning, how are you today?", "vi": "Chào buổi sáng, hôm nay bạn thế nào?" },
+      { "id": "greetings-basics-2", "text": "It is nice to meet you.", "vi": "Rất vui được gặp bạn." },
+      { "id": "greetings-basics-3", "text": "See you tomorrow.", "vi": "Hẹn gặp lại ngày mai.", "notes": "casual sign-off" },
+      { "id": "greetings-basics-4", "text": "What's your name?", "vi": "Bạn tên là gì?", "notes": "a \"what\" question: your voice goes down at the end" },
+      { "id": "greetings-basics-5", "text": "I'm from Vietnam, and I live in Hanoi.", "vi": "Tôi đến từ Việt Nam và tôi sống ở Hà Nội." },
+      { "id": "greetings-basics-6", "text": "Sorry, could you say that again?", "vi": "Xin lỗi, bạn có thể nói lại được không?" },
+      { "id": "greetings-basics-7", "text": "Thanks a lot for your help.", "vi": "Cảm ơn bạn rất nhiều vì đã giúp đỡ.", "notes": "link \"thanks a lot\": thank-sa-lot" },
+      { "id": "greetings-basics-8", "text": "Have a good weekend!", "vi": "Chúc bạn cuối tuần vui vẻ!" },
+      { "id": "greetings-basics-9", "text": "Long time no see. How have you been?", "vi": "Lâu rồi không gặp. Dạo này bạn thế nào?" }
     ],
     "question": { "text": "Where does the speaker live now?", "vi": "Hiện nay người nói sống ở đâu?", "choices": ["In Da Nang", "In Hanoi", "In Ho Chi Minh City"], "answer": 1 },
     "prompt": { "text": "How do you introduce yourself to someone new?", "vi": "Bạn giới thiệu bản thân với người mới gặp như thế nào?" }
@@ -252,15 +252,15 @@
     "level": "A2",
     "targetWpm": 95,
     "sentences": [
-      { "id": "shopping-basics-1", "text": "How much is this shirt?", "vi": "Cái áo sơ mi này bao nhiêu tiền?", "viStatus": "draft", "notes": "shirt /ʃɜːrt/: start with \"sh\", not \"s\"" },
-      { "id": "shopping-basics-2", "text": "Do you have it in a smaller size?", "vi": "Bạn có cỡ nhỏ hơn không?", "viStatus": "draft" },
-      { "id": "shopping-basics-3", "text": "Can I try it on?", "vi": "Tôi mặc thử được không?", "viStatus": "draft", "notes": "link \"try it on\": try-i-ton" },
-      { "id": "shopping-basics-4", "text": "I'm just looking, thanks.", "vi": "Tôi chỉ xem thôi, cảm ơn.", "viStatus": "draft" },
-      { "id": "shopping-basics-5", "text": "Can I pay by card?", "vi": "Tôi trả bằng thẻ được không?", "viStatus": "draft" },
-      { "id": "shopping-basics-6", "text": "Where is the fitting room?", "vi": "Phòng thử đồ ở đâu?", "viStatus": "draft" },
-      { "id": "shopping-basics-7", "text": "That's a bit too expensive for me.", "vi": "Cái đó hơi quá túi tiền của tôi.", "viStatus": "draft" },
-      { "id": "shopping-basics-8", "text": "I'll take two of these, please.", "vi": "Cho tôi lấy hai cái này nhé.", "viStatus": "draft" },
-      { "id": "shopping-basics-9", "text": "Could I have a bag, please?", "vi": "Cho tôi xin một cái túi được không?", "viStatus": "draft" }
+      { "id": "shopping-basics-1", "text": "How much is this shirt?", "vi": "Cái áo sơ mi này bao nhiêu tiền?", "notes": "shirt /ʃɜːrt/: start with \"sh\", not \"s\"" },
+      { "id": "shopping-basics-2", "text": "Do you have it in a smaller size?", "vi": "Bạn có cỡ nhỏ hơn không?" },
+      { "id": "shopping-basics-3", "text": "Can I try it on?", "vi": "Tôi mặc thử được không?", "notes": "link \"try it on\": try-i-ton" },
+      { "id": "shopping-basics-4", "text": "I'm just looking, thanks.", "vi": "Tôi chỉ xem thôi, cảm ơn." },
+      { "id": "shopping-basics-5", "text": "Can I pay by card?", "vi": "Tôi trả bằng thẻ được không?" },
+      { "id": "shopping-basics-6", "text": "Where is the fitting room?", "vi": "Phòng thử đồ ở đâu?" },
+      { "id": "shopping-basics-7", "text": "That's a bit too expensive for me.", "vi": "Cái đó hơi quá túi tiền của tôi." },
+      { "id": "shopping-basics-8", "text": "I'll take two of these, please.", "vi": "Cho tôi lấy hai cái này nhé." },
+      { "id": "shopping-basics-9", "text": "Could I have a bag, please?", "vi": "Cho tôi xin một cái túi được không?" }
     ],
     "question": { "text": "What is wrong with one of the things in the shop?", "vi": "Một món đồ trong cửa hàng có vấn đề gì?", "choices": ["It costs too much", "It is too small", "It is the wrong color"], "answer": 0 },
     "prompt": { "text": "What did you buy last, and how much was it?", "vi": "Gần đây nhất bạn đã mua gì, và giá bao nhiêu?" }
@@ -271,15 +271,15 @@
     "level": "A2",
     "targetWpm": 95,
     "sentences": [
-      { "id": "food-and-drinks-1", "text": "A table for two, please.", "vi": "Cho tôi một bàn hai người.", "viStatus": "draft" },
-      { "id": "food-and-drinks-2", "text": "Can I see the menu?", "vi": "Cho tôi xem thực đơn được không?", "viStatus": "draft", "notes": "menu: stress on MEN" },
-      { "id": "food-and-drinks-3", "text": "I'd like a coffee with milk, please.", "vi": "Cho tôi một cốc cà phê sữa.", "viStatus": "draft" },
-      { "id": "food-and-drinks-4", "text": "Is this dish spicy?", "vi": "Món này có cay không?", "viStatus": "draft" },
-      { "id": "food-and-drinks-5", "text": "I don't eat meat.", "vi": "Tôi không ăn thịt.", "viStatus": "draft" },
-      { "id": "food-and-drinks-6", "text": "Could we have some more water?", "vi": "Cho chúng tôi thêm ít nước được không?", "viStatus": "draft" },
-      { "id": "food-and-drinks-7", "text": "This soup is really delicious.", "vi": "Món súp này ngon thật.", "viStatus": "draft" },
-      { "id": "food-and-drinks-8", "text": "Can we have the bill, please?", "vi": "Cho chúng tôi tính tiền nhé.", "viStatus": "draft" },
-      { "id": "food-and-drinks-9", "text": "Let's get something to eat after class.", "vi": "Tan học mình đi ăn gì đó nhé.", "viStatus": "draft" }
+      { "id": "food-and-drinks-1", "text": "A table for two, please.", "vi": "Cho tôi một bàn hai người." },
+      { "id": "food-and-drinks-2", "text": "Can I see the menu?", "vi": "Cho tôi xem thực đơn được không?", "notes": "menu: stress on MEN" },
+      { "id": "food-and-drinks-3", "text": "I'd like a coffee with milk, please.", "vi": "Cho tôi một cốc cà phê sữa." },
+      { "id": "food-and-drinks-4", "text": "Is this dish spicy?", "vi": "Món này có cay không?" },
+      { "id": "food-and-drinks-5", "text": "I don't eat meat.", "vi": "Tôi không ăn thịt." },
+      { "id": "food-and-drinks-6", "text": "Could we have some more water?", "vi": "Cho chúng tôi thêm ít nước được không?" },
+      { "id": "food-and-drinks-7", "text": "This soup is really delicious.", "vi": "Món súp này ngon thật." },
+      { "id": "food-and-drinks-8", "text": "Can we have the bill, please?", "vi": "Cho chúng tôi tính tiền nhé." },
+      { "id": "food-and-drinks-9", "text": "Let's get something to eat after class.", "vi": "Tan học mình đi ăn gì đó nhé." }
     ],
     "question": { "text": "What do we learn about the customer?", "vi": "Chúng ta biết được điều gì về vị khách?", "choices": ["They don't drink coffee", "They don't like the soup", "They don't eat meat"], "answer": 2 },
     "prompt": { "text": "What do you usually order at a cafe or restaurant?", "vi": "Bạn thường gọi món gì ở quán cà phê hoặc nhà hàng?" }
@@ -290,15 +290,15 @@
     "level": "A2",
     "targetWpm": 100,
     "sentences": [
-      { "id": "asking-directions-1", "text": "Excuse me, where is the train station?", "vi": "Xin lỗi, ga tàu ở đâu ạ?", "viStatus": "draft" },
-      { "id": "asking-directions-2", "text": "Is it far from here?", "vi": "Chỗ đó có xa đây không?", "viStatus": "draft" },
-      { "id": "asking-directions-3", "text": "Go straight and turn left at the corner.", "vi": "Đi thẳng rồi rẽ trái ở góc đường.", "viStatus": "draft" },
-      { "id": "asking-directions-4", "text": "It's next to the bank.", "vi": "Nó nằm cạnh ngân hàng.", "viStatus": "draft" },
-      { "id": "asking-directions-5", "text": "You can walk there in five minutes.", "vi": "Bạn có thể đi bộ tới đó trong năm phút.", "viStatus": "draft" },
-      { "id": "asking-directions-6", "text": "Which bus goes to the city center?", "vi": "Xe buýt nào đi vào trung tâm thành phố?", "viStatus": "draft" },
-      { "id": "asking-directions-7", "text": "I think I'm lost.", "vi": "Tôi nghĩ là tôi bị lạc rồi.", "viStatus": "draft", "notes": "lost /lɔːst/: keep the final \"st\"" },
-      { "id": "asking-directions-8", "text": "Take the second street on the right.", "vi": "Rẽ vào con đường thứ hai bên phải.", "viStatus": "draft" },
-      { "id": "asking-directions-9", "text": "Can you show me on the map?", "vi": "Bạn chỉ cho tôi trên bản đồ được không?", "viStatus": "draft" }
+      { "id": "asking-directions-1", "text": "Excuse me, where is the train station?", "vi": "Xin lỗi, ga tàu ở đâu ạ?" },
+      { "id": "asking-directions-2", "text": "Is it far from here?", "vi": "Chỗ đó có xa đây không?" },
+      { "id": "asking-directions-3", "text": "Go straight and turn left at the corner.", "vi": "Đi thẳng rồi rẽ trái ở góc đường." },
+      { "id": "asking-directions-4", "text": "It's next to the bank.", "vi": "Nó nằm cạnh ngân hàng." },
+      { "id": "asking-directions-5", "text": "You can walk there in five minutes.", "vi": "Bạn có thể đi bộ tới đó trong năm phút." },
+      { "id": "asking-directions-6", "text": "Which bus goes to the city center?", "vi": "Xe buýt nào đi vào trung tâm thành phố?" },
+      { "id": "asking-directions-7", "text": "I think I'm lost.", "vi": "Tôi nghĩ là tôi bị lạc rồi.", "notes": "lost /lɔːst/: keep the final \"st\"" },
+      { "id": "asking-directions-8", "text": "Take the second street on the right.", "vi": "Rẽ vào con đường thứ hai bên phải." },
+      { "id": "asking-directions-9", "text": "Can you show me on the map?", "vi": "Bạn chỉ cho tôi trên bản đồ được không?" }
     ],
     "question": { "text": "How can the speaker get to the station?", "vi": "Người nói có thể đến ga bằng cách nào?", "choices": ["By bus, in five minutes", "On foot, in an hour", "On foot, in five minutes"], "answer": 2 },
     "prompt": { "text": "How do you get from your home to the nearest market?", "vi": "Từ nhà bạn đến khu chợ gần nhất đi như thế nào?" }
@@ -309,15 +309,15 @@
     "level": "A2",
     "targetWpm": 95,
     "sentences": [
-      { "id": "making-plans-1", "text": "Are you free on Saturday?", "vi": "Thứ Bảy bạn có rảnh không?", "viStatus": "draft", "notes": "let your voice go up at the end of a yes/no question" },
-      { "id": "making-plans-2", "text": "Let's go to the cinema.", "vi": "Mình đi xem phim đi.", "viStatus": "draft", "notes": "\"let's\" = let us" },
-      { "id": "making-plans-3", "text": "What time shall we meet?", "vi": "Mấy giờ chúng ta gặp nhau?", "viStatus": "draft" },
-      { "id": "making-plans-4", "text": "How about seven o'clock?", "vi": "Bảy giờ thì sao?", "viStatus": "draft" },
-      { "id": "making-plans-5", "text": "Sorry, I'm busy that evening.", "vi": "Xin lỗi, tối hôm đó tôi bận rồi.", "viStatus": "draft" },
-      { "id": "making-plans-6", "text": "Can we meet on Sunday instead?", "vi": "Hay mình gặp nhau vào Chủ nhật được không?", "viStatus": "draft", "notes": "\"instead\" = in place of the first plan" },
-      { "id": "making-plans-7", "text": "I'll book the tickets online.", "vi": "Tôi sẽ đặt vé trên mạng.", "viStatus": "draft", "notes": "\"I'll\" = I will" },
-      { "id": "making-plans-8", "text": "Let's meet in front of the station.", "vi": "Mình gặp nhau trước nhà ga nhé.", "viStatus": "draft" },
-      { "id": "making-plans-9", "text": "Text me if you're going to be late.", "vi": "Nếu bạn đến muộn thì nhắn tin cho tôi nhé.", "viStatus": "draft" }
+      { "id": "making-plans-1", "text": "Are you free on Saturday?", "vi": "Thứ Bảy bạn có rảnh không?", "notes": "let your voice go up at the end of a yes/no question" },
+      { "id": "making-plans-2", "text": "Let's go to the cinema.", "vi": "Mình đi xem phim đi.", "notes": "\"let's\" = let us" },
+      { "id": "making-plans-3", "text": "What time shall we meet?", "vi": "Mấy giờ chúng ta gặp nhau?" },
+      { "id": "making-plans-4", "text": "How about seven o'clock?", "vi": "Bảy giờ thì sao?" },
+      { "id": "making-plans-5", "text": "Sorry, I'm busy that evening.", "vi": "Xin lỗi, tối hôm đó tôi bận rồi." },
+      { "id": "making-plans-6", "text": "Can we meet on Sunday instead?", "vi": "Hay mình gặp nhau vào Chủ nhật được không?", "notes": "\"instead\" = in place of the first plan" },
+      { "id": "making-plans-7", "text": "I'll book the tickets online.", "vi": "Tôi sẽ đặt vé trên mạng.", "notes": "\"I'll\" = I will" },
+      { "id": "making-plans-8", "text": "Let's meet in front of the station.", "vi": "Mình gặp nhau trước nhà ga nhé." },
+      { "id": "making-plans-9", "text": "Text me if you're going to be late.", "vi": "Nếu bạn đến muộn thì nhắn tin cho tôi nhé." }
     ],
     "question": { "text": "What are the friends going to do together?", "vi": "Những người bạn sẽ làm gì cùng nhau?", "choices": ["Have dinner", "See a film", "Go on a train trip"], "answer": 1 },
     "prompt": { "text": "What are your plans for this weekend?", "vi": "Cuối tuần này bạn có kế hoạch gì?" }
@@ -328,15 +328,15 @@
     "level": "A2",
     "targetWpm": 100,
     "sentences": [
-      { "id": "getting-around-1", "text": "How do you get to work?", "vi": "Bạn đi làm bằng gì?", "viStatus": "draft" },
-      { "id": "getting-around-2", "text": "I usually take the bus.", "vi": "Tôi thường đi xe buýt.", "viStatus": "draft", "notes": "\"bus\" ends in /s/, not /z/" },
-      { "id": "getting-around-3", "text": "The train is faster but more expensive.", "vi": "Tàu hỏa nhanh hơn nhưng đắt hơn.", "viStatus": "draft" },
-      { "id": "getting-around-4", "text": "Where can I buy a ticket?", "vi": "Tôi có thể mua vé ở đâu?", "viStatus": "draft" },
-      { "id": "getting-around-5", "text": "A one-way ticket costs two dollars.", "vi": "Vé một chiều giá hai đô la.", "viStatus": "draft", "notes": "\"costs\": say the /sts/ at the end" },
-      { "id": "getting-around-6", "text": "Does this bus stop at the hospital?", "vi": "Xe buýt này có dừng ở bệnh viện không?", "viStatus": "draft" },
-      { "id": "getting-around-7", "text": "You need to change at the next stop.", "vi": "Bạn cần đổi xe ở trạm tiếp theo.", "viStatus": "draft" },
-      { "id": "getting-around-8", "text": "The last train leaves at midnight.", "vi": "Chuyến tàu cuối cùng rời ga lúc nửa đêm.", "viStatus": "draft", "notes": "link \"last train\": say the /t/ once" },
-      { "id": "getting-around-9", "text": "It's quicker to walk from here.", "vi": "Từ đây đi bộ thì nhanh hơn.", "viStatus": "draft" }
+      { "id": "getting-around-1", "text": "How do you get to work?", "vi": "Bạn đi làm bằng gì?" },
+      { "id": "getting-around-2", "text": "I usually take the bus.", "vi": "Tôi thường đi xe buýt.", "notes": "\"bus\" ends in /s/, not /z/" },
+      { "id": "getting-around-3", "text": "The train is faster but more expensive.", "vi": "Tàu hỏa nhanh hơn nhưng đắt hơn." },
+      { "id": "getting-around-4", "text": "Where can I buy a ticket?", "vi": "Tôi có thể mua vé ở đâu?" },
+      { "id": "getting-around-5", "text": "A one-way ticket costs two dollars.", "vi": "Vé một chiều giá hai đô la.", "notes": "\"costs\": say the /sts/ at the end" },
+      { "id": "getting-around-6", "text": "Does this bus stop at the hospital?", "vi": "Xe buýt này có dừng ở bệnh viện không?" },
+      { "id": "getting-around-7", "text": "You need to change at the next stop.", "vi": "Bạn cần đổi xe ở trạm tiếp theo." },
+      { "id": "getting-around-8", "text": "The last train leaves at midnight.", "vi": "Chuyến tàu cuối cùng rời ga lúc nửa đêm.", "notes": "link \"last train\": say the /t/ once" },
+      { "id": "getting-around-9", "text": "It's quicker to walk from here.", "vi": "Từ đây đi bộ thì nhanh hơn." }
     ],
     "question": { "text": "How does the speaker usually get to work?", "vi": "Người nói thường đi làm bằng gì?", "choices": ["By bus", "By train", "On foot"], "answer": 0 },
     "prompt": { "text": "How do you get to work or school? How long does it take?", "vi": "Bạn đi làm hoặc đi học bằng gì? Mất bao lâu?" }
@@ -347,15 +347,15 @@
     "level": "A2",
     "targetWpm": 100,
     "sentences": [
-      { "id": "birthdays-and-parties-1", "text": "When is your birthday?", "vi": "Sinh nhật bạn là ngày nào?", "viStatus": "draft" },
-      { "id": "birthdays-and-parties-2", "text": "My birthday is on the fifth of May.", "vi": "Sinh nhật tôi là ngày năm tháng Năm.", "viStatus": "draft", "notes": "\"fifth\" ends in /fθ/: say both sounds" },
-      { "id": "birthdays-and-parties-3", "text": "We're having a party on Friday night.", "vi": "Tối thứ Sáu chúng tôi tổ chức một bữa tiệc.", "viStatus": "draft", "notes": "\"we're having\": present continuous for a fixed plan" },
-      { "id": "birthdays-and-parties-4", "text": "Would you like to come?", "vi": "Bạn có muốn đến không?", "viStatus": "draft" },
-      { "id": "birthdays-and-parties-5", "text": "I'd love to. What should I bring?", "vi": "Tôi rất muốn đến. Tôi nên mang gì theo?", "viStatus": "draft", "notes": "\"I'd love to\" = yes, happily" },
-      { "id": "birthdays-and-parties-6", "text": "Just bring something to drink.", "vi": "Bạn chỉ cần mang theo gì đó để uống thôi.", "viStatus": "draft" },
-      { "id": "birthdays-and-parties-7", "text": "Happy birthday! This is for you.", "vi": "Chúc mừng sinh nhật! Cái này tặng bạn.", "viStatus": "draft" },
-      { "id": "birthdays-and-parties-8", "text": "Thank you, what a lovely present!", "vi": "Cảm ơn bạn, món quà đẹp quá!", "viStatus": "draft", "notes": "\"present\" here means a gift" },
-      { "id": "birthdays-and-parties-9", "text": "We sang and danced until late.", "vi": "Chúng tôi hát và nhảy đến khuya.", "viStatus": "draft", "notes": "\"sang\" is the past of \"sing\"; \"danced\" ends in /t/" }
+      { "id": "birthdays-and-parties-1", "text": "When is your birthday?", "vi": "Sinh nhật bạn là ngày nào?" },
+      { "id": "birthdays-and-parties-2", "text": "My birthday is on the fifth of May.", "vi": "Sinh nhật tôi là ngày năm tháng Năm.", "notes": "\"fifth\" ends in /fθ/: say both sounds" },
+      { "id": "birthdays-and-parties-3", "text": "We're having a party on Friday night.", "vi": "Tối thứ Sáu chúng tôi tổ chức một bữa tiệc.", "notes": "\"we're having\": present continuous for a fixed plan" },
+      { "id": "birthdays-and-parties-4", "text": "Would you like to come?", "vi": "Bạn có muốn đến không?" },
+      { "id": "birthdays-and-parties-5", "text": "I'd love to. What should I bring?", "vi": "Tôi rất muốn đến. Tôi nên mang gì theo?", "notes": "\"I'd love to\" = yes, happily" },
+      { "id": "birthdays-and-parties-6", "text": "Just bring something to drink.", "vi": "Bạn chỉ cần mang theo gì đó để uống thôi." },
+      { "id": "birthdays-and-parties-7", "text": "Happy birthday! This is for you.", "vi": "Chúc mừng sinh nhật! Cái này tặng bạn." },
+      { "id": "birthdays-and-parties-8", "text": "Thank you, what a lovely present!", "vi": "Cảm ơn bạn, món quà đẹp quá!", "notes": "\"present\" here means a gift" },
+      { "id": "birthdays-and-parties-9", "text": "We sang and danced until late.", "vi": "Chúng tôi hát và nhảy đến khuya.", "notes": "\"sang\" is the past of \"sing\"; \"danced\" ends in /t/" }
     ],
     "question": { "text": "What does the guest need to bring to the party?", "vi": "Khách cần mang gì đến bữa tiệc?", "choices": ["A drink", "A cake", "Some music"], "answer": 0 },
     "prompt": { "text": "How did you celebrate your last birthday?", "vi": "Sinh nhật vừa rồi bạn đã tổ chức như thế nào?" }
@@ -366,15 +366,15 @@
     "level": "A2",
     "targetWpm": 90,
     "sentences": [
-      { "id": "final-sounds-t-k-s-z-1", "text": "I like to lie on the grass.", "vi": "Tôi thích nằm trên bãi cỏ.", "viStatus": "draft", "notes": "\"like\" ends in /k/, \"lie\" has no final consonant: keep them apart; \"grass\" ends in /s/" },
-      { "id": "final-sounds-t-k-s-z-2", "text": "Good night, see you at nine.", "vi": "Chúc ngủ ngon, hẹn gặp lúc chín giờ.", "viStatus": "draft", "notes": "\"night\" ends in /t/, \"nine\" ends in /n/: don't drop the /t/" },
-      { "id": "final-sounds-t-k-s-z-3", "text": "The bus makes a loud buzz.", "vi": "Chiếc xe buýt kêu rè rè rất to.", "viStatus": "draft", "notes": "\"bus\" ends in /s/ with no voice, \"buzz\" ends in /z/ with the throat buzzing; \"makes\" ends in /ks/" },
-      { "id": "final-sounds-t-k-s-z-4", "text": "The cats sat on the cards.", "vi": "Mấy con mèo ngồi lên những tấm thiệp.", "viStatus": "draft", "notes": "\"cats\" ends in /ts/, \"cards\" ends in /dz/; \"sat\" ends in /t/" },
-      { "id": "final-sounds-t-k-s-z-5", "text": "Put the cup on the back seat.", "vi": "Đặt cái cốc lên ghế sau.", "viStatus": "draft", "notes": "\"put\" and \"seat\" end in /t/, \"back\" ends in /k/: finish each word" },
-      { "id": "final-sounds-t-k-s-z-6", "text": "I need a white hat, not a black one.", "vi": "Tôi cần một cái mũ trắng, không phải mũ đen.", "viStatus": "draft", "notes": "\"white\", \"hat\" and \"not\" end in /t/; \"black\" ends in /k/" },
-      { "id": "final-sounds-t-k-s-z-7", "text": "She keeps her keys in her bag.", "vi": "Cô ấy để chìa khóa trong túi xách.", "viStatus": "draft", "notes": "\"keeps\" ends in /s/, \"keys\" ends in /z/: the same letter s, two sounds" },
-      { "id": "final-sounds-t-k-s-z-8", "text": "Don't put ice in your eyes.", "vi": "Đừng cho đá vào mắt.", "viStatus": "draft", "notes": "\"ice\" ends in /s/, \"eyes\" ends in /z/; \"don't\" and \"put\" end in /t/" },
-      { "id": "final-sounds-t-k-s-z-9", "text": "Take a seat and look at the clock.", "vi": "Hãy ngồi xuống và nhìn đồng hồ.", "viStatus": "draft", "notes": "\"take\", \"look\" and \"clock\" end in /k/; \"seat\" and \"at\" end in /t/" }
+      { "id": "final-sounds-t-k-s-z-1", "text": "I like to lie on the grass.", "vi": "Tôi thích nằm trên bãi cỏ.", "notes": "\"like\" ends in /k/, \"lie\" has no final consonant: keep them apart; \"grass\" ends in /s/" },
+      { "id": "final-sounds-t-k-s-z-2", "text": "Good night, see you at nine.", "vi": "Chúc ngủ ngon, hẹn gặp lúc chín giờ.", "notes": "\"night\" ends in /t/, \"nine\" ends in /n/: don't drop the /t/" },
+      { "id": "final-sounds-t-k-s-z-3", "text": "The bus makes a loud buzz.", "vi": "Chiếc xe buýt kêu rè rè rất to.", "notes": "\"bus\" ends in /s/ with no voice, \"buzz\" ends in /z/ with the throat buzzing; \"makes\" ends in /ks/" },
+      { "id": "final-sounds-t-k-s-z-4", "text": "The cats sat on the cards.", "vi": "Mấy con mèo ngồi lên những tấm thiệp.", "notes": "\"cats\" ends in /ts/, \"cards\" ends in /dz/; \"sat\" ends in /t/" },
+      { "id": "final-sounds-t-k-s-z-5", "text": "Put the cup on the back seat.", "vi": "Đặt cái cốc lên ghế sau.", "notes": "\"put\" and \"seat\" end in /t/, \"back\" ends in /k/: finish each word" },
+      { "id": "final-sounds-t-k-s-z-6", "text": "I need a white hat, not a black one.", "vi": "Tôi cần một cái mũ trắng, không phải mũ đen.", "notes": "\"white\", \"hat\" and \"not\" end in /t/; \"black\" ends in /k/" },
+      { "id": "final-sounds-t-k-s-z-7", "text": "She keeps her keys in her bag.", "vi": "Cô ấy để chìa khóa trong túi xách.", "notes": "\"keeps\" ends in /s/, \"keys\" ends in /z/: the same letter s, two sounds" },
+      { "id": "final-sounds-t-k-s-z-8", "text": "Don't put ice in your eyes.", "vi": "Đừng cho đá vào mắt.", "notes": "\"ice\" ends in /s/, \"eyes\" ends in /z/; \"don't\" and \"put\" end in /t/" },
+      { "id": "final-sounds-t-k-s-z-9", "text": "Take a seat and look at the clock.", "vi": "Hãy ngồi xuống và nhìn đồng hồ.", "notes": "\"take\", \"look\" and \"clock\" end in /k/; \"seat\" and \"at\" end in /t/" }
     ],
     "question": { "text": "What does the speaker need?", "vi": "Người nói cần gì?", "choices": ["A black hat", "A new bag", "A white hat"], "answer": 2 },
     "prompt": { "text": "What do you always have in your bag?", "vi": "Trong túi của bạn lúc nào cũng có những gì?" }
@@ -385,15 +385,15 @@
     "level": "A2",
     "targetWpm": 90,
     "sentences": [
-      { "id": "past-tense-ed-endings-1", "text": "I walked to work this morning.", "vi": "Sáng nay tôi đi bộ đi làm.", "viStatus": "draft", "notes": "\"walked\" ends in /t/: walk-t, one syllable" },
-      { "id": "past-tense-ed-endings-2", "text": "We played football after school.", "vi": "Chúng tôi chơi bóng đá sau giờ học.", "viStatus": "draft", "notes": "\"played\" ends in /d/: play-d, one syllable" },
-      { "id": "past-tense-ed-endings-3", "text": "She wanted a cup of tea.", "vi": "Cô ấy muốn một tách trà.", "viStatus": "draft", "notes": "\"wanted\" ends in /ɪd/: want-id, an extra syllable after t" },
-      { "id": "past-tense-ed-endings-4", "text": "He cooked dinner and washed the dishes.", "vi": "Anh ấy nấu bữa tối và rửa bát.", "viStatus": "draft", "notes": "\"cooked\" and \"washed\" both end in /t/" },
-      { "id": "past-tense-ed-endings-5", "text": "They moved to a new apartment last year.", "vi": "Năm ngoái họ chuyển đến một căn hộ mới.", "viStatus": "draft", "notes": "\"moved\" ends in /d/" },
-      { "id": "past-tense-ed-endings-6", "text": "The class started at nine and ended at noon.", "vi": "Lớp học bắt đầu lúc chín giờ và kết thúc lúc mười hai giờ trưa.", "viStatus": "draft", "notes": "\"started\" and \"ended\" end in /ɪd/: after t or d, add a syllable" },
-      { "id": "past-tense-ed-endings-7", "text": "I stayed home and watched a film.", "vi": "Tôi ở nhà và xem một bộ phim.", "viStatus": "draft", "notes": "\"stayed\" ends in /d/, \"watched\" ends in /t/" },
-      { "id": "past-tense-ed-endings-8", "text": "My friend needed help, so I helped her.", "vi": "Bạn tôi cần giúp đỡ nên tôi đã giúp cô ấy.", "viStatus": "draft", "notes": "\"needed\" ends in /ɪd/, \"helped\" ends in /t/" },
-      { "id": "past-tense-ed-endings-9", "text": "We laughed, cleaned up and waited for the bus.", "vi": "Chúng tôi cười đùa, dọn dẹp rồi đợi xe buýt.", "viStatus": "draft", "notes": "\"laughed\" ends in /t/, \"cleaned\" ends in /d/, \"waited\" ends in /ɪd/" }
+      { "id": "past-tense-ed-endings-1", "text": "I walked to work this morning.", "vi": "Sáng nay tôi đi bộ đi làm.", "notes": "\"walked\" ends in /t/: walk-t, one syllable" },
+      { "id": "past-tense-ed-endings-2", "text": "We played football after school.", "vi": "Chúng tôi chơi bóng đá sau giờ học.", "notes": "\"played\" ends in /d/: play-d, one syllable" },
+      { "id": "past-tense-ed-endings-3", "text": "She wanted a cup of tea.", "vi": "Cô ấy muốn một tách trà.", "notes": "\"wanted\" ends in /ɪd/: want-id, an extra syllable after t" },
+      { "id": "past-tense-ed-endings-4", "text": "He cooked dinner and washed the dishes.", "vi": "Anh ấy nấu bữa tối và rửa bát.", "notes": "\"cooked\" and \"washed\" both end in /t/" },
+      { "id": "past-tense-ed-endings-5", "text": "They moved to a new apartment last year.", "vi": "Năm ngoái họ chuyển đến một căn hộ mới.", "notes": "\"moved\" ends in /d/" },
+      { "id": "past-tense-ed-endings-6", "text": "The class started at nine and ended at noon.", "vi": "Lớp học bắt đầu lúc chín giờ và kết thúc lúc mười hai giờ trưa.", "notes": "\"started\" and \"ended\" end in /ɪd/: after t or d, add a syllable" },
+      { "id": "past-tense-ed-endings-7", "text": "I stayed home and watched a film.", "vi": "Tôi ở nhà và xem một bộ phim.", "notes": "\"stayed\" ends in /d/, \"watched\" ends in /t/" },
+      { "id": "past-tense-ed-endings-8", "text": "My friend needed help, so I helped her.", "vi": "Bạn tôi cần giúp đỡ nên tôi đã giúp cô ấy.", "notes": "\"needed\" ends in /ɪd/, \"helped\" ends in /t/" },
+      { "id": "past-tense-ed-endings-9", "text": "We laughed, cleaned up and waited for the bus.", "vi": "Chúng tôi cười đùa, dọn dẹp rồi đợi xe buýt.", "notes": "\"laughed\" ends in /t/, \"cleaned\" ends in /d/, \"waited\" ends in /ɪd/" }
     ],
     "question": { "text": "How did the speaker get to work this morning?", "vi": "Sáng nay người nói đi làm bằng cách nào?", "choices": ["By bus", "On foot", "By bike"], "answer": 1 },
     "prompt": { "text": "What did you do yesterday evening?", "vi": "Tối hôm qua bạn đã làm gì?" }
@@ -404,15 +404,15 @@
     "level": "A2",
     "targetWpm": 95,
     "sentences": [
-      { "id": "at-the-restaurant-1", "text": "Good evening, a table for two, please.", "vi": "Chào buổi tối, cho tôi một bàn hai người.", "viStatus": "draft" },
-      { "id": "at-the-restaurant-2", "text": "Could we see the menu, please?", "vi": "Cho chúng tôi xem thực đơn được không?", "viStatus": "draft", "notes": "\"Could we\": a polite question, softer than \"Can we\"" },
-      { "id": "at-the-restaurant-3", "text": "I'd like the chicken soup to start.", "vi": "Cho tôi súp gà làm món khai vị.", "viStatus": "draft", "notes": "\"I'd like\": say the /d/ softly, \"I'd\" sounds like \"eyed\"" },
-      { "id": "at-the-restaurant-4", "text": "What do you recommend?", "vi": "Bạn gợi ý món gì?", "viStatus": "draft", "notes": "stress \"re-com-MEND\"" },
-      { "id": "at-the-restaurant-5", "text": "Is this dish spicy?", "vi": "Món này có cay không?", "viStatus": "draft" },
-      { "id": "at-the-restaurant-6", "text": "Can I have some water, please?", "vi": "Cho tôi xin ít nước được không?", "viStatus": "draft" },
-      { "id": "at-the-restaurant-7", "text": "Everything was delicious.", "vi": "Mọi thứ đều rất ngon.", "viStatus": "draft", "notes": "stress \"de-LI-cious\"" },
-      { "id": "at-the-restaurant-8", "text": "Could we have the bill, please?", "vi": "Cho chúng tôi xin hóa đơn.", "viStatus": "draft" },
-      { "id": "at-the-restaurant-9", "text": "Can I pay by card?", "vi": "Tôi trả bằng thẻ được không?", "viStatus": "draft" }
+      { "id": "at-the-restaurant-1", "text": "Good evening, a table for two, please.", "vi": "Chào buổi tối, cho tôi một bàn hai người." },
+      { "id": "at-the-restaurant-2", "text": "Could we see the menu, please?", "vi": "Cho chúng tôi xem thực đơn được không?", "notes": "\"Could we\": a polite question, softer than \"Can we\"" },
+      { "id": "at-the-restaurant-3", "text": "I'd like the chicken soup to start.", "vi": "Cho tôi súp gà làm món khai vị.", "notes": "\"I'd like\": say the /d/ softly, \"I'd\" sounds like \"eyed\"" },
+      { "id": "at-the-restaurant-4", "text": "What do you recommend?", "vi": "Bạn gợi ý món gì?", "notes": "stress \"re-com-MEND\"" },
+      { "id": "at-the-restaurant-5", "text": "Is this dish spicy?", "vi": "Món này có cay không?" },
+      { "id": "at-the-restaurant-6", "text": "Can I have some water, please?", "vi": "Cho tôi xin ít nước được không?" },
+      { "id": "at-the-restaurant-7", "text": "Everything was delicious.", "vi": "Mọi thứ đều rất ngon.", "notes": "stress \"de-LI-cious\"" },
+      { "id": "at-the-restaurant-8", "text": "Could we have the bill, please?", "vi": "Cho chúng tôi xin hóa đơn." },
+      { "id": "at-the-restaurant-9", "text": "Can I pay by card?", "vi": "Tôi trả bằng thẻ được không?" }
     ],
     "question": { "text": "How do the guests feel about the meal?", "vi": "Khách cảm thấy thế nào về bữa ăn?", "choices": ["The soup was too spicy", "It cost too much", "They liked all of it"], "answer": 2 },
     "prompt": { "text": "What dish from your hometown should a visitor try?", "vi": "Khách đến quê bạn nên thử món nào?" }
@@ -423,15 +423,15 @@
     "level": "A2",
     "targetWpm": 95,
     "sentences": [
-      { "id": "at-the-hotel-1", "text": "Hello, I have a reservation under Nguyen.", "vi": "Xin chào, tôi có đặt phòng dưới tên Nguyễn.", "viStatus": "draft" },
-      { "id": "at-the-hotel-2", "text": "I'd like to check in, please.", "vi": "Tôi muốn nhận phòng.", "viStatus": "draft", "notes": "link \"check in\": \"che-kin\"" },
-      { "id": "at-the-hotel-3", "text": "How many nights are you staying?", "vi": "Bạn ở bao nhiêu đêm?", "viStatus": "draft" },
-      { "id": "at-the-hotel-4", "text": "We are staying for three nights.", "vi": "Chúng tôi ở ba đêm.", "viStatus": "draft", "notes": "\"three\": tongue between your teeth, then /r/" },
-      { "id": "at-the-hotel-5", "text": "Is breakfast included?", "vi": "Có bao gồm bữa sáng không?", "viStatus": "draft", "notes": "say the final /d/ in \"included\"" },
-      { "id": "at-the-hotel-6", "text": "What time is check-out?", "vi": "Mấy giờ phải trả phòng?", "viStatus": "draft" },
-      { "id": "at-the-hotel-7", "text": "The air conditioner in my room doesn't work.", "vi": "Điều hòa trong phòng tôi không hoạt động.", "viStatus": "draft" },
-      { "id": "at-the-hotel-8", "text": "Could I have an extra towel?", "vi": "Cho tôi thêm một cái khăn tắm được không?", "viStatus": "draft", "notes": "link \"an extra\": \"a-nextra\"" },
-      { "id": "at-the-hotel-9", "text": "Can you call a taxi for me?", "vi": "Bạn gọi giúp tôi một chiếc taxi được không?", "viStatus": "draft" }
+      { "id": "at-the-hotel-1", "text": "Hello, I have a reservation under Nguyen.", "vi": "Xin chào, tôi có đặt phòng dưới tên Nguyễn." },
+      { "id": "at-the-hotel-2", "text": "I'd like to check in, please.", "vi": "Tôi muốn nhận phòng.", "notes": "link \"check in\": \"che-kin\"" },
+      { "id": "at-the-hotel-3", "text": "How many nights are you staying?", "vi": "Bạn ở bao nhiêu đêm?" },
+      { "id": "at-the-hotel-4", "text": "We are staying for three nights.", "vi": "Chúng tôi ở ba đêm.", "notes": "\"three\": tongue between your teeth, then /r/" },
+      { "id": "at-the-hotel-5", "text": "Is breakfast included?", "vi": "Có bao gồm bữa sáng không?", "notes": "say the final /d/ in \"included\"" },
+      { "id": "at-the-hotel-6", "text": "What time is check-out?", "vi": "Mấy giờ phải trả phòng?" },
+      { "id": "at-the-hotel-7", "text": "The air conditioner in my room doesn't work.", "vi": "Điều hòa trong phòng tôi không hoạt động." },
+      { "id": "at-the-hotel-8", "text": "Could I have an extra towel?", "vi": "Cho tôi thêm một cái khăn tắm được không?", "notes": "link \"an extra\": \"a-nextra\"" },
+      { "id": "at-the-hotel-9", "text": "Can you call a taxi for me?", "vi": "Bạn gọi giúp tôi một chiếc taxi được không?" }
     ],
     "question": { "text": "What problem does the guest have?", "vi": "Khách gặp vấn đề gì?", "choices": ["The room's air conditioner is broken", "The hotel can't find the booking", "The room is too noisy at night"], "answer": 0 },
     "prompt": { "text": "Tell me about a place you stayed at. Did you like it?", "vi": "Hãy kể về một nơi bạn từng ở lại. Bạn có thích nơi đó không?" }
@@ -442,15 +442,15 @@
     "level": "A2",
     "targetWpm": 95,
     "sentences": [
-      { "id": "at-the-pharmacy-1", "text": "Hello, do you have anything for a cough?", "vi": "Chào chị, chị có thuốc gì trị ho không?", "viStatus": "draft", "speaker": "A", "notes": "\"cough\": the gh sounds like /f/" },
-      { "id": "at-the-pharmacy-2", "text": "Yes. How long have you had it?", "vi": "Có. Anh bị ho bao lâu rồi?", "viStatus": "draft", "speaker": "B" },
-      { "id": "at-the-pharmacy-3", "text": "About three days. It's worse at night.", "vi": "Khoảng ba ngày rồi. Ban đêm ho nặng hơn.", "viStatus": "draft", "speaker": "A", "notes": "\"worse\" = more bad; not \"more worse\"" },
-      { "id": "at-the-pharmacy-4", "text": "Do you have a fever?", "vi": "Anh có bị sốt không?", "viStatus": "draft", "speaker": "B" },
-      { "id": "at-the-pharmacy-5", "text": "No, but my throat hurts a little.", "vi": "Không, nhưng tôi hơi đau họng.", "viStatus": "draft", "speaker": "A", "notes": "\"throat\": th /θ/, tongue between your teeth" },
-      { "id": "at-the-pharmacy-6", "text": "Take this syrup three times a day, after meals.", "vi": "Anh uống siro này ngày ba lần, sau bữa ăn.", "viStatus": "draft", "speaker": "B", "notes": "in English you \"take\" medicine, not \"drink\" it" },
-      { "id": "at-the-pharmacy-7", "text": "Will it make me sleepy?", "vi": "Uống thuốc này có buồn ngủ không?", "viStatus": "draft", "speaker": "A" },
-      { "id": "at-the-pharmacy-8", "text": "Yes, so don't drive after you take it.", "vi": "Có, nên uống xong anh đừng lái xe nhé.", "viStatus": "draft", "speaker": "B" },
-      { "id": "at-the-pharmacy-9", "text": "Okay. I'll take it when I get home.", "vi": "Vâng, về đến nhà tôi sẽ uống.", "viStatus": "draft", "speaker": "A", "notes": "\"when I get home\", not \"when I will get home\"" }
+      { "id": "at-the-pharmacy-1", "text": "Hello, do you have anything for a cough?", "vi": "Chào chị, chị có thuốc gì trị ho không?", "speaker": "A", "notes": "\"cough\": the gh sounds like /f/" },
+      { "id": "at-the-pharmacy-2", "text": "Yes. How long have you had it?", "vi": "Có. Anh bị ho bao lâu rồi?", "speaker": "B" },
+      { "id": "at-the-pharmacy-3", "text": "About three days. It's worse at night.", "vi": "Khoảng ba ngày rồi. Ban đêm ho nặng hơn.", "speaker": "A", "notes": "\"worse\" = more bad; not \"more worse\"" },
+      { "id": "at-the-pharmacy-4", "text": "Do you have a fever?", "vi": "Anh có bị sốt không?", "speaker": "B" },
+      { "id": "at-the-pharmacy-5", "text": "No, but my throat hurts a little.", "vi": "Không, nhưng tôi hơi đau họng.", "speaker": "A", "notes": "\"throat\": th /θ/, tongue between your teeth" },
+      { "id": "at-the-pharmacy-6", "text": "Take this syrup three times a day, after meals.", "vi": "Anh uống siro này ngày ba lần, sau bữa ăn.", "speaker": "B", "notes": "in English you \"take\" medicine, not \"drink\" it" },
+      { "id": "at-the-pharmacy-7", "text": "Will it make me sleepy?", "vi": "Uống thuốc này có buồn ngủ không?", "speaker": "A" },
+      { "id": "at-the-pharmacy-8", "text": "Yes, so don't drive after you take it.", "vi": "Có, nên uống xong anh đừng lái xe nhé.", "speaker": "B" },
+      { "id": "at-the-pharmacy-9", "text": "Okay. I'll take it when I get home.", "vi": "Vâng, về đến nhà tôi sẽ uống.", "speaker": "A", "notes": "\"when I get home\", not \"when I will get home\"" }
     ],
     "question": { "text": "What does the pharmacist tell the customer?", "vi": "Dược sĩ dặn khách điều gì?", "choices": ["To see a doctor for the fever", "Not to drive after taking the medicine", "To take the medicine before meals"], "answer": 1 },
     "prompt": { "text": "What do you do when you have a cold?", "vi": "Bạn làm gì khi bị cảm?" }
@@ -461,15 +461,15 @@
     "level": "A2",
     "targetWpm": 95,
     "sentences": [
-      { "id": "a-lost-phone-1", "text": "Excuse me, did anyone find a phone here?", "vi": "Em ơi, có ai nhặt được điện thoại ở đây không?", "viStatus": "draft", "speaker": "A", "notes": "after \"did\", use the base verb: \"find\", not \"found\"" },
-      { "id": "a-lost-phone-2", "text": "When did you lose it?", "vi": "Chị mất lúc nào ạ?", "viStatus": "draft", "speaker": "B", "notes": "\"lose\" /luːz/ ends in /z/; \"loose\" ends in /s/" },
-      { "id": "a-lost-phone-3", "text": "About an hour ago. I was at that table.", "vi": "Khoảng một tiếng trước. Lúc đó chị ngồi ở bàn kia.", "viStatus": "draft", "speaker": "A", "notes": "\"hour\": the h is silent, so say \"an hour\"" },
-      { "id": "a-lost-phone-4", "text": "What does it look like?", "vi": "Điện thoại trông như thế nào ạ?", "viStatus": "draft", "speaker": "B", "notes": "\"look like\" asks what you can see" },
-      { "id": "a-lost-phone-5", "text": "It's black, and it has a red case.", "vi": "Nó màu đen, có ốp lưng màu đỏ.", "viStatus": "draft", "speaker": "A" },
-      { "id": "a-lost-phone-6", "text": "What's the picture on the screen?", "vi": "Hình nền là hình gì thế ạ?", "viStatus": "draft", "speaker": "B" },
-      { "id": "a-lost-phone-7", "text": "It's my two children on a beach.", "vi": "Là hình hai đứa con chị ở bãi biển.", "viStatus": "draft", "speaker": "A", "notes": "\"beach\": a long /iː/" },
-      { "id": "a-lost-phone-8", "text": "Then this is yours. It was under the chair.", "vi": "Vậy đây đúng là của chị rồi. Nó ở dưới gầm ghế ạ.", "viStatus": "draft", "speaker": "B", "notes": "\"yours\" ends in /z/" },
-      { "id": "a-lost-phone-9", "text": "Thank you so much! You saved my day.", "vi": "Cảm ơn em nhiều lắm! May mà có em.", "viStatus": "draft", "speaker": "A" }
+      { "id": "a-lost-phone-1", "text": "Excuse me, did anyone find a phone here?", "vi": "Em ơi, có ai nhặt được điện thoại ở đây không?", "speaker": "A", "notes": "after \"did\", use the base verb: \"find\", not \"found\"" },
+      { "id": "a-lost-phone-2", "text": "When did you lose it?", "vi": "Chị mất lúc nào ạ?", "speaker": "B", "notes": "\"lose\" /luːz/ ends in /z/; \"loose\" ends in /s/" },
+      { "id": "a-lost-phone-3", "text": "About an hour ago. I was at that table.", "vi": "Khoảng một tiếng trước. Lúc đó chị ngồi ở bàn kia.", "speaker": "A", "notes": "\"hour\": the h is silent, so say \"an hour\"" },
+      { "id": "a-lost-phone-4", "text": "What does it look like?", "vi": "Điện thoại trông như thế nào ạ?", "speaker": "B", "notes": "\"look like\" asks what you can see" },
+      { "id": "a-lost-phone-5", "text": "It's black, and it has a red case.", "vi": "Nó màu đen, có ốp lưng màu đỏ.", "speaker": "A" },
+      { "id": "a-lost-phone-6", "text": "What's the picture on the screen?", "vi": "Hình nền là hình gì thế ạ?", "speaker": "B" },
+      { "id": "a-lost-phone-7", "text": "It's my two children on a beach.", "vi": "Là hình hai đứa con chị ở bãi biển.", "speaker": "A", "notes": "\"beach\": a long /iː/" },
+      { "id": "a-lost-phone-8", "text": "Then this is yours. It was under the chair.", "vi": "Vậy đây đúng là của chị rồi. Nó ở dưới gầm ghế ạ.", "speaker": "B", "notes": "\"yours\" ends in /z/" },
+      { "id": "a-lost-phone-9", "text": "Thank you so much! You saved my day.", "vi": "Cảm ơn em nhiều lắm! May mà có em.", "speaker": "A" }
     ],
     "question": { "text": "How does the worker know who owns the phone?", "vi": "Làm sao nhân viên biết điện thoại là của ai?", "choices": ["By calling the owner's number", "By asking what it looks like", "By checking an ID card"], "answer": 1 },
     "prompt": { "text": "Have you ever lost something important? What did you do?", "vi": "Bạn đã bao giờ làm mất thứ gì quan trọng chưa? Bạn đã làm gì?" }
@@ -480,15 +480,15 @@
     "level": "B1",
     "targetWpm": 110,
     "sentences": [
-      { "id": "stress-pairs-nouns-verbs-1", "text": "The band will record a new record for its next album.", "vi": "Ban nhạc sẽ thu một bản thu âm mới cho album tiếp theo.", "viStatus": "draft", "notes": "\"record\": noun RE-cord (stress 1st), verb re-CORD (stress 2nd)" },
-      { "id": "stress-pairs-nouns-verbs-2", "text": "They present each guest with a present at the door.", "vi": "Họ tặng mỗi vị khách một món quà ở cửa.", "viStatus": "draft", "notes": "\"present\": noun PRE-sent (stress 1st), verb pre-SENT (stress 2nd)" },
-      { "id": "stress-pairs-nouns-verbs-3", "text": "I object to moving that object from the shelf.", "vi": "Tôi phản đối việc chuyển đồ vật đó khỏi kệ.", "viStatus": "draft", "notes": "\"object\": noun OB-ject (stress 1st), verb ob-JECT (stress 2nd)" },
-      { "id": "stress-pairs-nouns-verbs-4", "text": "Each permit allows us to permit one extra guest inside.", "vi": "Mỗi giấy phép cho phép chúng tôi đưa thêm một vị khách vào trong.", "viStatus": "draft", "notes": "\"permit\": noun PER-mit (stress 1st), verb per-MIT (stress 2nd)" },
-      { "id": "stress-pairs-nouns-verbs-5", "text": "The conflict may conflict with our plans for the weekend.", "vi": "Cuộc xung đột này có thể ảnh hưởng đến kế hoạch cuối tuần của chúng tôi.", "viStatus": "draft", "notes": "\"conflict\": noun CON-flict (stress 1st), verb con-FLICT (stress 2nd)" },
-      { "id": "stress-pairs-nouns-verbs-6", "text": "We hope to increase sales after the increase in demand.", "vi": "Chúng tôi hy vọng tăng được doanh số sau khi nhu cầu tăng.", "viStatus": "draft", "notes": "\"increase\": noun IN-crease (stress 1st), verb in-CREASE (stress 2nd)" },
-      { "id": "stress-pairs-nouns-verbs-7", "text": "They project the project costs before making a final decision.", "vi": "Họ dự đoán chi phí dự án trước khi đưa ra quyết định cuối cùng.", "viStatus": "draft", "notes": "\"project\": noun PRO-ject (stress 1st), verb pro-JECT (stress 2nd)" },
-      { "id": "stress-pairs-nouns-verbs-8", "text": "The police suspect the suspect may be hiding nearby.", "vi": "Cảnh sát ngờ rằng nghi phạm có thể đang lẩn trốn gần đây.", "viStatus": "draft", "notes": "\"suspect\": noun SUS-pect (stress 1st), verb sus-PECT (stress 2nd)" },
-      { "id": "stress-pairs-nouns-verbs-9", "text": "We progress faster when we track our progress each week.", "vi": "Chúng tôi tiến bộ nhanh hơn khi theo dõi tiến độ mỗi tuần.", "viStatus": "draft", "notes": "\"progress\": noun PRO-gress (stress 1st), verb pro-GRESS (stress 2nd)" }
+      { "id": "stress-pairs-nouns-verbs-1", "text": "The band will record a new record for its next album.", "vi": "Ban nhạc sẽ thu một bản thu âm mới cho album tiếp theo.", "notes": "\"record\": noun RE-cord (stress 1st), verb re-CORD (stress 2nd)" },
+      { "id": "stress-pairs-nouns-verbs-2", "text": "They present each guest with a present at the door.", "vi": "Họ tặng mỗi vị khách một món quà ở cửa.", "notes": "\"present\": noun PRE-sent (stress 1st), verb pre-SENT (stress 2nd)" },
+      { "id": "stress-pairs-nouns-verbs-3", "text": "I object to moving that object from the shelf.", "vi": "Tôi phản đối việc chuyển đồ vật đó khỏi kệ.", "notes": "\"object\": noun OB-ject (stress 1st), verb ob-JECT (stress 2nd)" },
+      { "id": "stress-pairs-nouns-verbs-4", "text": "Each permit allows us to permit one extra guest inside.", "vi": "Mỗi giấy phép cho phép chúng tôi đưa thêm một vị khách vào trong.", "notes": "\"permit\": noun PER-mit (stress 1st), verb per-MIT (stress 2nd)" },
+      { "id": "stress-pairs-nouns-verbs-5", "text": "The conflict may conflict with our plans for the weekend.", "vi": "Cuộc xung đột này có thể ảnh hưởng đến kế hoạch cuối tuần của chúng tôi.", "notes": "\"conflict\": noun CON-flict (stress 1st), verb con-FLICT (stress 2nd)" },
+      { "id": "stress-pairs-nouns-verbs-6", "text": "We hope to increase sales after the increase in demand.", "vi": "Chúng tôi hy vọng tăng được doanh số sau khi nhu cầu tăng.", "notes": "\"increase\": noun IN-crease (stress 1st), verb in-CREASE (stress 2nd)" },
+      { "id": "stress-pairs-nouns-verbs-7", "text": "They project the project costs before making a final decision.", "vi": "Họ dự đoán chi phí dự án trước khi đưa ra quyết định cuối cùng.", "notes": "\"project\": noun PRO-ject (stress 1st), verb pro-JECT (stress 2nd)" },
+      { "id": "stress-pairs-nouns-verbs-8", "text": "The police suspect the suspect may be hiding nearby.", "vi": "Cảnh sát ngờ rằng nghi phạm có thể đang lẩn trốn gần đây.", "notes": "\"suspect\": noun SUS-pect (stress 1st), verb sus-PECT (stress 2nd)" },
+      { "id": "stress-pairs-nouns-verbs-9", "text": "We progress faster when we track our progress each week.", "vi": "Chúng tôi tiến bộ nhanh hơn khi theo dõi tiến độ mỗi tuần.", "notes": "\"progress\": noun PRO-gress (stress 1st), verb pro-GRESS (stress 2nd)" }
     ],
     "question": { "text": "What might spoil the weekend plans?", "vi": "Điều gì có thể làm hỏng kế hoạch cuối tuần?", "choices": ["A conflict", "Bad weather", "Extra guests"], "answer": 0 },
     "prompt": { "text": "What skill are you trying to improve, and how is it going?", "vi": "Bạn đang cố gắng cải thiện kỹ năng nào, và việc đó tiến triển ra sao?" }
@@ -499,15 +499,15 @@
     "level": "B1",
     "targetWpm": 110,
     "sentences": [
-      { "id": "daily-routine-1", "text": "I usually review my plans before breakfast.", "vi": "Tôi thường xem lại kế hoạch của mình trước bữa sáng.", "viStatus": "draft" },
-      { "id": "daily-routine-2", "text": "A short walk helps me focus at work.", "vi": "Đi bộ một lát giúp tôi tập trung khi làm việc.", "viStatus": "draft" },
-      { "id": "daily-routine-3", "text": "In the evening, I prepare for the next day.", "vi": "Buổi tối, tôi chuẩn bị cho ngày hôm sau.", "viStatus": "draft" },
-      { "id": "daily-routine-4", "text": "My alarm goes off at six, but I hardly ever get up right away.", "vi": "Chuông báo thức reo lúc sáu giờ, nhưng tôi hầu như không bao giờ dậy ngay.", "viStatus": "draft" },
-      { "id": "daily-routine-5", "text": "I take the bus to work because parking is a nightmare.", "vi": "Tôi đi làm bằng xe buýt vì tìm chỗ đỗ xe là cả một cơn ác mộng.", "viStatus": "draft" },
-      { "id": "daily-routine-6", "text": "I try to have lunch away from my desk.", "vi": "Tôi cố gắng không ăn trưa ngay tại bàn làm việc.", "viStatus": "draft" },
-      { "id": "daily-routine-7", "text": "After work, I'm gonna pick up some groceries.", "vi": "Sau giờ làm, tôi sẽ ghé mua ít thực phẩm.", "viStatus": "draft", "notes": "\"gonna\" = going to, casual speech only" },
-      { "id": "daily-routine-8", "text": "On weekends, I sleep in and call my parents.", "vi": "Cuối tuần, tôi ngủ nướng và gọi điện cho bố mẹ.", "viStatus": "draft" },
-      { "id": "daily-routine-9", "text": "I usually go to bed around eleven.", "vi": "Tôi thường đi ngủ khoảng mười một giờ.", "viStatus": "draft" }
+      { "id": "daily-routine-1", "text": "I usually review my plans before breakfast.", "vi": "Tôi thường xem lại kế hoạch của mình trước bữa sáng." },
+      { "id": "daily-routine-2", "text": "A short walk helps me focus at work.", "vi": "Đi bộ một lát giúp tôi tập trung khi làm việc." },
+      { "id": "daily-routine-3", "text": "In the evening, I prepare for the next day.", "vi": "Buổi tối, tôi chuẩn bị cho ngày hôm sau." },
+      { "id": "daily-routine-4", "text": "My alarm goes off at six, but I hardly ever get up right away.", "vi": "Chuông báo thức reo lúc sáu giờ, nhưng tôi hầu như không bao giờ dậy ngay." },
+      { "id": "daily-routine-5", "text": "I take the bus to work because parking is a nightmare.", "vi": "Tôi đi làm bằng xe buýt vì tìm chỗ đỗ xe là cả một cơn ác mộng." },
+      { "id": "daily-routine-6", "text": "I try to have lunch away from my desk.", "vi": "Tôi cố gắng không ăn trưa ngay tại bàn làm việc." },
+      { "id": "daily-routine-7", "text": "After work, I'm gonna pick up some groceries.", "vi": "Sau giờ làm, tôi sẽ ghé mua ít thực phẩm.", "notes": "\"gonna\" = going to, casual speech only" },
+      { "id": "daily-routine-8", "text": "On weekends, I sleep in and call my parents.", "vi": "Cuối tuần, tôi ngủ nướng và gọi điện cho bố mẹ." },
+      { "id": "daily-routine-9", "text": "I usually go to bed around eleven.", "vi": "Tôi thường đi ngủ khoảng mười một giờ." }
     ],
     "question": { "text": "What do we learn about the speaker's mornings?", "vi": "Chúng ta biết được điều gì về buổi sáng của người nói?", "choices": ["Driving to work is the best part", "There is never time for breakfast", "Getting out of bed takes a while"], "answer": 2 },
     "prompt": { "text": "Describe a normal weekday in your life.", "vi": "Hãy kể về một ngày trong tuần bình thường của bạn." }
@@ -518,15 +518,15 @@
     "level": "B1",
     "targetWpm": 115,
     "sentences": [
-      { "id": "travel-plans-1", "text": "We're thinking of going to Da Nang next month.", "vi": "Chúng tôi đang tính đi Đà Nẵng vào tháng tới.", "viStatus": "draft" },
-      { "id": "travel-plans-2", "text": "I'd like to book a room for three nights.", "vi": "Tôi muốn đặt một phòng trong ba đêm.", "viStatus": "draft" },
-      { "id": "travel-plans-3", "text": "Is breakfast included in the price?", "vi": "Giá phòng có bao gồm bữa sáng không?", "viStatus": "draft" },
-      { "id": "travel-plans-4", "text": "Our flight was delayed by two hours.", "vi": "Chuyến bay của chúng tôi bị chậm hai tiếng.", "viStatus": "draft" },
-      { "id": "travel-plans-5", "text": "Could you recommend somewhere to eat nearby?", "vi": "Bạn có thể gợi ý quán ăn nào gần đây không?", "viStatus": "draft" },
-      { "id": "travel-plans-6", "text": "I'd rather take the train than drive.", "vi": "Tôi thà đi tàu còn hơn lái xe.", "viStatus": "draft" },
-      { "id": "travel-plans-7", "text": "Don't forget to bring your passport.", "vi": "Đừng quên mang theo hộ chiếu nhé.", "viStatus": "draft", "notes": "passport: stress on PASS" },
-      { "id": "travel-plans-8", "text": "What time do we need to check out?", "vi": "Mấy giờ chúng ta phải trả phòng?", "viStatus": "draft" },
-      { "id": "travel-plans-9", "text": "The view from the hotel was amazing.", "vi": "Cảnh nhìn từ khách sạn thật tuyệt vời.", "viStatus": "draft" }
+      { "id": "travel-plans-1", "text": "We're thinking of going to Da Nang next month.", "vi": "Chúng tôi đang tính đi Đà Nẵng vào tháng tới." },
+      { "id": "travel-plans-2", "text": "I'd like to book a room for three nights.", "vi": "Tôi muốn đặt một phòng trong ba đêm." },
+      { "id": "travel-plans-3", "text": "Is breakfast included in the price?", "vi": "Giá phòng có bao gồm bữa sáng không?" },
+      { "id": "travel-plans-4", "text": "Our flight was delayed by two hours.", "vi": "Chuyến bay của chúng tôi bị chậm hai tiếng." },
+      { "id": "travel-plans-5", "text": "Could you recommend somewhere to eat nearby?", "vi": "Bạn có thể gợi ý quán ăn nào gần đây không?" },
+      { "id": "travel-plans-6", "text": "I'd rather take the train than drive.", "vi": "Tôi thà đi tàu còn hơn lái xe." },
+      { "id": "travel-plans-7", "text": "Don't forget to bring your passport.", "vi": "Đừng quên mang theo hộ chiếu nhé.", "notes": "passport: stress on PASS" },
+      { "id": "travel-plans-8", "text": "What time do we need to check out?", "vi": "Mấy giờ chúng ta phải trả phòng?" },
+      { "id": "travel-plans-9", "text": "The view from the hotel was amazing.", "vi": "Cảnh nhìn từ khách sạn thật tuyệt vời." }
     ],
     "question": { "text": "What went wrong on the trip?", "vi": "Chuyến đi đã gặp trục trặc gì?", "choices": ["The hotel was full", "Someone lost a passport", "The plane left late"], "answer": 2 },
     "prompt": { "text": "Where would you like to travel next, and why?", "vi": "Bạn muốn đi du lịch ở đâu tiếp theo, và vì sao?" }
@@ -537,15 +537,15 @@
     "level": "B1",
     "targetWpm": 115,
     "sentences": [
-      { "id": "phone-calls-1", "text": "Hi, this is Linh. Is Mark there?", "vi": "Chào, tôi là Linh đây. Có Mark ở đó không?", "viStatus": "draft", "notes": "on the phone, say \"this is\", not \"I am\"" },
-      { "id": "phone-calls-2", "text": "Sorry, you're breaking up. Can you hear me?", "vi": "Xin lỗi, tiếng bạn bị ngắt quãng. Bạn có nghe tôi nói không?", "viStatus": "draft" },
-      { "id": "phone-calls-3", "text": "Could you ask him to call me back?", "vi": "Bạn có thể nhắn anh ấy gọi lại cho tôi được không?", "viStatus": "draft" },
-      { "id": "phone-calls-4", "text": "I'm calling about the apartment you advertised.", "vi": "Tôi gọi về căn hộ mà bạn đã đăng quảng cáo.", "viStatus": "draft" },
-      { "id": "phone-calls-5", "text": "Can I leave a message?", "vi": "Tôi có thể để lại lời nhắn không?", "viStatus": "draft" },
-      { "id": "phone-calls-6", "text": "Hold on a second, I'll put you through.", "vi": "Chờ một chút, tôi sẽ nối máy cho bạn.", "viStatus": "draft" },
-      { "id": "phone-calls-7", "text": "Sorry, I think you've got the wrong number.", "vi": "Xin lỗi, tôi nghĩ bạn gọi nhầm số rồi.", "viStatus": "draft" },
-      { "id": "phone-calls-8", "text": "Let me just grab a pen.", "vi": "Để tôi lấy cái bút đã.", "viStatus": "draft" },
-      { "id": "phone-calls-9", "text": "Thanks for calling. Talk to you soon.", "vi": "Cảm ơn bạn đã gọi. Nói chuyện sau nhé.", "viStatus": "draft" }
+      { "id": "phone-calls-1", "text": "Hi, this is Linh. Is Mark there?", "vi": "Chào, tôi là Linh đây. Có Mark ở đó không?", "notes": "on the phone, say \"this is\", not \"I am\"" },
+      { "id": "phone-calls-2", "text": "Sorry, you're breaking up. Can you hear me?", "vi": "Xin lỗi, tiếng bạn bị ngắt quãng. Bạn có nghe tôi nói không?" },
+      { "id": "phone-calls-3", "text": "Could you ask him to call me back?", "vi": "Bạn có thể nhắn anh ấy gọi lại cho tôi được không?" },
+      { "id": "phone-calls-4", "text": "I'm calling about the apartment you advertised.", "vi": "Tôi gọi về căn hộ mà bạn đã đăng quảng cáo." },
+      { "id": "phone-calls-5", "text": "Can I leave a message?", "vi": "Tôi có thể để lại lời nhắn không?" },
+      { "id": "phone-calls-6", "text": "Hold on a second, I'll put you through.", "vi": "Chờ một chút, tôi sẽ nối máy cho bạn." },
+      { "id": "phone-calls-7", "text": "Sorry, I think you've got the wrong number.", "vi": "Xin lỗi, tôi nghĩ bạn gọi nhầm số rồi." },
+      { "id": "phone-calls-8", "text": "Let me just grab a pen.", "vi": "Để tôi lấy cái bút đã." },
+      { "id": "phone-calls-9", "text": "Thanks for calling. Talk to you soon.", "vi": "Cảm ơn bạn đã gọi. Nói chuyện sau nhé." }
     ],
     "question": { "text": "What is one of the callers interested in?", "vi": "Một trong những người gọi quan tâm đến điều gì?", "choices": ["A job in an office", "A place to live", "A used car"], "answer": 1 },
     "prompt": { "text": "Do you prefer calling or texting? Why?", "vi": "Bạn thích gọi điện hay nhắn tin hơn? Vì sao?" }
@@ -556,15 +556,15 @@
     "level": "B1",
     "targetWpm": 120,
     "sentences": [
-      { "id": "health-visit-1", "text": "I'd like to make an appointment with a doctor.", "vi": "Tôi muốn đặt lịch hẹn với bác sĩ.", "viStatus": "draft" },
-      { "id": "health-visit-2", "text": "I've had a sore throat since Monday.", "vi": "Tôi bị đau họng từ thứ Hai.", "viStatus": "draft", "notes": "throat /θroʊt/: tongue between teeth for \"th\"" },
-      { "id": "health-visit-3", "text": "My head hurts and I feel a bit dizzy.", "vi": "Tôi đau đầu và thấy hơi chóng mặt.", "viStatus": "draft" },
-      { "id": "health-visit-4", "text": "Are you allergic to any medicine?", "vi": "Bạn có bị dị ứng với loại thuốc nào không?", "viStatus": "draft" },
-      { "id": "health-visit-5", "text": "Take one tablet twice a day after meals.", "vi": "Uống một viên, ngày hai lần sau bữa ăn.", "viStatus": "draft" },
-      { "id": "health-visit-6", "text": "You should get plenty of rest and drink lots of water.", "vi": "Bạn nên nghỉ ngơi nhiều và uống nhiều nước.", "viStatus": "draft" },
-      { "id": "health-visit-7", "text": "How long will it take to get better?", "vi": "Mất bao lâu thì tôi khỏe lại?", "viStatus": "draft" },
-      { "id": "health-visit-8", "text": "I need a note for my employer.", "vi": "Tôi cần một giấy xác nhận để nộp cho công ty.", "viStatus": "draft" },
-      { "id": "health-visit-9", "text": "If it gets worse, come back and see me.", "vi": "Nếu bệnh nặng hơn, hãy quay lại gặp tôi.", "viStatus": "draft" }
+      { "id": "health-visit-1", "text": "I'd like to make an appointment with a doctor.", "vi": "Tôi muốn đặt lịch hẹn với bác sĩ." },
+      { "id": "health-visit-2", "text": "I've had a sore throat since Monday.", "vi": "Tôi bị đau họng từ thứ Hai.", "notes": "throat /θroʊt/: tongue between teeth for \"th\"" },
+      { "id": "health-visit-3", "text": "My head hurts and I feel a bit dizzy.", "vi": "Tôi đau đầu và thấy hơi chóng mặt." },
+      { "id": "health-visit-4", "text": "Are you allergic to any medicine?", "vi": "Bạn có bị dị ứng với loại thuốc nào không?" },
+      { "id": "health-visit-5", "text": "Take one tablet twice a day after meals.", "vi": "Uống một viên, ngày hai lần sau bữa ăn." },
+      { "id": "health-visit-6", "text": "You should get plenty of rest and drink lots of water.", "vi": "Bạn nên nghỉ ngơi nhiều và uống nhiều nước." },
+      { "id": "health-visit-7", "text": "How long will it take to get better?", "vi": "Mất bao lâu thì tôi khỏe lại?" },
+      { "id": "health-visit-8", "text": "I need a note for my employer.", "vi": "Tôi cần một giấy xác nhận để nộp cho công ty." },
+      { "id": "health-visit-9", "text": "If it gets worse, come back and see me.", "vi": "Nếu bệnh nặng hơn, hãy quay lại gặp tôi." }
     ],
     "question": { "text": "What is wrong with the patient?", "vi": "Người bệnh bị làm sao?", "choices": ["A sore throat and a headache", "A sore throat and a bad back", "A stomachache and a fever"], "answer": 0 },
     "prompt": { "text": "What do you do when you feel ill?", "vi": "Bạn làm gì khi thấy không khỏe?" }
@@ -575,15 +575,15 @@
     "level": "B1",
     "targetWpm": 110,
     "sentences": [
-      { "id": "renting-an-apartment-1", "text": "I'm looking for a one-bedroom apartment near the city center.", "vi": "Tôi đang tìm một căn hộ một phòng ngủ gần trung tâm thành phố.", "viStatus": "draft" },
-      { "id": "renting-an-apartment-2", "text": "How much is the rent per month?", "vi": "Tiền thuê mỗi tháng là bao nhiêu?", "viStatus": "draft" },
-      { "id": "renting-an-apartment-3", "text": "Are bills included, or do I pay them separately?", "vi": "Tiền điện nước đã bao gồm chưa, hay tôi phải trả riêng?", "viStatus": "draft", "notes": "in an either/or question, the voice goes up on the first choice and down on the last" },
-      { "id": "renting-an-apartment-4", "text": "The landlord wants a deposit of one month's rent.", "vi": "Chủ nhà yêu cầu đặt cọc một tháng tiền thuê.", "viStatus": "draft", "notes": "\"month's\": keep the th before the s" },
-      { "id": "renting-an-apartment-5", "text": "Is the apartment furnished?", "vi": "Căn hộ có sẵn đồ đạc không?", "viStatus": "draft", "notes": "\"furnished\" = with furniture already inside" },
-      { "id": "renting-an-apartment-6", "text": "The kitchen is small, but it gets a lot of light.", "vi": "Bếp nhỏ nhưng có nhiều ánh sáng.", "viStatus": "draft" },
-      { "id": "renting-an-apartment-7", "text": "Can I come and see it this weekend?", "vi": "Cuối tuần này tôi đến xem được không?", "viStatus": "draft" },
-      { "id": "renting-an-apartment-8", "text": "The contract is for twelve months.", "vi": "Hợp đồng có thời hạn mười hai tháng.", "viStatus": "draft" },
-      { "id": "renting-an-apartment-9", "text": "Please let me know if anything breaks.", "vi": "Nếu có gì bị hỏng thì cứ báo cho tôi nhé.", "viStatus": "draft" }
+      { "id": "renting-an-apartment-1", "text": "I'm looking for a one-bedroom apartment near the city center.", "vi": "Tôi đang tìm một căn hộ một phòng ngủ gần trung tâm thành phố." },
+      { "id": "renting-an-apartment-2", "text": "How much is the rent per month?", "vi": "Tiền thuê mỗi tháng là bao nhiêu?" },
+      { "id": "renting-an-apartment-3", "text": "Are bills included, or do I pay them separately?", "vi": "Tiền điện nước đã bao gồm chưa, hay tôi phải trả riêng?", "notes": "in an either/or question, the voice goes up on the first choice and down on the last" },
+      { "id": "renting-an-apartment-4", "text": "The landlord wants a deposit of one month's rent.", "vi": "Chủ nhà yêu cầu đặt cọc một tháng tiền thuê.", "notes": "\"month's\": keep the th before the s" },
+      { "id": "renting-an-apartment-5", "text": "Is the apartment furnished?", "vi": "Căn hộ có sẵn đồ đạc không?", "notes": "\"furnished\" = with furniture already inside" },
+      { "id": "renting-an-apartment-6", "text": "The kitchen is small, but it gets a lot of light.", "vi": "Bếp nhỏ nhưng có nhiều ánh sáng." },
+      { "id": "renting-an-apartment-7", "text": "Can I come and see it this weekend?", "vi": "Cuối tuần này tôi đến xem được không?" },
+      { "id": "renting-an-apartment-8", "text": "The contract is for twelve months.", "vi": "Hợp đồng có thời hạn mười hai tháng." },
+      { "id": "renting-an-apartment-9", "text": "Please let me know if anything breaks.", "vi": "Nếu có gì bị hỏng thì cứ báo cho tôi nhé." }
     ],
     "question": { "text": "What does the landlord ask for?", "vi": "Chủ nhà yêu cầu điều gì?", "choices": ["A deposit of one month's rent", "A deposit of three months' rent", "A full year's rent in advance"], "answer": 0 },
     "prompt": { "text": "What matters most to you when you look for a place to live?", "vi": "Khi tìm chỗ ở, điều gì quan trọng nhất với bạn?" }
@@ -594,15 +594,15 @@
     "level": "B1",
     "targetWpm": 115,
     "sentences": [
-      { "id": "job-interview-1", "text": "Thank you for inviting me to this interview.", "vi": "Cảm ơn quý công ty đã mời tôi đến buổi phỏng vấn này.", "viStatus": "draft" },
-      { "id": "job-interview-2", "text": "Could you tell me a little about yourself?", "vi": "Bạn có thể giới thiệu đôi chút về bản thân không?", "viStatus": "draft" },
-      { "id": "job-interview-3", "text": "I've worked in customer service for three years.", "vi": "Tôi đã làm trong lĩnh vực chăm sóc khách hàng được ba năm.", "viStatus": "draft", "notes": "\"I've worked ... for three years\": present perfect for something that is still true now" },
-      { "id": "job-interview-4", "text": "My main strength is that I stay calm under pressure.", "vi": "Điểm mạnh chính của tôi là luôn giữ bình tĩnh khi chịu áp lực.", "viStatus": "draft" },
-      { "id": "job-interview-5", "text": "I'm applying because I want to grow in this field.", "vi": "Tôi ứng tuyển vì muốn phát triển trong lĩnh vực này.", "viStatus": "draft" },
-      { "id": "job-interview-6", "text": "In my last job, I trained new staff.", "vi": "Ở công việc trước, tôi đã đào tạo nhân viên mới.", "viStatus": "draft", "notes": "\"trained\" ends in /d/" },
-      { "id": "job-interview-7", "text": "Where do you see yourself in five years?", "vi": "Bạn hình dung mình sẽ như thế nào sau năm năm nữa?", "viStatus": "draft" },
-      { "id": "job-interview-8", "text": "Is there any training for new employees?", "vi": "Công ty có chương trình đào tạo cho nhân viên mới không?", "viStatus": "draft" },
-      { "id": "job-interview-9", "text": "When can I expect to hear from you?", "vi": "Khi nào tôi có thể nhận được phản hồi từ quý công ty?", "viStatus": "draft" }
+      { "id": "job-interview-1", "text": "Thank you for inviting me to this interview.", "vi": "Cảm ơn quý công ty đã mời tôi đến buổi phỏng vấn này." },
+      { "id": "job-interview-2", "text": "Could you tell me a little about yourself?", "vi": "Bạn có thể giới thiệu đôi chút về bản thân không?" },
+      { "id": "job-interview-3", "text": "I've worked in customer service for three years.", "vi": "Tôi đã làm trong lĩnh vực chăm sóc khách hàng được ba năm.", "notes": "\"I've worked ... for three years\": present perfect for something that is still true now" },
+      { "id": "job-interview-4", "text": "My main strength is that I stay calm under pressure.", "vi": "Điểm mạnh chính của tôi là luôn giữ bình tĩnh khi chịu áp lực." },
+      { "id": "job-interview-5", "text": "I'm applying because I want to grow in this field.", "vi": "Tôi ứng tuyển vì muốn phát triển trong lĩnh vực này." },
+      { "id": "job-interview-6", "text": "In my last job, I trained new staff.", "vi": "Ở công việc trước, tôi đã đào tạo nhân viên mới.", "notes": "\"trained\" ends in /d/" },
+      { "id": "job-interview-7", "text": "Where do you see yourself in five years?", "vi": "Bạn hình dung mình sẽ như thế nào sau năm năm nữa?" },
+      { "id": "job-interview-8", "text": "Is there any training for new employees?", "vi": "Công ty có chương trình đào tạo cho nhân viên mới không?" },
+      { "id": "job-interview-9", "text": "When can I expect to hear from you?", "vi": "Khi nào tôi có thể nhận được phản hồi từ quý công ty?" }
     ],
     "question": { "text": "What experience does the candidate have?", "vi": "Ứng viên có kinh nghiệm gì?", "choices": ["Five years of managing a shop", "A first job straight after school", "Three years of helping customers"], "answer": 2 },
     "prompt": { "text": "What are you good at in your work or studies?", "vi": "Bạn giỏi việc gì trong công việc hoặc học tập?" }
@@ -613,15 +613,15 @@
     "level": "B1",
     "targetWpm": 120,
     "sentences": [
-      { "id": "hobbies-and-free-time-1", "text": "What do you like doing in your free time?", "vi": "Lúc rảnh bạn thích làm gì?", "viStatus": "draft", "notes": "\"like doing\" and \"like to do\" are both correct" },
-      { "id": "hobbies-and-free-time-2", "text": "I've been learning the guitar for a year.", "vi": "Tôi học đàn ghi-ta được một năm rồi.", "viStatus": "draft" },
-      { "id": "hobbies-and-free-time-3", "text": "I go swimming twice a week to stay fit.", "vi": "Tôi đi bơi hai lần một tuần để giữ sức khỏe.", "viStatus": "draft" },
-      { "id": "hobbies-and-free-time-4", "text": "My brother is really into photography.", "vi": "Anh trai tôi rất mê nhiếp ảnh.", "viStatus": "draft", "notes": "\"be into something\" = like it a lot" },
-      { "id": "hobbies-and-free-time-5", "text": "We sometimes go hiking in the mountains.", "vi": "Thỉnh thoảng chúng tôi đi leo núi.", "viStatus": "draft" },
-      { "id": "hobbies-and-free-time-6", "text": "Reading helps me relax after a long day.", "vi": "Đọc sách giúp tôi thư giãn sau một ngày dài.", "viStatus": "draft" },
-      { "id": "hobbies-and-free-time-7", "text": "I used to play chess, but I don't have time now.", "vi": "Trước đây tôi hay chơi cờ vua, nhưng giờ tôi không có thời gian.", "viStatus": "draft", "notes": "\"used to\" = something you did often in the past but not now; say \"yoost-tuh\"" },
-      { "id": "hobbies-and-free-time-8", "text": "Have you ever tried painting?", "vi": "Bạn đã bao giờ thử vẽ tranh chưa?", "viStatus": "draft" },
-      { "id": "hobbies-and-free-time-9", "text": "It's a great way to meet new people.", "vi": "Đó là một cách tuyệt vời để làm quen với người mới.", "viStatus": "draft" }
+      { "id": "hobbies-and-free-time-1", "text": "What do you like doing in your free time?", "vi": "Lúc rảnh bạn thích làm gì?", "notes": "\"like doing\" and \"like to do\" are both correct" },
+      { "id": "hobbies-and-free-time-2", "text": "I've been learning the guitar for a year.", "vi": "Tôi học đàn ghi-ta được một năm rồi." },
+      { "id": "hobbies-and-free-time-3", "text": "I go swimming twice a week to stay fit.", "vi": "Tôi đi bơi hai lần một tuần để giữ sức khỏe." },
+      { "id": "hobbies-and-free-time-4", "text": "My brother is really into photography.", "vi": "Anh trai tôi rất mê nhiếp ảnh.", "notes": "\"be into something\" = like it a lot" },
+      { "id": "hobbies-and-free-time-5", "text": "We sometimes go hiking in the mountains.", "vi": "Thỉnh thoảng chúng tôi đi leo núi." },
+      { "id": "hobbies-and-free-time-6", "text": "Reading helps me relax after a long day.", "vi": "Đọc sách giúp tôi thư giãn sau một ngày dài." },
+      { "id": "hobbies-and-free-time-7", "text": "I used to play chess, but I don't have time now.", "vi": "Trước đây tôi hay chơi cờ vua, nhưng giờ tôi không có thời gian.", "notes": "\"used to\" = something you did often in the past but not now; say \"yoost-tuh\"" },
+      { "id": "hobbies-and-free-time-8", "text": "Have you ever tried painting?", "vi": "Bạn đã bao giờ thử vẽ tranh chưa?" },
+      { "id": "hobbies-and-free-time-9", "text": "It's a great way to meet new people.", "vi": "Đó là một cách tuyệt vời để làm quen với người mới." }
     ],
     "question": { "text": "Which hobby did the speaker give up?", "vi": "Người nói đã bỏ sở thích nào?", "choices": ["The guitar", "Chess", "Swimming"], "answer": 1 },
     "prompt": { "text": "What new hobby would you like to try, and why?", "vi": "Bạn muốn thử sở thích mới nào, và vì sao?" }
@@ -632,15 +632,15 @@
     "level": "B1",
     "targetWpm": 115,
     "sentences": [
-      { "id": "returning-a-product-1", "text": "I bought these headphones here last week.", "vi": "Tuần trước tôi đã mua cặp tai nghe này ở đây.", "viStatus": "draft", "notes": "\"bought\" rhymes with \"caught\"; the gh is silent" },
-      { "id": "returning-a-product-2", "text": "Unfortunately, the left side has stopped working.", "vi": "Tiếc là bên trái đã ngừng hoạt động.", "viStatus": "draft", "notes": "\"stopped\": the -ed sounds like /t/" },
-      { "id": "returning-a-product-3", "text": "I'd like to return them, please.", "vi": "Tôi muốn trả lại hàng.", "viStatus": "draft" },
-      { "id": "returning-a-product-4", "text": "Do you have the receipt?", "vi": "Bạn có hóa đơn không?", "viStatus": "draft", "notes": "\"receipt\": the p is silent, \"re-SEET\"" },
-      { "id": "returning-a-product-5", "text": "Yes, here it is, and here is the original box.", "vi": "Có, đây ạ, và đây là hộp đựng ban đầu.", "viStatus": "draft" },
-      { "id": "returning-a-product-6", "text": "Would you prefer a refund or an exchange?", "vi": "Bạn muốn hoàn tiền hay đổi hàng?", "viStatus": "draft", "notes": "a choice question: up on \"refund\", down on \"exchange\"" },
-      { "id": "returning-a-product-7", "text": "I'd rather exchange them for a new pair.", "vi": "Tôi muốn đổi lấy một cặp mới.", "viStatus": "draft", "notes": "\"I'd rather\" = I would prefer" },
-      { "id": "returning-a-product-8", "text": "How long does a refund usually take?", "vi": "Hoàn tiền thường mất bao lâu?", "viStatus": "draft" },
-      { "id": "returning-a-product-9", "text": "Thanks for sorting this out so quickly.", "vi": "Cảm ơn bạn đã giải quyết nhanh như vậy.", "viStatus": "draft", "notes": "\"sort out\" = solve a problem" }
+      { "id": "returning-a-product-1", "text": "I bought these headphones here last week.", "vi": "Tuần trước tôi đã mua cặp tai nghe này ở đây.", "notes": "\"bought\" rhymes with \"caught\"; the gh is silent" },
+      { "id": "returning-a-product-2", "text": "Unfortunately, the left side has stopped working.", "vi": "Tiếc là bên trái đã ngừng hoạt động.", "notes": "\"stopped\": the -ed sounds like /t/" },
+      { "id": "returning-a-product-3", "text": "I'd like to return them, please.", "vi": "Tôi muốn trả lại hàng." },
+      { "id": "returning-a-product-4", "text": "Do you have the receipt?", "vi": "Bạn có hóa đơn không?", "notes": "\"receipt\": the p is silent, \"re-SEET\"" },
+      { "id": "returning-a-product-5", "text": "Yes, here it is, and here is the original box.", "vi": "Có, đây ạ, và đây là hộp đựng ban đầu." },
+      { "id": "returning-a-product-6", "text": "Would you prefer a refund or an exchange?", "vi": "Bạn muốn hoàn tiền hay đổi hàng?", "notes": "a choice question: up on \"refund\", down on \"exchange\"" },
+      { "id": "returning-a-product-7", "text": "I'd rather exchange them for a new pair.", "vi": "Tôi muốn đổi lấy một cặp mới.", "notes": "\"I'd rather\" = I would prefer" },
+      { "id": "returning-a-product-8", "text": "How long does a refund usually take?", "vi": "Hoàn tiền thường mất bao lâu?" },
+      { "id": "returning-a-product-9", "text": "Thanks for sorting this out so quickly.", "vi": "Cảm ơn bạn đã giải quyết nhanh như vậy.", "notes": "\"sort out\" = solve a problem" }
     ],
     "question": { "text": "What is wrong with the headphones?", "vi": "Tai nghe bị làm sao?", "choices": ["They hurt the customer's ears", "The sound is too quiet", "One side doesn't work"], "answer": 2 },
     "prompt": { "text": "Have you ever returned something you bought? What happened?", "vi": "Bạn đã bao giờ trả lại món đồ mình mua chưa? Chuyện diễn ra thế nào?" }
@@ -651,15 +651,15 @@
     "level": "B1",
     "targetWpm": 115,
     "sentences": [
-      { "id": "keeping-fit-1", "text": "I've started running three times a week.", "vi": "Tôi đã bắt đầu chạy bộ ba lần một tuần.", "viStatus": "draft", "notes": "\"I've started\": the present perfect for a new habit that continues now" },
-      { "id": "keeping-fit-2", "text": "At first, I could only run for ten minutes.", "vi": "Lúc đầu, tôi chỉ chạy được mười phút.", "viStatus": "draft" },
-      { "id": "keeping-fit-3", "text": "Now I can run five kilometres without stopping.", "vi": "Bây giờ tôi có thể chạy năm ki-lô-mét không nghỉ.", "viStatus": "draft", "notes": "stress \"KI-lo-me-tres\" (British) or \"ki-LO-me-ters\" (American)" },
-      { "id": "keeping-fit-4", "text": "Stretching before exercise helps prevent injuries.", "vi": "Giãn cơ trước khi tập giúp tránh chấn thương.", "viStatus": "draft" },
-      { "id": "keeping-fit-5", "text": "I try to drink plenty of water during the day.", "vi": "Tôi cố uống nhiều nước trong ngày.", "viStatus": "draft" },
-      { "id": "keeping-fit-6", "text": "My friend prefers yoga because it's more relaxing.", "vi": "Bạn tôi thích yoga hơn vì nó thư giãn hơn.", "viStatus": "draft", "notes": "\"prefers\": the final /z/ matters" },
-      { "id": "keeping-fit-7", "text": "Getting enough sleep is just as important as training.", "vi": "Ngủ đủ giấc cũng quan trọng không kém việc tập luyện.", "viStatus": "draft", "notes": "\"just as important as\": compare two things that are equal" },
-      { "id": "keeping-fit-8", "text": "I feel much more energetic than I used to.", "vi": "Tôi thấy tràn đầy năng lượng hơn trước nhiều.", "viStatus": "draft", "notes": "\"used to\" sounds like \"yoos-tuh\"" },
-      { "id": "keeping-fit-9", "text": "Would you like to join me for a run on Saturday?", "vi": "Thứ Bảy bạn có muốn chạy bộ cùng tôi không?", "viStatus": "draft", "notes": "\"Would you\" often sounds like \"wou-joo\"" }
+      { "id": "keeping-fit-1", "text": "I've started running three times a week.", "vi": "Tôi đã bắt đầu chạy bộ ba lần một tuần.", "notes": "\"I've started\": the present perfect for a new habit that continues now" },
+      { "id": "keeping-fit-2", "text": "At first, I could only run for ten minutes.", "vi": "Lúc đầu, tôi chỉ chạy được mười phút." },
+      { "id": "keeping-fit-3", "text": "Now I can run five kilometres without stopping.", "vi": "Bây giờ tôi có thể chạy năm ki-lô-mét không nghỉ.", "notes": "stress \"KI-lo-me-tres\" (British) or \"ki-LO-me-ters\" (American)" },
+      { "id": "keeping-fit-4", "text": "Stretching before exercise helps prevent injuries.", "vi": "Giãn cơ trước khi tập giúp tránh chấn thương." },
+      { "id": "keeping-fit-5", "text": "I try to drink plenty of water during the day.", "vi": "Tôi cố uống nhiều nước trong ngày." },
+      { "id": "keeping-fit-6", "text": "My friend prefers yoga because it's more relaxing.", "vi": "Bạn tôi thích yoga hơn vì nó thư giãn hơn.", "notes": "\"prefers\": the final /z/ matters" },
+      { "id": "keeping-fit-7", "text": "Getting enough sleep is just as important as training.", "vi": "Ngủ đủ giấc cũng quan trọng không kém việc tập luyện.", "notes": "\"just as important as\": compare two things that are equal" },
+      { "id": "keeping-fit-8", "text": "I feel much more energetic than I used to.", "vi": "Tôi thấy tràn đầy năng lượng hơn trước nhiều.", "notes": "\"used to\" sounds like \"yoos-tuh\"" },
+      { "id": "keeping-fit-9", "text": "Would you like to join me for a run on Saturday?", "vi": "Thứ Bảy bạn có muốn chạy bộ cùng tôi không?", "notes": "\"Would you\" often sounds like \"wou-joo\"" }
     ],
     "question": { "text": "How often does the speaker go running?", "vi": "Người nói chạy bộ bao lâu một lần?", "choices": ["Three times a week", "Twice a week", "Every morning"], "answer": 0 },
     "prompt": { "text": "What do you do to stay healthy?", "vi": "Bạn làm gì để giữ sức khỏe?" }
@@ -670,15 +670,15 @@
     "level": "B1",
     "targetWpm": 115,
     "sentences": [
-      { "id": "talking-to-a-teacher-1", "text": "Thanks for seeing me. How is Minh doing in class?", "vi": "Cảm ơn cô đã dành thời gian gặp tôi. Cháu Minh ở lớp học hành thế nào ạ?", "viStatus": "draft", "speaker": "A", "notes": "\"How is he doing?\" asks about someone's progress" },
-      { "id": "talking-to-a-teacher-2", "text": "He's doing well in math, but he hardly ever speaks.", "vi": "Cháu học toán tốt, nhưng hầu như không bao giờ phát biểu.", "viStatus": "draft", "speaker": "B", "notes": "\"hardly ever\" = almost never" },
-      { "id": "talking-to-a-teacher-3", "text": "Really? He never stops talking at home.", "vi": "Thật ạ? Ở nhà cháu nói suốt.", "viStatus": "draft", "speaker": "A", "notes": "\"stop talking\" = not talk any more; \"stop to talk\" = pause in order to talk" },
-      { "id": "talking-to-a-teacher-4", "text": "I think he's worried about making mistakes in English.", "vi": "Tôi nghĩ cháu lo mình nói sai tiếng Anh.", "viStatus": "draft", "speaker": "B" },
-      { "id": "talking-to-a-teacher-5", "text": "Is there anything we can do to help him?", "vi": "Gia đình có thể làm gì để giúp cháu không ạ?", "viStatus": "draft", "speaker": "A" },
-      { "id": "talking-to-a-teacher-6", "text": "You could read a short story together every evening.", "vi": "Anh có thể cùng cháu đọc một truyện ngắn mỗi tối.", "viStatus": "draft", "speaker": "B", "notes": "\"You could\" makes a gentle suggestion" },
-      { "id": "talking-to-a-teacher-7", "text": "My English isn't great, to be honest.", "vi": "Nói thật là tiếng Anh của tôi không giỏi lắm.", "viStatus": "draft", "speaker": "A" },
-      { "id": "talking-to-a-teacher-8", "text": "That's fine. He'll feel braver if you try too.", "vi": "Không sao đâu. Nếu anh cũng thử, cháu sẽ mạnh dạn hơn.", "viStatus": "draft", "speaker": "B", "notes": "\"if you try\", not \"if you will try\"" },
-      { "id": "talking-to-a-teacher-9", "text": "All right, we'll start with ten minutes tonight.", "vi": "Vâng, tối nay hai bố con sẽ bắt đầu với mười phút.", "viStatus": "draft", "speaker": "A" }
+      { "id": "talking-to-a-teacher-1", "text": "Thanks for seeing me. How is Minh doing in class?", "vi": "Cảm ơn cô đã dành thời gian gặp tôi. Cháu Minh ở lớp học hành thế nào ạ?", "speaker": "A", "notes": "\"How is he doing?\" asks about someone's progress" },
+      { "id": "talking-to-a-teacher-2", "text": "He's doing well in math, but he hardly ever speaks.", "vi": "Cháu học toán tốt, nhưng hầu như không bao giờ phát biểu.", "speaker": "B", "notes": "\"hardly ever\" = almost never" },
+      { "id": "talking-to-a-teacher-3", "text": "Really? He never stops talking at home.", "vi": "Thật ạ? Ở nhà cháu nói suốt.", "speaker": "A", "notes": "\"stop talking\" = not talk any more; \"stop to talk\" = pause in order to talk" },
+      { "id": "talking-to-a-teacher-4", "text": "I think he's worried about making mistakes in English.", "vi": "Tôi nghĩ cháu lo mình nói sai tiếng Anh.", "speaker": "B" },
+      { "id": "talking-to-a-teacher-5", "text": "Is there anything we can do to help him?", "vi": "Gia đình có thể làm gì để giúp cháu không ạ?", "speaker": "A" },
+      { "id": "talking-to-a-teacher-6", "text": "You could read a short story together every evening.", "vi": "Anh có thể cùng cháu đọc một truyện ngắn mỗi tối.", "speaker": "B", "notes": "\"You could\" makes a gentle suggestion" },
+      { "id": "talking-to-a-teacher-7", "text": "My English isn't great, to be honest.", "vi": "Nói thật là tiếng Anh của tôi không giỏi lắm.", "speaker": "A" },
+      { "id": "talking-to-a-teacher-8", "text": "That's fine. He'll feel braver if you try too.", "vi": "Không sao đâu. Nếu anh cũng thử, cháu sẽ mạnh dạn hơn.", "speaker": "B", "notes": "\"if you try\", not \"if you will try\"" },
+      { "id": "talking-to-a-teacher-9", "text": "All right, we'll start with ten minutes tonight.", "vi": "Vâng, tối nay hai bố con sẽ bắt đầu với mười phút.", "speaker": "A" }
     ],
     "question": { "text": "Why is Minh quiet in class?", "vi": "Vì sao Minh ít nói ở lớp?", "choices": ["He finds the lessons too easy", "He is afraid of getting things wrong", "He doesn't get on with his classmates"], "answer": 1 },
     "prompt": { "text": "How do you feel when you make a mistake in English?", "vi": "Bạn cảm thấy thế nào khi nói hoặc viết sai tiếng Anh?" }
@@ -689,15 +689,15 @@
     "level": "B1",
     "targetWpm": 115,
     "sentences": [
-      { "id": "asking-for-time-off-1", "text": "Do you have a minute? I'd like to ask for some time off.", "vi": "Anh có rảnh một chút không ạ? Em muốn xin nghỉ mấy hôm.", "viStatus": "draft", "speaker": "A", "notes": "\"time off\" = days when you don't work" },
-      { "id": "asking-for-time-off-2", "text": "Sure. When are you thinking of?", "vi": "Được chứ. Em định nghỉ khi nào?", "viStatus": "draft", "speaker": "B" },
-      { "id": "asking-for-time-off-3", "text": "From the tenth to the fourteenth of next month.", "vi": "Từ ngày mười đến ngày mười bốn tháng sau ạ.", "viStatus": "draft", "speaker": "A", "notes": "\"tenth\" and \"fourteenth\" end in /θ/" },
-      { "id": "asking-for-time-off-4", "text": "That's a busy week. Is it something urgent?", "vi": "Tuần đó nhiều việc đấy. Có chuyện gì gấp không em?", "viStatus": "draft", "speaker": "B" },
-      { "id": "asking-for-time-off-5", "text": "My sister is getting married in our hometown.", "vi": "Chị gái em tổ chức đám cưới ở quê ạ.", "viStatus": "draft", "speaker": "A", "notes": "\"get married to\" someone, not \"married with\"" },
-      { "id": "asking-for-time-off-6", "text": "Congratulations! Who can cover for you while you're away?", "vi": "Chúc mừng gia đình em! Ai có thể làm thay trong lúc em nghỉ?", "viStatus": "draft", "speaker": "B", "notes": "\"cover for someone\" = do their work while they are away" },
-      { "id": "asking-for-time-off-7", "text": "Huong has agreed to answer my emails.", "vi": "Hương đã nhận trả lời email giúp em rồi ạ.", "viStatus": "draft", "speaker": "A" },
-      { "id": "asking-for-time-off-8", "text": "Good. Just finish the monthly report before you go.", "vi": "Tốt. Trước khi nghỉ, em nhớ làm xong báo cáo tháng nhé.", "viStatus": "draft", "speaker": "B" },
-      { "id": "asking-for-time-off-9", "text": "I will. Thanks for being so understanding.", "vi": "Vâng, em sẽ làm ạ. Cảm ơn anh đã thông cảm.", "viStatus": "draft", "speaker": "A", "notes": "\"understanding\" here = kind about someone's situation" }
+      { "id": "asking-for-time-off-1", "text": "Do you have a minute? I'd like to ask for some time off.", "vi": "Anh có rảnh một chút không ạ? Em muốn xin nghỉ mấy hôm.", "speaker": "A", "notes": "\"time off\" = days when you don't work" },
+      { "id": "asking-for-time-off-2", "text": "Sure. When are you thinking of?", "vi": "Được chứ. Em định nghỉ khi nào?", "speaker": "B" },
+      { "id": "asking-for-time-off-3", "text": "From the tenth to the fourteenth of next month.", "vi": "Từ ngày mười đến ngày mười bốn tháng sau ạ.", "speaker": "A", "notes": "\"tenth\" and \"fourteenth\" end in /θ/" },
+      { "id": "asking-for-time-off-4", "text": "That's a busy week. Is it something urgent?", "vi": "Tuần đó nhiều việc đấy. Có chuyện gì gấp không em?", "speaker": "B" },
+      { "id": "asking-for-time-off-5", "text": "My sister is getting married in our hometown.", "vi": "Chị gái em tổ chức đám cưới ở quê ạ.", "speaker": "A", "notes": "\"get married to\" someone, not \"married with\"" },
+      { "id": "asking-for-time-off-6", "text": "Congratulations! Who can cover for you while you're away?", "vi": "Chúc mừng gia đình em! Ai có thể làm thay trong lúc em nghỉ?", "speaker": "B", "notes": "\"cover for someone\" = do their work while they are away" },
+      { "id": "asking-for-time-off-7", "text": "Huong has agreed to answer my emails.", "vi": "Hương đã nhận trả lời email giúp em rồi ạ.", "speaker": "A" },
+      { "id": "asking-for-time-off-8", "text": "Good. Just finish the monthly report before you go.", "vi": "Tốt. Trước khi nghỉ, em nhớ làm xong báo cáo tháng nhé.", "speaker": "B" },
+      { "id": "asking-for-time-off-9", "text": "I will. Thanks for being so understanding.", "vi": "Vâng, em sẽ làm ạ. Cảm ơn anh đã thông cảm.", "speaker": "A", "notes": "\"understanding\" here = kind about someone's situation" }
     ],
     "question": { "text": "What does the manager want before the trip?", "vi": "Người quản lý muốn điều gì trước chuyến đi?", "choices": ["A different set of dates", "A finished report", "A phone number to call"], "answer": 1 },
     "prompt": { "text": "When did you last take time off, and what did you do?", "vi": "Lần gần đây nhất bạn nghỉ phép là khi nào, và bạn đã làm gì?" }
@@ -708,15 +708,15 @@
     "level": "B2",
     "targetWpm": 130,
     "sentences": [
-      { "id": "careful-decisions-1", "text": "She compared the options before making a commitment.", "vi": "Cô ấy đã so sánh các lựa chọn trước khi cam kết.", "viStatus": "draft" },
-      { "id": "careful-decisions-2", "text": "A clear explanation can prevent an unnecessary disagreement.", "vi": "Một lời giải thích rõ ràng có thể giúp tránh bất đồng không cần thiết.", "viStatus": "draft" },
-      { "id": "careful-decisions-3", "text": "We changed the plan after considering the long-term effects.", "vi": "Chúng tôi đã thay đổi kế hoạch sau khi cân nhắc những ảnh hưởng lâu dài.", "viStatus": "draft" },
-      { "id": "careful-decisions-4", "text": "I'd like to sleep on it before I decide.", "vi": "Tôi muốn suy nghĩ thêm một đêm trước khi quyết định.", "viStatus": "draft", "notes": "\"sleep on it\" = wait a day before deciding" },
-      { "id": "careful-decisions-5", "text": "The cheaper option might cost us more in the long run.", "vi": "Lựa chọn rẻ hơn có thể khiến chúng ta tốn kém hơn về lâu dài.", "viStatus": "draft" },
-      { "id": "careful-decisions-6", "text": "Let's weigh the pros and cons before we commit.", "vi": "Hãy cân nhắc ưu và nhược điểm trước khi chúng ta cam kết.", "viStatus": "draft" },
-      { "id": "careful-decisions-7", "text": "He regretted rushing into the contract without reading it.", "vi": "Anh ấy hối hận vì đã vội ký hợp đồng mà không đọc kỹ.", "viStatus": "draft" },
-      { "id": "careful-decisions-8", "text": "Whatever we choose, we should be able to explain why.", "vi": "Dù chọn gì, chúng ta cũng nên giải thích được lý do.", "viStatus": "draft" },
-      { "id": "careful-decisions-9", "text": "Sometimes not deciding is a decision in itself.", "vi": "Đôi khi không quyết định cũng chính là một quyết định.", "viStatus": "draft" }
+      { "id": "careful-decisions-1", "text": "She compared the options before making a commitment.", "vi": "Cô ấy đã so sánh các lựa chọn trước khi cam kết." },
+      { "id": "careful-decisions-2", "text": "A clear explanation can prevent an unnecessary disagreement.", "vi": "Một lời giải thích rõ ràng có thể giúp tránh bất đồng không cần thiết." },
+      { "id": "careful-decisions-3", "text": "We changed the plan after considering the long-term effects.", "vi": "Chúng tôi đã thay đổi kế hoạch sau khi cân nhắc những ảnh hưởng lâu dài." },
+      { "id": "careful-decisions-4", "text": "I'd like to sleep on it before I decide.", "vi": "Tôi muốn suy nghĩ thêm một đêm trước khi quyết định.", "notes": "\"sleep on it\" = wait a day before deciding" },
+      { "id": "careful-decisions-5", "text": "The cheaper option might cost us more in the long run.", "vi": "Lựa chọn rẻ hơn có thể khiến chúng ta tốn kém hơn về lâu dài." },
+      { "id": "careful-decisions-6", "text": "Let's weigh the pros and cons before we commit.", "vi": "Hãy cân nhắc ưu và nhược điểm trước khi chúng ta cam kết." },
+      { "id": "careful-decisions-7", "text": "He regretted rushing into the contract without reading it.", "vi": "Anh ấy hối hận vì đã vội ký hợp đồng mà không đọc kỹ." },
+      { "id": "careful-decisions-8", "text": "Whatever we choose, we should be able to explain why.", "vi": "Dù chọn gì, chúng ta cũng nên giải thích được lý do." },
+      { "id": "careful-decisions-9", "text": "Sometimes not deciding is a decision in itself.", "vi": "Đôi khi không quyết định cũng chính là một quyết định." }
     ],
     "question": { "text": "Why did the man regret what he did?", "vi": "Vì sao người đàn ông hối hận về việc mình làm?", "choices": ["He signed something he hadn't read", "He bought the most expensive option", "He waited until it was too late"], "answer": 0 },
     "prompt": { "text": "Tell me about a hard decision you made. How did you make up your mind?", "vi": "Hãy kể về một quyết định khó khăn của bạn. Bạn đã quyết định như thế nào?" }
@@ -727,15 +727,15 @@
     "level": "B2",
     "targetWpm": 140,
     "sentences": [
-      { "id": "work-meetings-1", "text": "Let's get started, since everyone's here.", "vi": "Mọi người đã đến đủ, chúng ta bắt đầu thôi.", "viStatus": "draft" },
-      { "id": "work-meetings-2", "text": "Could you walk us through the latest figures?", "vi": "Bạn có thể trình bày cho chúng tôi các số liệu mới nhất không?", "viStatus": "draft" },
-      { "id": "work-meetings-3", "text": "Sorry to interrupt, but I have a quick question.", "vi": "Xin lỗi đã ngắt lời, nhưng tôi có một câu hỏi nhanh.", "viStatus": "draft" },
-      { "id": "work-meetings-4", "text": "We're running behind schedule on the new project.", "vi": "Chúng ta đang bị chậm tiến độ trong dự án mới.", "viStatus": "draft", "notes": "schedule: US /ˈskedʒuːl/, UK /ˈʃedjuːl/" },
-      { "id": "work-meetings-5", "text": "I'll follow up with the client by the end of the day.", "vi": "Tôi sẽ liên hệ lại với khách hàng trước cuối ngày.", "viStatus": "draft" },
-      { "id": "work-meetings-6", "text": "Can we push this discussion to next week?", "vi": "Chúng ta có thể dời cuộc thảo luận này sang tuần sau không?", "viStatus": "draft" },
-      { "id": "work-meetings-7", "text": "Just to be clear, who's responsible for the budget?", "vi": "Cho tôi hỏi lại cho rõ, ai chịu trách nhiệm về ngân sách?", "viStatus": "draft" },
-      { "id": "work-meetings-8", "text": "I see your point, but I'm not sure it'll work in practice.", "vi": "Tôi hiểu ý bạn, nhưng tôi không chắc nó sẽ hiệu quả trong thực tế.", "viStatus": "draft" },
-      { "id": "work-meetings-9", "text": "Let's wrap up and send out the action items.", "vi": "Chúng ta kết thúc ở đây và gửi danh sách việc cần làm nhé.", "viStatus": "draft" }
+      { "id": "work-meetings-1", "text": "Let's get started, since everyone's here.", "vi": "Mọi người đã đến đủ, chúng ta bắt đầu thôi." },
+      { "id": "work-meetings-2", "text": "Could you walk us through the latest figures?", "vi": "Bạn có thể trình bày cho chúng tôi các số liệu mới nhất không?" },
+      { "id": "work-meetings-3", "text": "Sorry to interrupt, but I have a quick question.", "vi": "Xin lỗi đã ngắt lời, nhưng tôi có một câu hỏi nhanh." },
+      { "id": "work-meetings-4", "text": "We're running behind schedule on the new project.", "vi": "Chúng ta đang bị chậm tiến độ trong dự án mới.", "notes": "schedule: US /ˈskedʒuːl/, UK /ˈʃedjuːl/" },
+      { "id": "work-meetings-5", "text": "I'll follow up with the client by the end of the day.", "vi": "Tôi sẽ liên hệ lại với khách hàng trước cuối ngày." },
+      { "id": "work-meetings-6", "text": "Can we push this discussion to next week?", "vi": "Chúng ta có thể dời cuộc thảo luận này sang tuần sau không?" },
+      { "id": "work-meetings-7", "text": "Just to be clear, who's responsible for the budget?", "vi": "Cho tôi hỏi lại cho rõ, ai chịu trách nhiệm về ngân sách?" },
+      { "id": "work-meetings-8", "text": "I see your point, but I'm not sure it'll work in practice.", "vi": "Tôi hiểu ý bạn, nhưng tôi không chắc nó sẽ hiệu quả trong thực tế." },
+      { "id": "work-meetings-9", "text": "Let's wrap up and send out the action items.", "vi": "Chúng ta kết thúc ở đây và gửi danh sách việc cần làm nhé." }
     ],
     "question": { "text": "What is the problem with the new project?", "vi": "Dự án mới đang gặp vấn đề gì?", "choices": ["It has cost more than planned", "The client has pulled out of it", "It is taking longer than planned"], "answer": 2 },
     "prompt": { "text": "What makes a meeting useful for you, and what makes it a waste of time?", "vi": "Với bạn, điều gì khiến một cuộc họp hữu ích, và điều gì khiến nó mất thời gian?" }
@@ -746,15 +746,15 @@
     "level": "B2",
     "targetWpm": 145,
     "sentences": [
-      { "id": "sharing-opinions-1", "text": "Personally, I think working from home has more benefits than drawbacks.", "vi": "Cá nhân tôi nghĩ làm việc tại nhà có nhiều lợi ích hơn bất lợi.", "viStatus": "draft" },
-      { "id": "sharing-opinions-2", "text": "I couldn't agree more.", "vi": "Tôi hoàn toàn đồng ý.", "viStatus": "draft", "notes": "means full agreement, despite the \"not\"" },
-      { "id": "sharing-opinions-3", "text": "That's a fair point, but have you considered the cost?", "vi": "Ý đó hợp lý, nhưng bạn đã tính đến chi phí chưa?", "viStatus": "draft" },
-      { "id": "sharing-opinions-4", "text": "I see it a little differently.", "vi": "Tôi nhìn nhận vấn đề hơi khác một chút.", "viStatus": "draft" },
-      { "id": "sharing-opinions-5", "text": "It depends on what you mean by success.", "vi": "Còn tùy vào việc bạn hiểu thành công là gì.", "viStatus": "draft" },
-      { "id": "sharing-opinions-6", "text": "To be honest, I haven't made up my mind yet.", "vi": "Thành thật mà nói, tôi vẫn chưa quyết định.", "viStatus": "draft", "notes": "honest: silent \"h\", /ˈɑːnɪst/" },
-      { "id": "sharing-opinions-7", "text": "The way I see it, both sides have a point.", "vi": "Theo tôi thấy, cả hai bên đều có lý.", "viStatus": "draft" },
-      { "id": "sharing-opinions-8", "text": "I used to believe that, but I've changed my mind.", "vi": "Tôi từng tin như vậy, nhưng giờ tôi đã đổi ý.", "viStatus": "draft" },
-      { "id": "sharing-opinions-9", "text": "Let's agree to disagree on this one.", "vi": "Về chuyện này, chúng ta cứ giữ quan điểm riêng vậy.", "viStatus": "draft" }
+      { "id": "sharing-opinions-1", "text": "Personally, I think working from home has more benefits than drawbacks.", "vi": "Cá nhân tôi nghĩ làm việc tại nhà có nhiều lợi ích hơn bất lợi." },
+      { "id": "sharing-opinions-2", "text": "I couldn't agree more.", "vi": "Tôi hoàn toàn đồng ý.", "notes": "means full agreement, despite the \"not\"" },
+      { "id": "sharing-opinions-3", "text": "That's a fair point, but have you considered the cost?", "vi": "Ý đó hợp lý, nhưng bạn đã tính đến chi phí chưa?" },
+      { "id": "sharing-opinions-4", "text": "I see it a little differently.", "vi": "Tôi nhìn nhận vấn đề hơi khác một chút." },
+      { "id": "sharing-opinions-5", "text": "It depends on what you mean by success.", "vi": "Còn tùy vào việc bạn hiểu thành công là gì." },
+      { "id": "sharing-opinions-6", "text": "To be honest, I haven't made up my mind yet.", "vi": "Thành thật mà nói, tôi vẫn chưa quyết định.", "notes": "honest: silent \"h\", /ˈɑːnɪst/" },
+      { "id": "sharing-opinions-7", "text": "The way I see it, both sides have a point.", "vi": "Theo tôi thấy, cả hai bên đều có lý." },
+      { "id": "sharing-opinions-8", "text": "I used to believe that, but I've changed my mind.", "vi": "Tôi từng tin như vậy, nhưng giờ tôi đã đổi ý." },
+      { "id": "sharing-opinions-9", "text": "Let's agree to disagree on this one.", "vi": "Về chuyện này, chúng ta cứ giữ quan điểm riêng vậy." }
     ],
     "question": { "text": "What does the speaker think about working from home?", "vi": "Người nói nghĩ gì về việc làm việc tại nhà?", "choices": ["It does more harm than good", "It only suits large companies", "It does more good than harm"], "answer": 2 },
     "prompt": { "text": "Would you rather work from home or in an office? Why?", "vi": "Bạn thích làm việc tại nhà hay ở văn phòng hơn? Vì sao?" }
@@ -765,15 +765,15 @@
     "level": "B2",
     "targetWpm": 150,
     "sentences": [
-      { "id": "solving-problems-1", "text": "I'm afraid there's been a mistake with my order.", "vi": "Tôi e là đơn hàng của tôi đã bị nhầm.", "viStatus": "draft" },
-      { "id": "solving-problems-2", "text": "The heating hasn't been working properly since last week.", "vi": "Máy sưởi không hoạt động bình thường từ tuần trước.", "viStatus": "draft" },
-      { "id": "solving-problems-3", "text": "Would it be possible to get a refund instead?", "vi": "Thay vào đó, tôi có thể được hoàn tiền không?", "viStatus": "draft" },
-      { "id": "solving-problems-4", "text": "I've already tried restarting it, but nothing happened.", "vi": "Tôi đã thử khởi động lại rồi, nhưng không có gì xảy ra.", "viStatus": "draft" },
-      { "id": "solving-problems-5", "text": "Let's figure out what went wrong before we fix it.", "vi": "Hãy tìm hiểu xem sai ở đâu trước khi khắc phục.", "viStatus": "draft" },
-      { "id": "solving-problems-6", "text": "I understand your frustration, and I'll do my best to help.", "vi": "Tôi hiểu sự bực bội của bạn và tôi sẽ cố gắng hết sức để giúp.", "viStatus": "draft" },
-      { "id": "solving-problems-7", "text": "If that doesn't work, we'll send a technician tomorrow.", "vi": "Nếu cách đó không được, chúng tôi sẽ cử kỹ thuật viên đến vào ngày mai.", "viStatus": "draft", "notes": "technician: stress on NI" },
-      { "id": "solving-problems-8", "text": "Could you put that in writing for me?", "vi": "Bạn có thể xác nhận điều đó bằng văn bản cho tôi không?", "viStatus": "draft" },
-      { "id": "solving-problems-9", "text": "Thanks for sorting this out so quickly.", "vi": "Cảm ơn bạn đã giải quyết việc này nhanh như vậy.", "viStatus": "draft" }
+      { "id": "solving-problems-1", "text": "I'm afraid there's been a mistake with my order.", "vi": "Tôi e là đơn hàng của tôi đã bị nhầm." },
+      { "id": "solving-problems-2", "text": "The heating hasn't been working properly since last week.", "vi": "Máy sưởi không hoạt động bình thường từ tuần trước." },
+      { "id": "solving-problems-3", "text": "Would it be possible to get a refund instead?", "vi": "Thay vào đó, tôi có thể được hoàn tiền không?" },
+      { "id": "solving-problems-4", "text": "I've already tried restarting it, but nothing happened.", "vi": "Tôi đã thử khởi động lại rồi, nhưng không có gì xảy ra." },
+      { "id": "solving-problems-5", "text": "Let's figure out what went wrong before we fix it.", "vi": "Hãy tìm hiểu xem sai ở đâu trước khi khắc phục." },
+      { "id": "solving-problems-6", "text": "I understand your frustration, and I'll do my best to help.", "vi": "Tôi hiểu sự bực bội của bạn và tôi sẽ cố gắng hết sức để giúp." },
+      { "id": "solving-problems-7", "text": "If that doesn't work, we'll send a technician tomorrow.", "vi": "Nếu cách đó không được, chúng tôi sẽ cử kỹ thuật viên đến vào ngày mai.", "notes": "technician: stress on NI" },
+      { "id": "solving-problems-8", "text": "Could you put that in writing for me?", "vi": "Bạn có thể xác nhận điều đó bằng văn bản cho tôi không?" },
+      { "id": "solving-problems-9", "text": "Thanks for sorting this out so quickly.", "vi": "Cảm ơn bạn đã giải quyết việc này nhanh như vậy." }
     ],
     "question": { "text": "What will the company do if the first solution fails?", "vi": "Công ty sẽ làm gì nếu cách đầu tiên không hiệu quả?", "choices": ["Give a full refund", "Send someone the next day", "Replace the item for free"], "answer": 1 },
     "prompt": { "text": "Tell me about a problem you solved recently.", "vi": "Hãy kể về một vấn đề bạn đã giải quyết gần đây." }
@@ -784,15 +784,15 @@
     "level": "B2",
     "targetWpm": 135,
     "sentences": [
-      { "id": "negotiating-1", "text": "We're interested, but the price is higher than we expected.", "vi": "Chúng tôi quan tâm, nhưng giá cao hơn chúng tôi dự kiến.", "viStatus": "draft", "notes": "\"expected\" ends in /ɪd/" },
-      { "id": "negotiating-2", "text": "Is there any flexibility on the delivery date?", "vi": "Ngày giao hàng có thể linh động được không?", "viStatus": "draft" },
-      { "id": "negotiating-3", "text": "If you can lower the price, we'll place a larger order.", "vi": "Nếu bên bạn giảm được giá, chúng tôi sẽ đặt đơn hàng lớn hơn.", "viStatus": "draft" },
-      { "id": "negotiating-4", "text": "I understand your position, but it doesn't solve our budget problem.", "vi": "Tôi hiểu lập trường của bên bạn, nhưng điều đó không giải quyết được vấn đề ngân sách của chúng tôi.", "viStatus": "draft" },
-      { "id": "negotiating-5", "text": "What would you need from us to make this work?", "vi": "Bên bạn cần chúng tôi làm gì để thỏa thuận này thành công?", "viStatus": "draft" },
-      { "id": "negotiating-6", "text": "We could meet you halfway on the shipping costs.", "vi": "Chúng tôi có thể chia đôi chi phí vận chuyển với bên bạn.", "viStatus": "draft", "notes": "\"meet someone halfway\" = each side gives up part of what it wants" },
-      { "id": "negotiating-7", "text": "I'm afraid that's the lowest we can go.", "vi": "Tôi e rằng đó là mức thấp nhất chúng tôi có thể đưa ra.", "viStatus": "draft" },
-      { "id": "negotiating-8", "text": "Let me check with my manager and get back to you tomorrow.", "vi": "Để tôi hỏi lại quản lý và ngày mai sẽ phản hồi bạn.", "viStatus": "draft", "notes": "\"get back to you\" = reply to you later" },
-      { "id": "negotiating-9", "text": "I think we have a deal.", "vi": "Tôi nghĩ chúng ta đã đạt được thỏa thuận.", "viStatus": "draft" }
+      { "id": "negotiating-1", "text": "We're interested, but the price is higher than we expected.", "vi": "Chúng tôi quan tâm, nhưng giá cao hơn chúng tôi dự kiến.", "notes": "\"expected\" ends in /ɪd/" },
+      { "id": "negotiating-2", "text": "Is there any flexibility on the delivery date?", "vi": "Ngày giao hàng có thể linh động được không?" },
+      { "id": "negotiating-3", "text": "If you can lower the price, we'll place a larger order.", "vi": "Nếu bên bạn giảm được giá, chúng tôi sẽ đặt đơn hàng lớn hơn." },
+      { "id": "negotiating-4", "text": "I understand your position, but it doesn't solve our budget problem.", "vi": "Tôi hiểu lập trường của bên bạn, nhưng điều đó không giải quyết được vấn đề ngân sách của chúng tôi." },
+      { "id": "negotiating-5", "text": "What would you need from us to make this work?", "vi": "Bên bạn cần chúng tôi làm gì để thỏa thuận này thành công?" },
+      { "id": "negotiating-6", "text": "We could meet you halfway on the shipping costs.", "vi": "Chúng tôi có thể chia đôi chi phí vận chuyển với bên bạn.", "notes": "\"meet someone halfway\" = each side gives up part of what it wants" },
+      { "id": "negotiating-7", "text": "I'm afraid that's the lowest we can go.", "vi": "Tôi e rằng đó là mức thấp nhất chúng tôi có thể đưa ra." },
+      { "id": "negotiating-8", "text": "Let me check with my manager and get back to you tomorrow.", "vi": "Để tôi hỏi lại quản lý và ngày mai sẽ phản hồi bạn.", "notes": "\"get back to you\" = reply to you later" },
+      { "id": "negotiating-9", "text": "I think we have a deal.", "vi": "Tôi nghĩ chúng ta đã đạt được thỏa thuận." }
     ],
     "question": { "text": "What offer is made about the shipping costs?", "vi": "Một bên đề nghị thế nào về chi phí vận chuyển?", "choices": ["To share them", "To pay all of them", "To discuss them next month"], "answer": 0 },
     "prompt": { "text": "When did you last bargain for something, and how did it go?", "vi": "Lần gần đây nhất bạn mặc cả là khi nào, và kết quả ra sao?" }
@@ -803,15 +803,15 @@
     "level": "B2",
     "targetWpm": 140,
     "sentences": [
-      { "id": "giving-feedback-1", "text": "Do you have a few minutes to talk about the report?", "vi": "Bạn có vài phút để nói về bản báo cáo không?", "viStatus": "draft" },
-      { "id": "giving-feedback-2", "text": "Overall, you did a really good job on it.", "vi": "Nhìn chung, bạn đã làm rất tốt.", "viStatus": "draft" },
-      { "id": "giving-feedback-3", "text": "The analysis was clear and well organized.", "vi": "Phần phân tích rõ ràng và được sắp xếp tốt.", "viStatus": "draft" },
-      { "id": "giving-feedback-4", "text": "One thing I'd like you to work on is the summary.", "vi": "Một điểm tôi muốn bạn cải thiện là phần tóm tắt.", "viStatus": "draft", "notes": "\"work on\" = practice and improve" },
-      { "id": "giving-feedback-5", "text": "It's a bit long, so the main message gets lost.", "vi": "Phần đó hơi dài nên ý chính bị lu mờ.", "viStatus": "draft" },
-      { "id": "giving-feedback-6", "text": "Next time, try to put the key numbers first.", "vi": "Lần sau, hãy thử đưa các con số quan trọng lên đầu.", "viStatus": "draft", "notes": "link \"next time\": say the /t/ once, lightly" },
-      { "id": "giving-feedback-7", "text": "Thanks for the feedback; that's really helpful.", "vi": "Cảm ơn góp ý của bạn, thật sự rất hữu ích.", "viStatus": "draft" },
-      { "id": "giving-feedback-8", "text": "Could you give me an example of what you mean?", "vi": "Bạn có thể cho tôi một ví dụ về ý bạn muốn nói không?", "viStatus": "draft" },
-      { "id": "giving-feedback-9", "text": "I'll revise it and send you a new version on Friday.", "vi": "Tôi sẽ chỉnh sửa và gửi bạn bản mới vào thứ Sáu.", "viStatus": "draft" }
+      { "id": "giving-feedback-1", "text": "Do you have a few minutes to talk about the report?", "vi": "Bạn có vài phút để nói về bản báo cáo không?" },
+      { "id": "giving-feedback-2", "text": "Overall, you did a really good job on it.", "vi": "Nhìn chung, bạn đã làm rất tốt." },
+      { "id": "giving-feedback-3", "text": "The analysis was clear and well organized.", "vi": "Phần phân tích rõ ràng và được sắp xếp tốt." },
+      { "id": "giving-feedback-4", "text": "One thing I'd like you to work on is the summary.", "vi": "Một điểm tôi muốn bạn cải thiện là phần tóm tắt.", "notes": "\"work on\" = practice and improve" },
+      { "id": "giving-feedback-5", "text": "It's a bit long, so the main message gets lost.", "vi": "Phần đó hơi dài nên ý chính bị lu mờ." },
+      { "id": "giving-feedback-6", "text": "Next time, try to put the key numbers first.", "vi": "Lần sau, hãy thử đưa các con số quan trọng lên đầu.", "notes": "link \"next time\": say the /t/ once, lightly" },
+      { "id": "giving-feedback-7", "text": "Thanks for the feedback; that's really helpful.", "vi": "Cảm ơn góp ý của bạn, thật sự rất hữu ích." },
+      { "id": "giving-feedback-8", "text": "Could you give me an example of what you mean?", "vi": "Bạn có thể cho tôi một ví dụ về ý bạn muốn nói không?" },
+      { "id": "giving-feedback-9", "text": "I'll revise it and send you a new version on Friday.", "vi": "Tôi sẽ chỉnh sửa và gửi bạn bản mới vào thứ Sáu." }
     ],
     "question": { "text": "What needs to be improved in the report?", "vi": "Bản báo cáo cần cải thiện điều gì?", "choices": ["The summary is too long", "The analysis is hard to follow", "The key numbers are wrong"], "answer": 0 },
     "prompt": { "text": "What is the most useful feedback you have ever received?", "vi": "Lời góp ý hữu ích nhất bạn từng nhận được là gì?" }
@@ -822,15 +822,15 @@
     "level": "B2",
     "targetWpm": 150,
     "sentences": [
-      { "id": "news-and-media-1", "text": "Where do you usually get your news from?", "vi": "Bạn thường xem tin tức từ đâu?", "viStatus": "draft" },
-      { "id": "news-and-media-2", "text": "I mostly read the news on my phone.", "vi": "Tôi chủ yếu đọc tin trên điện thoại.", "viStatus": "draft" },
-      { "id": "news-and-media-3", "text": "It's hard to know which sources you can trust.", "vi": "Thật khó để biết nguồn tin nào đáng tin cậy.", "viStatus": "draft" },
-      { "id": "news-and-media-4", "text": "That headline is misleading; the article says something different.", "vi": "Tiêu đề đó gây hiểu lầm; bài báo nói một điều khác hẳn.", "viStatus": "draft", "notes": "\"misleading\" = gives people the wrong idea" },
-      { "id": "news-and-media-5", "text": "I always check whether a story has been reported elsewhere.", "vi": "Tôi luôn kiểm tra xem tin đó đã được đưa ở nơi khác chưa.", "viStatus": "draft" },
-      { "id": "news-and-media-6", "text": "Social media spreads rumors faster than the truth.", "vi": "Mạng xã hội lan truyền tin đồn nhanh hơn sự thật.", "viStatus": "draft" },
-      { "id": "news-and-media-7", "text": "The report was based on a survey of two thousand people.", "vi": "Bản tin dựa trên một cuộc khảo sát hai nghìn người.", "viStatus": "draft", "notes": "\"based\" ends in /t/" },
-      { "id": "news-and-media-8", "text": "Some channels focus more on opinion than on facts.", "vi": "Một số kênh tập trung vào quan điểm nhiều hơn là dữ kiện.", "viStatus": "draft" },
-      { "id": "news-and-media-9", "text": "I try to read at least two points of view on every issue.", "vi": "Tôi cố gắng đọc ít nhất hai quan điểm về mỗi vấn đề.", "viStatus": "draft" }
+      { "id": "news-and-media-1", "text": "Where do you usually get your news from?", "vi": "Bạn thường xem tin tức từ đâu?" },
+      { "id": "news-and-media-2", "text": "I mostly read the news on my phone.", "vi": "Tôi chủ yếu đọc tin trên điện thoại." },
+      { "id": "news-and-media-3", "text": "It's hard to know which sources you can trust.", "vi": "Thật khó để biết nguồn tin nào đáng tin cậy." },
+      { "id": "news-and-media-4", "text": "That headline is misleading; the article says something different.", "vi": "Tiêu đề đó gây hiểu lầm; bài báo nói một điều khác hẳn.", "notes": "\"misleading\" = gives people the wrong idea" },
+      { "id": "news-and-media-5", "text": "I always check whether a story has been reported elsewhere.", "vi": "Tôi luôn kiểm tra xem tin đó đã được đưa ở nơi khác chưa." },
+      { "id": "news-and-media-6", "text": "Social media spreads rumors faster than the truth.", "vi": "Mạng xã hội lan truyền tin đồn nhanh hơn sự thật." },
+      { "id": "news-and-media-7", "text": "The report was based on a survey of two thousand people.", "vi": "Bản tin dựa trên một cuộc khảo sát hai nghìn người.", "notes": "\"based\" ends in /t/" },
+      { "id": "news-and-media-8", "text": "Some channels focus more on opinion than on facts.", "vi": "Một số kênh tập trung vào quan điểm nhiều hơn là dữ kiện." },
+      { "id": "news-and-media-9", "text": "I try to read at least two points of view on every issue.", "vi": "Tôi cố gắng đọc ít nhất hai quan điểm về mỗi vấn đề." }
     ],
     "question": { "text": "What was the news report based on?", "vi": "Bản tin dựa trên điều gì?", "choices": ["Interviews with a few experts", "Posts on social media", "A survey of two thousand people"], "answer": 2 },
     "prompt": { "text": "Where do you get your news, and how much do you trust it?", "vi": "Bạn xem tin tức ở đâu, và bạn tin những nguồn đó đến mức nào?" }
@@ -841,15 +841,15 @@
     "level": "B2",
     "targetWpm": 140,
     "sentences": [
-      { "id": "presenting-an-idea-1", "text": "Thank you all for coming this morning.", "vi": "Cảm ơn mọi người đã đến dự sáng nay.", "viStatus": "draft" },
-      { "id": "presenting-an-idea-2", "text": "Today I'd like to propose a new way of onboarding customers.", "vi": "Hôm nay tôi muốn đề xuất một cách mới để giúp khách hàng làm quen với sản phẩm.", "viStatus": "draft", "notes": "stress \"pro-POSE\" and \"ON-board-ing\"" },
-      { "id": "presenting-an-idea-3", "text": "At the moment, almost a third of new users leave within a week.", "vi": "Hiện nay, gần một phần ba người dùng mới rời đi trong vòng một tuần.", "viStatus": "draft", "notes": "\"third\": /θ/ then /ɜːr/" },
-      { "id": "presenting-an-idea-4", "text": "Our research suggests that the first step is too complicated.", "vi": "Nghiên cứu của chúng tôi cho thấy bước đầu tiên quá phức tạp.", "viStatus": "draft", "notes": "\"suggests\": say both /s/ sounds, \"sug-JESTS\"" },
-      { "id": "presenting-an-idea-5", "text": "So we've designed a shorter, guided setup.", "vi": "Vì vậy chúng tôi đã thiết kế một bước cài đặt ngắn hơn, có hướng dẫn.", "viStatus": "draft" },
-      { "id": "presenting-an-idea-6", "text": "In a small trial, completion rose from sixty to eighty-five percent.", "vi": "Trong một thử nghiệm nhỏ, tỉ lệ hoàn thành tăng từ sáu mươi lên tám mươi lăm phần trăm.", "viStatus": "draft", "notes": "\"sixty\" stresses the first syllable; \"sixteen\" stresses the second" },
-      { "id": "presenting-an-idea-7", "text": "The main risk is that some advanced users may find it too basic.", "vi": "Rủi ro chính là một số người dùng thành thạo có thể thấy nó quá đơn giản.", "viStatus": "draft" },
-      { "id": "presenting-an-idea-8", "text": "To address that, they'll be able to skip straight to the full settings.", "vi": "Để giải quyết điều đó, họ có thể bỏ qua và vào thẳng phần cài đặt đầy đủ.", "viStatus": "draft" },
-      { "id": "presenting-an-idea-9", "text": "I'm happy to take any questions now.", "vi": "Bây giờ tôi xin trả lời các câu hỏi.", "viStatus": "draft" }
+      { "id": "presenting-an-idea-1", "text": "Thank you all for coming this morning.", "vi": "Cảm ơn mọi người đã đến dự sáng nay." },
+      { "id": "presenting-an-idea-2", "text": "Today I'd like to propose a new way of onboarding customers.", "vi": "Hôm nay tôi muốn đề xuất một cách mới để giúp khách hàng làm quen với sản phẩm.", "notes": "stress \"pro-POSE\" and \"ON-board-ing\"" },
+      { "id": "presenting-an-idea-3", "text": "At the moment, almost a third of new users leave within a week.", "vi": "Hiện nay, gần một phần ba người dùng mới rời đi trong vòng một tuần.", "notes": "\"third\": /θ/ then /ɜːr/" },
+      { "id": "presenting-an-idea-4", "text": "Our research suggests that the first step is too complicated.", "vi": "Nghiên cứu của chúng tôi cho thấy bước đầu tiên quá phức tạp.", "notes": "\"suggests\": say both /s/ sounds, \"sug-JESTS\"" },
+      { "id": "presenting-an-idea-5", "text": "So we've designed a shorter, guided setup.", "vi": "Vì vậy chúng tôi đã thiết kế một bước cài đặt ngắn hơn, có hướng dẫn." },
+      { "id": "presenting-an-idea-6", "text": "In a small trial, completion rose from sixty to eighty-five percent.", "vi": "Trong một thử nghiệm nhỏ, tỉ lệ hoàn thành tăng từ sáu mươi lên tám mươi lăm phần trăm.", "notes": "\"sixty\" stresses the first syllable; \"sixteen\" stresses the second" },
+      { "id": "presenting-an-idea-7", "text": "The main risk is that some advanced users may find it too basic.", "vi": "Rủi ro chính là một số người dùng thành thạo có thể thấy nó quá đơn giản." },
+      { "id": "presenting-an-idea-8", "text": "To address that, they'll be able to skip straight to the full settings.", "vi": "Để giải quyết điều đó, họ có thể bỏ qua và vào thẳng phần cài đặt đầy đủ." },
+      { "id": "presenting-an-idea-9", "text": "I'm happy to take any questions now.", "vi": "Bây giờ tôi xin trả lời các câu hỏi." }
     ],
     "question": { "text": "What problem is the idea meant to solve?", "vi": "Ý tưởng này nhằm giải quyết vấn đề gì?", "choices": ["Prices are too high for new users", "New users give up early", "Advanced users want more settings"], "answer": 1 },
     "prompt": { "text": "What would you like to change at your workplace or in your neighborhood?", "vi": "Bạn muốn thay đổi điều gì ở nơi làm việc hoặc khu phố của mình?" }
@@ -860,15 +860,15 @@
     "level": "B2",
     "targetWpm": 140,
     "sentences": [
-      { "id": "networking-small-talk-1", "text": "Hi, I don't think we've met. I'm Linh.", "vi": "Chào bạn, hình như chúng ta chưa gặp nhau. Tôi là Linh.", "viStatus": "draft", "notes": "\"don't think\": the t of \"don't\" is barely heard" },
-      { "id": "networking-small-talk-2", "text": "Nice to meet you. What brings you to the conference?", "vi": "Rất vui được gặp bạn. Điều gì đưa bạn đến hội nghị này?", "viStatus": "draft" },
-      { "id": "networking-small-talk-3", "text": "I'm mainly here for the talks on design.", "vi": "Tôi đến chủ yếu để nghe các bài nói về thiết kế.", "viStatus": "draft" },
-      { "id": "networking-small-talk-4", "text": "That keynote this morning was really thought-provoking.", "vi": "Bài phát biểu chính sáng nay thật sự gợi nhiều suy nghĩ.", "viStatus": "draft", "notes": "\"thought\": /θ/ at the start, the gh is silent" },
-      { "id": "networking-small-talk-5", "text": "How long have you been working in the industry?", "vi": "Bạn làm trong ngành được bao lâu rồi?", "viStatus": "draft", "notes": "\"How long have you been\": the present perfect continuous" },
-      { "id": "networking-small-talk-6", "text": "I switched from engineering to product about two years ago.", "vi": "Tôi chuyển từ mảng kỹ thuật sang mảng sản phẩm khoảng hai năm trước.", "viStatus": "draft" },
-      { "id": "networking-small-talk-7", "text": "That must have been quite a change.", "vi": "Chắc hẳn đó là một thay đổi lớn.", "viStatus": "draft", "notes": "\"must have been\" often sounds like \"must-uv-bin\"" },
-      { "id": "networking-small-talk-8", "text": "Do you have a card, or shall we connect online?", "vi": "Bạn có danh thiếp không, hay mình kết nối trên mạng nhé?", "viStatus": "draft" },
-      { "id": "networking-small-talk-9", "text": "It was great talking to you. Enjoy the rest of the event.", "vi": "Rất vui được nói chuyện với bạn. Chúc bạn tiếp tục có thời gian vui vẻ tại sự kiện.", "viStatus": "draft" }
+      { "id": "networking-small-talk-1", "text": "Hi, I don't think we've met. I'm Linh.", "vi": "Chào bạn, hình như chúng ta chưa gặp nhau. Tôi là Linh.", "notes": "\"don't think\": the t of \"don't\" is barely heard" },
+      { "id": "networking-small-talk-2", "text": "Nice to meet you. What brings you to the conference?", "vi": "Rất vui được gặp bạn. Điều gì đưa bạn đến hội nghị này?" },
+      { "id": "networking-small-talk-3", "text": "I'm mainly here for the talks on design.", "vi": "Tôi đến chủ yếu để nghe các bài nói về thiết kế." },
+      { "id": "networking-small-talk-4", "text": "That keynote this morning was really thought-provoking.", "vi": "Bài phát biểu chính sáng nay thật sự gợi nhiều suy nghĩ.", "notes": "\"thought\": /θ/ at the start, the gh is silent" },
+      { "id": "networking-small-talk-5", "text": "How long have you been working in the industry?", "vi": "Bạn làm trong ngành được bao lâu rồi?", "notes": "\"How long have you been\": the present perfect continuous" },
+      { "id": "networking-small-talk-6", "text": "I switched from engineering to product about two years ago.", "vi": "Tôi chuyển từ mảng kỹ thuật sang mảng sản phẩm khoảng hai năm trước." },
+      { "id": "networking-small-talk-7", "text": "That must have been quite a change.", "vi": "Chắc hẳn đó là một thay đổi lớn.", "notes": "\"must have been\" often sounds like \"must-uv-bin\"" },
+      { "id": "networking-small-talk-8", "text": "Do you have a card, or shall we connect online?", "vi": "Bạn có danh thiếp không, hay mình kết nối trên mạng nhé?" },
+      { "id": "networking-small-talk-9", "text": "It was great talking to you. Enjoy the rest of the event.", "vi": "Rất vui được nói chuyện với bạn. Chúc bạn tiếp tục có thời gian vui vẻ tại sự kiện." }
     ],
     "question": { "text": "What did one of the speakers do two years ago?", "vi": "Hai năm trước, một trong những người nói đã làm gì?", "choices": ["Gave a talk at the same event", "Started a design company", "Moved into a different kind of work"], "answer": 2 },
     "prompt": { "text": "How do you start a conversation with someone you don't know?", "vi": "Bạn bắt chuyện với người lạ như thế nào?" }
@@ -879,15 +879,15 @@
     "level": "B2",
     "targetWpm": 135,
     "sentences": [
-      { "id": "asking-for-a-raise-1", "text": "Thanks for making time. I'd like to talk about my salary.", "vi": "Cảm ơn chị đã dành thời gian. Em muốn trao đổi về mức lương của em.", "viStatus": "draft", "speaker": "A" },
-      { "id": "asking-for-a-raise-2", "text": "Of course. What did you have in mind?", "vi": "Được chứ. Em mong muốn thế nào?", "viStatus": "draft", "speaker": "B", "notes": "\"have in mind\" = be thinking of" },
-      { "id": "asking-for-a-raise-3", "text": "Over the past year, I've taken on two extra clients and trained a new hire.", "vi": "Trong năm qua, em đã nhận thêm hai khách hàng và đào tạo một nhân viên mới.", "viStatus": "draft", "speaker": "A", "notes": "\"take on\" = accept more work" },
-      { "id": "asking-for-a-raise-4", "text": "You have, and the whole team has noticed.", "vi": "Đúng vậy, và cả nhóm đều ghi nhận điều đó.", "viStatus": "draft", "speaker": "B" },
-      { "id": "asking-for-a-raise-5", "text": "Given that, I was hoping for an increase of around ten percent.", "vi": "Vì vậy, em mong được tăng khoảng mười phần trăm.", "viStatus": "draft", "speaker": "A", "notes": "\"I was hoping\" is softer than \"I want\"; \"increase\" as a noun stresses the first syllable" },
-      { "id": "asking-for-a-raise-6", "text": "Honestly, ten percent would be difficult before the new budget in April.", "vi": "Nói thật, mười phần trăm thì khó, ít nhất là đến khi có ngân sách mới vào tháng Tư.", "viStatus": "draft", "speaker": "B" },
-      { "id": "asking-for-a-raise-7", "text": "Could we agree on a smaller raise now and review it then?", "vi": "Vậy bây giờ mình thống nhất tăng ít hơn, rồi đến lúc đó xem xét lại được không ạ?", "viStatus": "draft", "speaker": "A" },
-      { "id": "asking-for-a-raise-8", "text": "That sounds reasonable. I'll see whether I can get five percent approved.", "vi": "Nghe hợp lý đấy. Để chị xem có xin duyệt được năm phần trăm không.", "viStatus": "draft", "speaker": "B", "notes": "\"get something approved\" = have someone say yes to it" },
-      { "id": "asking-for-a-raise-9", "text": "I appreciate that. Shall I send you a short summary of what I've done?", "vi": "Em cảm ơn chị. Em gửi chị bản tóm tắt ngắn những việc em đã làm nhé?", "viStatus": "draft", "speaker": "A" }
+      { "id": "asking-for-a-raise-1", "text": "Thanks for making time. I'd like to talk about my salary.", "vi": "Cảm ơn chị đã dành thời gian. Em muốn trao đổi về mức lương của em.", "speaker": "A" },
+      { "id": "asking-for-a-raise-2", "text": "Of course. What did you have in mind?", "vi": "Được chứ. Em mong muốn thế nào?", "speaker": "B", "notes": "\"have in mind\" = be thinking of" },
+      { "id": "asking-for-a-raise-3", "text": "Over the past year, I've taken on two extra clients and trained a new hire.", "vi": "Trong năm qua, em đã nhận thêm hai khách hàng và đào tạo một nhân viên mới.", "speaker": "A", "notes": "\"take on\" = accept more work" },
+      { "id": "asking-for-a-raise-4", "text": "You have, and the whole team has noticed.", "vi": "Đúng vậy, và cả nhóm đều ghi nhận điều đó.", "speaker": "B" },
+      { "id": "asking-for-a-raise-5", "text": "Given that, I was hoping for an increase of around ten percent.", "vi": "Vì vậy, em mong được tăng khoảng mười phần trăm.", "speaker": "A", "notes": "\"I was hoping\" is softer than \"I want\"; \"increase\" as a noun stresses the first syllable" },
+      { "id": "asking-for-a-raise-6", "text": "Honestly, ten percent would be difficult before the new budget in April.", "vi": "Nói thật, mười phần trăm thì khó, ít nhất là đến khi có ngân sách mới vào tháng Tư.", "speaker": "B" },
+      { "id": "asking-for-a-raise-7", "text": "Could we agree on a smaller raise now and review it then?", "vi": "Vậy bây giờ mình thống nhất tăng ít hơn, rồi đến lúc đó xem xét lại được không ạ?", "speaker": "A" },
+      { "id": "asking-for-a-raise-8", "text": "That sounds reasonable. I'll see whether I can get five percent approved.", "vi": "Nghe hợp lý đấy. Để chị xem có xin duyệt được năm phần trăm không.", "speaker": "B", "notes": "\"get something approved\" = have someone say yes to it" },
+      { "id": "asking-for-a-raise-9", "text": "I appreciate that. Shall I send you a short summary of what I've done?", "vi": "Em cảm ơn chị. Em gửi chị bản tóm tắt ngắn những việc em đã làm nhé?", "speaker": "A" }
     ],
     "question": { "text": "What do they agree on?", "vi": "Hai người thống nhất điều gì?", "choices": ["A small raise now and another look later", "A ten percent raise starting this month", "No raise at all until the new budget"], "answer": 0 },
     "prompt": { "text": "What achievement at work or in your studies are you proud of?", "vi": "Bạn tự hào về thành tích nào trong công việc hoặc học tập?" }
@@ -898,15 +898,15 @@
     "level": "B2",
     "targetWpm": 140,
     "sentences": [
-      { "id": "caring-for-parents-1", "text": "Mom sounded exhausted when I called her last night.", "vi": "Tối qua em gọi điện, nghe giọng mẹ mệt lắm.", "viStatus": "draft", "speaker": "A", "notes": "\"exhausted\" = very tired; the h is silent" },
-      { "id": "caring-for-parents-2", "text": "I know. Looking after Dad on her own is wearing her out.", "vi": "Anh biết. Một mình chăm bố khiến mẹ kiệt sức.", "viStatus": "draft", "speaker": "B", "notes": "\"wear someone out\" = make them very tired" },
-      { "id": "caring-for-parents-3", "text": "Maybe we should ask them to move in with one of us.", "vi": "Hay là mình mời bố mẹ chuyển đến ở với một trong hai anh em?", "viStatus": "draft", "speaker": "A" },
-      { "id": "caring-for-parents-4", "text": "They'd never leave that house; all their friends are nearby.", "vi": "Bố mẹ không đời nào chịu rời căn nhà đó đâu, bạn bè đều ở gần đấy cả.", "viStatus": "draft", "speaker": "B" },
-      { "id": "caring-for-parents-5", "text": "What if we paid someone to help out a few days a week?", "vi": "Hay là mình thuê người đến đỡ đần vài ngày một tuần?", "viStatus": "draft", "speaker": "A", "notes": "\"What if we paid\": the past form makes the idea more tentative" },
-      { "id": "caring-for-parents-6", "text": "That could work, as long as Mom gets to choose the person.", "vi": "Thế cũng được, miễn là để mẹ tự chọn người.", "viStatus": "draft", "speaker": "B", "notes": "\"as long as\" = only if" },
-      { "id": "caring-for-parents-7", "text": "I can cover half the cost if you handle the paperwork.", "vi": "Em lo được một nửa chi phí nếu anh lo phần giấy tờ.", "viStatus": "draft", "speaker": "A", "notes": "\"half\": the l is silent" },
-      { "id": "caring-for-parents-8", "text": "Deal. And let's take turns visiting on weekends.", "vi": "Nhất trí. Với lại cuối tuần anh em mình thay phiên nhau về thăm nhé.", "viStatus": "draft", "speaker": "B", "notes": "\"take turns\" + -ing" },
-      { "id": "caring-for-parents-9", "text": "Let's call her together tonight and see how she feels about it.", "vi": "Tối nay mình cùng gọi cho mẹ, xem mẹ thấy thế nào nhé.", "viStatus": "draft", "speaker": "A" }
+      { "id": "caring-for-parents-1", "text": "Mom sounded exhausted when I called her last night.", "vi": "Tối qua em gọi điện, nghe giọng mẹ mệt lắm.", "speaker": "A", "notes": "\"exhausted\" = very tired; the h is silent" },
+      { "id": "caring-for-parents-2", "text": "I know. Looking after Dad on her own is wearing her out.", "vi": "Anh biết. Một mình chăm bố khiến mẹ kiệt sức.", "speaker": "B", "notes": "\"wear someone out\" = make them very tired" },
+      { "id": "caring-for-parents-3", "text": "Maybe we should ask them to move in with one of us.", "vi": "Hay là mình mời bố mẹ chuyển đến ở với một trong hai anh em?", "speaker": "A" },
+      { "id": "caring-for-parents-4", "text": "They'd never leave that house; all their friends are nearby.", "vi": "Bố mẹ không đời nào chịu rời căn nhà đó đâu, bạn bè đều ở gần đấy cả.", "speaker": "B" },
+      { "id": "caring-for-parents-5", "text": "What if we paid someone to help out a few days a week?", "vi": "Hay là mình thuê người đến đỡ đần vài ngày một tuần?", "speaker": "A", "notes": "\"What if we paid\": the past form makes the idea more tentative" },
+      { "id": "caring-for-parents-6", "text": "That could work, as long as Mom gets to choose the person.", "vi": "Thế cũng được, miễn là để mẹ tự chọn người.", "speaker": "B", "notes": "\"as long as\" = only if" },
+      { "id": "caring-for-parents-7", "text": "I can cover half the cost if you handle the paperwork.", "vi": "Em lo được một nửa chi phí nếu anh lo phần giấy tờ.", "speaker": "A", "notes": "\"half\": the l is silent" },
+      { "id": "caring-for-parents-8", "text": "Deal. And let's take turns visiting on weekends.", "vi": "Nhất trí. Với lại cuối tuần anh em mình thay phiên nhau về thăm nhé.", "speaker": "B", "notes": "\"take turns\" + -ing" },
+      { "id": "caring-for-parents-9", "text": "Let's call her together tonight and see how she feels about it.", "vi": "Tối nay mình cùng gọi cho mẹ, xem mẹ thấy thế nào nhé.", "speaker": "A" }
     ],
     "question": { "text": "What solution do they like best?", "vi": "Họ thấy giải pháp nào ổn nhất?", "choices": ["Moving their parents to the city", "Paying someone to help at the house", "Taking time off work to help"], "answer": 1 },
     "prompt": { "text": "How do people in your family take care of one another?", "vi": "Mọi người trong gia đình bạn chăm sóc nhau như thế nào?" }

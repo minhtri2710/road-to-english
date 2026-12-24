@@ -17,14 +17,6 @@ const (
 	LevelB2 Level = "B2"
 )
 
-// VIStatus records whether a sentence's Vietnamese has had a native check.
-type VIStatus string
-
-const (
-	VIStatusDraft   VIStatus = "draft"
-	VIStatusChecked VIStatus = "checked"
-)
-
 // Speaker is the voice that says a sentence in a dialogue lesson.
 type Speaker string
 
@@ -34,12 +26,11 @@ const (
 )
 
 type Sentence struct {
-	ID       string   `json:"id"`
-	Text     string   `json:"text"`
-	VI       string   `json:"vi"`
-	VIStatus VIStatus `json:"viStatus"`
-	Speaker  Speaker  `json:"speaker,omitempty"`
-	Notes    string   `json:"notes,omitempty"`
+	ID      string  `json:"id"`
+	Text    string  `json:"text"`
+	VI      string  `json:"vi"`
+	Speaker Speaker `json:"speaker,omitempty"`
+	Notes   string  `json:"notes,omitempty"`
 }
 
 // Question checks the gist of a whole lesson. Answer is the index of the right choice, a pointer so
@@ -135,9 +126,6 @@ func NewStore(lessons []Lesson) (*Store, error) {
 			}
 			if sentence.VI == "" {
 				return nil, fmt.Errorf("lesson %q sentence %q has empty vi", lesson.ID, sentence.ID)
-			}
-			if sentence.VIStatus != VIStatusDraft && sentence.VIStatus != VIStatusChecked {
-				return nil, fmt.Errorf("lesson %q sentence %q has invalid viStatus %q", lesson.ID, sentence.ID, sentence.VIStatus)
 			}
 			if sentence.Speaker != "" && sentence.Speaker != SpeakerA && sentence.Speaker != SpeakerB {
 				return nil, fmt.Errorf("lesson %q sentence %q has invalid speaker %q", lesson.ID, sentence.ID, sentence.Speaker)

@@ -38,9 +38,6 @@ func TestLoadSeed(t *testing.T) {
 			if sentence.VI == "" {
 				t.Errorf("sentence %q has empty vi", sentence.ID)
 			}
-			if sentence.VIStatus != VIStatusDraft {
-				t.Errorf("sentence %q has viStatus %q, want %q", sentence.ID, sentence.VIStatus, VIStatusDraft)
-			}
 		}
 	}
 	if sentenceCount < 432 {
@@ -67,7 +64,7 @@ func TestNewStoreValidation(t *testing.T) {
 		Title:     "A Lesson",
 		Level:     LevelA2,
 		TargetWPM: 90,
-		Sentences: []Sentence{{ID: "sentence-1", Text: "A useful sentence.", VI: "Một câu hữu ích.", VIStatus: VIStatusDraft}},
+		Sentences: []Sentence{{ID: "sentence-1", Text: "A useful sentence.", VI: "Một câu hữu ích."}},
 	}
 
 	tests := []struct {
@@ -95,8 +92,8 @@ func TestNewStoreValidation(t *testing.T) {
 				Level:     validLesson.Level,
 				TargetWPM: validLesson.TargetWPM,
 				Sentences: []Sentence{
-					{ID: "same", Text: "First sentence.", VI: "Câu thứ nhất.", VIStatus: VIStatusDraft},
-					{ID: "same", Text: "Second sentence.", VI: "Câu thứ hai.", VIStatus: VIStatusDraft},
+					{ID: "same", Text: "First sentence.", VI: "Câu thứ nhất."},
+					{ID: "same", Text: "Second sentence.", VI: "Câu thứ hai."},
 				},
 			}},
 			wantErr: true,
@@ -108,7 +105,7 @@ func TestNewStoreValidation(t *testing.T) {
 				Title:     validLesson.Title,
 				Level:     validLesson.Level,
 				TargetWPM: validLesson.TargetWPM,
-				Sentences: []Sentence{{ID: "sentence-1", VI: "Một câu hữu ích.", VIStatus: VIStatusDraft}},
+				Sentences: []Sentence{{ID: "sentence-1", VI: "Một câu hữu ích."}},
 			}},
 			wantErr: true,
 		},
@@ -119,41 +116,9 @@ func TestNewStoreValidation(t *testing.T) {
 				Title:     validLesson.Title,
 				Level:     validLesson.Level,
 				TargetWPM: validLesson.TargetWPM,
-				Sentences: []Sentence{{ID: "sentence-1", Text: "A useful sentence.", VIStatus: VIStatusDraft}},
+				Sentences: []Sentence{{ID: "sentence-1", Text: "A useful sentence."}},
 			}},
 			wantErr: true,
-		},
-		{
-			name: "missing viStatus",
-			lessons: []Lesson{{
-				ID:        validLesson.ID,
-				Title:     validLesson.Title,
-				Level:     validLesson.Level,
-				TargetWPM: validLesson.TargetWPM,
-				Sentences: []Sentence{{ID: "sentence-1", Text: "A useful sentence.", VI: "Một câu hữu ích."}},
-			}},
-			wantErr: true,
-		},
-		{
-			name: "unknown viStatus",
-			lessons: []Lesson{{
-				ID:        validLesson.ID,
-				Title:     validLesson.Title,
-				Level:     validLesson.Level,
-				TargetWPM: validLesson.TargetWPM,
-				Sentences: []Sentence{{ID: "sentence-1", Text: "A useful sentence.", VI: "Một câu hữu ích.", VIStatus: VIStatusDraft + "x"}},
-			}},
-			wantErr: true,
-		},
-		{
-			name: "checked viStatus",
-			lessons: []Lesson{{
-				ID:        validLesson.ID,
-				Title:     validLesson.Title,
-				Level:     validLesson.Level,
-				TargetWPM: validLesson.TargetWPM,
-				Sentences: []Sentence{{ID: "sentence-1", Text: "A useful sentence.", VI: "Một câu hữu ích.", VIStatus: VIStatusChecked}},
-			}},
 		},
 		{
 			name: "A1 level",
@@ -217,7 +182,7 @@ func TestNewStoreDialogueQuestionAndPrompt(t *testing.T) {
 	speakers := func(speakers ...Speaker) Lesson {
 		var lesson Lesson
 		for i, speaker := range speakers {
-			lesson.Sentences = append(lesson.Sentences, Sentence{ID: fmt.Sprint(i), Text: "Hello.", VI: "Xin chào.", VIStatus: VIStatusDraft, Speaker: speaker})
+			lesson.Sentences = append(lesson.Sentences, Sentence{ID: fmt.Sprint(i), Text: "Hello.", VI: "Xin chào.", Speaker: speaker})
 		}
 		return lesson
 	}
@@ -267,7 +232,7 @@ func TestStoreSummariesAndLesson(t *testing.T) {
 		Title:     "A Lesson",
 		Level:     LevelB1,
 		TargetWPM: 110,
-		Sentences: []Sentence{{ID: "sentence-1", Text: "A useful sentence.", VI: "Một câu hữu ích.", VIStatus: VIStatusDraft, Notes: "practice"}},
+		Sentences: []Sentence{{ID: "sentence-1", Text: "A useful sentence.", VI: "Một câu hữu ích.", Notes: "practice"}},
 	}
 	store, err := NewStore([]Lesson{lesson})
 	if err != nil {
