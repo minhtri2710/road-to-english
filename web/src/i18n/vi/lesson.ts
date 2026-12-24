@@ -4,7 +4,7 @@ export const lesson: Record<string, string> = {
   "Back to lessons": "Về danh sách bài",
   "Loading lesson...": "Đang tải bài học...",
   "{wpm} WPM": "{wpm} từ/phút",
-  "Completed": "Đã hoàn thành",
+  "Practised": "Đã luyện",
   "Level {level}": "Trình độ {level}",
   "Loading video…": "Đang tải video…",
   "The video couldn't load. You can keep practising with Listen.":
@@ -31,7 +31,7 @@ export const lesson: Record<string, string> = {
     "Kiểm tra phát âm dùng tính năng nhận dạng giọng nói của trình duyệt. Trên Chrome, giọng nói của bạn có thể được gửi tới máy chủ của Google để chuyển thành chữ, trừ khi trình duyệt nhận dạng ngay trên thiết bị này. Không có gì được gửi tới road-to-english.",
   "Enable": "Bật",
   "Cancel": "Huỷ",
-  "Lesson complete.": "Đã hoàn thành bài học.",
+  "Lesson practised.": "Đã luyện xong bài.",
 
   // Sentence card
   "Play clip": "Phát đoạn video",
@@ -114,7 +114,7 @@ export const lesson: Record<string, string> = {
   "Couldn't reach the dictionary. Check your connection.": "Không kết nối được từ điển. Hãy kiểm tra kết nối mạng.",
 
   // Lesson summary
-  "Lesson complete": "Hoàn thành bài học",
+  "Lesson practised": "Đã luyện xong bài",
   "You practised all {count} sentences.": "Bạn đã luyện hết {count} câu.",
   "Couldn't save your progress.": "Không lưu được tiến độ của bạn.",
   "Missed words": "Từ bị sai",
@@ -254,4 +254,38 @@ export const lesson: Record<string, string> = {
   "a little fast": "hơi nhanh",
   "1 long pause": "1 lần ngắt dài",
   "{count} long pauses": "{count} lần ngắt dài",
+
+  // Lesson path: listen first, recall, speak freely
+  "Recall": "Nhớ lại",
+  "Speak": "Nói tự do",
+  "Done this visit": "Đã xong trong lần học này",
+  "Couldn't add a missed sentence to review.": "Không thêm được câu bị sai vào phần ôn tập.",
+  "Listen to the whole lesson first, without reading.": "Trước tiên hãy nghe cả bài, không nhìn chữ.",
+  "Then answer one question about what you heard.": "Sau đó trả lời một câu hỏi về nội dung vừa nghe.",
+  "Play the lesson": "Phát cả bài",
+  "Play again": "Phát lại",
+  "Not quite — the answer is: {answer}": "Chưa đúng — đáp án là: {answer}",
+  "Say or type it in English": "Nói hoặc gõ câu này bằng tiếng Anh",
+  "Say it": "Nói",
+  "Show answer": "Xem đáp án",
+  "No speech detected. Try again.": "Không nghe thấy giọng nói. Hãy thử lại.",
+  "Did you have it?": "Bạn có nhớ đúng không?",
+  "I had it": "Tôi nhớ đúng",
+  "Not yet": "Chưa",
+  "Counted as recalled.": "Đã tính là nhớ được.",
+  "It will come back in review.": "Câu này sẽ quay lại trong phần ôn tập.",
+  "Record take {n}": "Ghi âm lần {n}",
+  "Take {n}": "Lần {n}",
+  "This take is recorded": "Lần này đã ghi âm xong",
+  "Your takes": "Các lần ghi âm của bạn",
+  "Answer aloud in your own words, up to three takes, then play them back and compare. Nothing is scored. Your takes stay in this page's memory only: they are not saved or sent anywhere, and they are gone when you leave the lesson.":
+    "Hãy trả lời thành tiếng bằng lời của chính bạn, tối đa ba lần, rồi nghe lại và so sánh. Không chấm điểm. Các bản ghi chỉ nằm trong bộ nhớ của trang này: không được lưu hay gửi đi đâu, và sẽ mất khi bạn rời bài học.",
+  "Mastered: {mastered} of {count} sentences.": "Đã nắm: {mastered}/{count} câu.",
+  "A sentence is mastered when you recall it again on a later day.": "Một câu được tính là đã nắm khi bạn nhớ lại được nó vào một ngày khác sau đó.",
+  "1 sentence you missed is now in your review": "1 câu bạn làm sai đã được đưa vào phần ôn tập",
+  "{count} sentences you missed are now in your review": "{count} câu bạn làm sai đã được đưa vào phần ôn tập",
+  "This compares the words your browser heard. It does not judge individual sounds.":
+    "Kết quả chỉ so sánh các từ mà trình duyệt nghe được, không đánh giá từng âm.",
+  "The score compares the words your browser heard. It does not judge individual sounds.":
+    "Điểm chỉ so sánh các từ mà trình duyệt nghe được, không đánh giá từng âm.",
 };

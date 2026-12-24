@@ -126,6 +126,7 @@ export function WordDiffResult({
   notes,
   targetWpm,
   speed,
+  voice,
   stopMedia,
   checkId,
 }: {
@@ -136,6 +137,7 @@ export function WordDiffResult({
   checkId: number;
   targetWpm: number;
   speed: number;
+  voice?: number;
   stopMedia: () => void;
 }) {
   const t = useT();
@@ -161,7 +163,7 @@ export function WordDiffResult({
         xstyle={styles.hearWord}
         onClick={() => {
           stopMedia();
-          speak(entry.word, targetWpm, speed);
+          speak(entry.word, targetWpm, speed, { voice });
         }}
       />
     );
@@ -175,6 +177,7 @@ export function WordDiffResult({
             {correct && <CorrectMark />}
             {t("The browser matched {matched} of {total} words", { matched, total })}
           </Text>
+          <Text as="p" type="supporting">{t("This compares the words your browser heard. It does not judge individual sounds.")}</Text>
         </>
       ) : (
         <Text as="p" weight="semibold" xstyle={[styles.result, !correct && styles.wrongResult]} key={checkId} data-motion={correct ? "answer-correct" : "answer-nudge"}>
@@ -219,13 +222,14 @@ interface QuizProps {
   text: string;
   targetWpm: number;
   speed: number;
+  voice?: number;
   practice: (mode: PracticeMode) => void;
   // Reports the whole written reference words that a checked answer missed.
   miss: (words: string[]) => void;
   stopMedia: () => void;
 }
 
-function PlayButton({ text, targetWpm, speed, stopMedia }: Omit<QuizProps, "id" | "practice" | "miss">) {
+function PlayButton({ text, targetWpm, speed, voice, stopMedia }: Omit<QuizProps, "id" | "practice" | "miss">) {
   const t = useT();
   const supported = speechSupported();
   return (
@@ -238,7 +242,7 @@ function PlayButton({ text, targetWpm, speed, stopMedia }: Omit<QuizProps, "id" 
         isDisabled={!supported}
         onClick={() => {
           stopMedia();
-          speak(text, targetWpm, speed);
+          speak(text, targetWpm, speed, { voice });
         }}
       />
       {!supported && (
@@ -250,7 +254,7 @@ function PlayButton({ text, targetWpm, speed, stopMedia }: Omit<QuizProps, "id" 
   );
 }
 
-function AnswerForm({
+export function AnswerForm({
   id,
   label,
   inputRef,
@@ -302,7 +306,7 @@ function AnswerForm({
   );
 }
 
-export function SentenceDictation({ id, text, notes, targetWpm, speed, practice, miss, stopMedia }: QuizProps & { notes?: string }) {
+export function SentenceDictation({ id, text, notes, targetWpm, speed, voice, practice, miss, stopMedia }: QuizProps & { notes?: string }) {
   const t = useT();
   const [typed, setTyped] = useState("");
   const [checked, setChecked] = useState<string | null>(null);
@@ -330,7 +334,7 @@ export function SentenceDictation({ id, text, notes, targetWpm, speed, practice,
 
   return (
     <VStack gap={1}>
-      <PlayButton text={text} targetWpm={targetWpm} speed={speed} stopMedia={stopMedia} />
+      <PlayButton text={text} targetWpm={targetWpm} speed={speed} voice={voice} stopMedia={stopMedia} />
       <AnswerForm
         id={`dictation-${id}`}
         label={t("What did you hear?")}
@@ -358,6 +362,7 @@ export function SentenceDictation({ id, text, notes, targetWpm, speed, practice,
             notes={notes}
             targetWpm={targetWpm}
             speed={speed}
+            voice={voice}
             stopMedia={stopMedia}
           />
         )}
@@ -373,6 +378,7 @@ export function SentenceBlank({
   text,
   targetWpm,
   speed,
+  voice,
   practice,
   miss,
   stopMedia,
@@ -424,7 +430,7 @@ export function SentenceBlank({
           ),
         )}
       </Text>
-      <PlayButton text={text} targetWpm={targetWpm} speed={speed} stopMedia={stopMedia} />
+      <PlayButton text={text} targetWpm={targetWpm} speed={speed} voice={voice} stopMedia={stopMedia} />
       <AnswerForm
         id={`blank-${id}`}
         label={t("Which word fills the blank?")}

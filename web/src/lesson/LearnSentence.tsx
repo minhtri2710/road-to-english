@@ -6,7 +6,7 @@ import type { Lesson } from "../api/lessons";
 import type { StopMedia } from "../hooks/usePracticeMedia";
 import { useT } from "../i18n";
 import type { ShadowScore } from "../lib/shadowScore";
-import { speak } from "../lib/speech";
+import { speak, voiceSlot } from "../lib/speech";
 import type { StressDict } from "../lib/stress";
 import { wordCard, type NewCard, type VocabCard } from "../lib/vocab";
 import { cardWord } from "../lib/words";
@@ -62,6 +62,7 @@ export function LearnSentence({
 }) {
   const t = useT();
   const sentence = lesson.sentences[index];
+  const voice = voiceSlot(lesson.id, sentence.speaker);
   const count = lesson.sentences.length;
   const [selectedWord, setSelectedWord] = useState<string | null>(null);
   const panelId = `learn-word-panel-${sentence.id}`;
@@ -120,7 +121,7 @@ export function LearnSentence({
           undoRemove={undoRemove}
           hear={() => {
             stopMedia();
-            speak(selectedWord, lesson.targetWpm, Number(speed));
+            speak(selectedWord, lesson.targetWpm, Number(speed), { voice });
           }}
         />
       )}
@@ -128,6 +129,7 @@ export function LearnSentence({
         text={sentence.text}
         targetWpm={lesson.targetWpm}
         speed={Number(speed)}
+        voice={voice}
         passed={passed}
         busy={busy}
         stopMedia={stopMedia}

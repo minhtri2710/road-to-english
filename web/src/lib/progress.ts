@@ -1,4 +1,4 @@
-export type PracticeMode = "recording" | "check" | "dictation" | "blank";
+export type PracticeMode = "recording" | "check" | "dictation" | "blank" | "recall" | "free";
 
 // ponytail: practice days are client-local day keys; cross-timezone unions can create or skip a streak day.
 export function todayKey(now: Date): string {
