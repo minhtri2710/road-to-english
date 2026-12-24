@@ -42,12 +42,13 @@ type Sentence struct {
 	Notes    string   `json:"notes,omitempty"`
 }
 
-// Question checks the gist of a whole lesson. Answer is the index of the right choice.
+// Question checks the gist of a whole lesson. Answer is the index of the right choice, a pointer so
+// that a missing one is not read as 0.
 type Question struct {
 	Text    string   `json:"text"`
 	VI      string   `json:"vi"`
 	Choices []string `json:"choices"`
-	Answer  int      `json:"answer"`
+	Answer  *int     `json:"answer"`
 }
 
 // Prompt is an open question about the learner's own life.
@@ -199,8 +200,11 @@ func validateQuestion(question *Question) error {
 		}
 		seen[choice] = struct{}{}
 	}
-	if question.Answer < 0 || question.Answer >= len(question.Choices) {
-		return fmt.Errorf("has answer %d outside its choices", question.Answer)
+	if question.Answer == nil {
+		return errors.New("has no answer")
+	}
+	if *question.Answer < 0 || *question.Answer >= len(question.Choices) {
+		return fmt.Errorf("has answer %d outside its choices", *question.Answer)
 	}
 	return nil
 }

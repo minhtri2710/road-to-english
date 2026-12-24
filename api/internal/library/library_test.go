@@ -1,6 +1,7 @@
 package library
 
 import (
+	"encoding/json"
 	"fmt"
 	"testing"
 )
@@ -31,7 +32,7 @@ func TestLoadSeed(t *testing.T) {
 		if lesson.Question == nil || lesson.Prompt == nil {
 			t.Fatalf("lesson %q lacks a question or a prompt", lesson.ID)
 		}
-		answers[lesson.Question.Answer]++
+		answers[*lesson.Question.Answer]++
 		for _, sentence := range lesson.Sentences {
 			sentenceCount++
 			if sentence.VI == "" {
@@ -209,7 +210,7 @@ func TestNewStoreValidation(t *testing.T) {
 
 func TestNewStoreDialogueQuestionAndPrompt(t *testing.T) {
 	question := func(change func(*Question)) Lesson {
-		q := Question{Text: "Where is she?", VI: "Cô ấy ở đâu?", Choices: []string{"At home", "At work", "At school"}, Answer: 2}
+		q := Question{Text: "Where is she?", VI: "Cô ấy ở đâu?", Choices: []string{"At home", "At work", "At school"}, Answer: new(2)}
 		change(&q)
 		return Lesson{Question: &q}
 	}
@@ -233,12 +234,18 @@ func TestNewStoreDialogueQuestionAndPrompt(t *testing.T) {
 		{name: "question", lesson: question(func(*Question) {})},
 		{name: "question without text", lesson: question(func(q *Question) { q.Text = "" }), wantErr: true},
 		{name: "question without vi", lesson: question(func(q *Question) { q.VI = "" }), wantErr: true},
-		{name: "two choices", lesson: question(func(q *Question) { q.Choices, q.Answer = q.Choices[:2], 0 }), wantErr: true},
+		{name: "two choices", lesson: question(func(q *Question) { q.Choices, q.Answer = q.Choices[:2], new(0) }), wantErr: true},
 		{name: "four choices", lesson: question(func(q *Question) { q.Choices = append(q.Choices, "At a shop") }), wantErr: true},
 		{name: "empty choice", lesson: question(func(q *Question) { q.Choices[1] = "" }), wantErr: true},
 		{name: "duplicate choice", lesson: question(func(q *Question) { q.Choices[1] = q.Choices[0] }), wantErr: true},
-		{name: "answer below range", lesson: question(func(q *Question) { q.Answer = -1 }), wantErr: true},
-		{name: "answer above range", lesson: question(func(q *Question) { q.Answer = 3 }), wantErr: true},
+		{name: "answer below range", lesson: question(func(q *Question) { q.Answer = new(-1) }), wantErr: true},
+		{name: "no answer", lesson: question(func(q *Question) {
+			*q = Question{}
+			if err := json.Unmarshal([]byte(`{"text":"Where is she?","vi":"Cô ấy ở đâu?","choices":["At home","At work","At school"]}`), q); err != nil {
+				t.Fatal(err)
+			}
+		}), wantErr: true},
+		{name: "answer above range", lesson: question(func(q *Question) { q.Answer = new(3) }), wantErr: true},
 		{name: "prompt", lesson: Lesson{Prompt: &Prompt{Text: "Where do you live?", VI: "Bạn sống ở đâu?"}}},
 		{name: "prompt without text", lesson: Lesson{Prompt: &Prompt{VI: "Bạn sống ở đâu?"}}, wantErr: true},
 		{name: "prompt without vi", lesson: Lesson{Prompt: &Prompt{Text: "Where do you live?"}}, wantErr: true},
