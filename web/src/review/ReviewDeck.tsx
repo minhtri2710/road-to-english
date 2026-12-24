@@ -461,6 +461,7 @@ export function ReviewDeck({
     />
   );
   const context = production?.before.slice(0, -CARD_BACK_SEPARATOR.length);
+  const blank = (text: string) => replaceWords(text, (word) => cardWord(word) === card.source.word ? "____" : word);
   const intervals = showAnswer ? previewIntervals(card, new Date(now)) : null;
 
   // Shortcuts fire only while focus is inside the card. A text field keeps every key; a focused
@@ -517,9 +518,9 @@ export function ReviewDeck({
           <Text as="p" type="reading" weight="semibold" ref={promptRef} tabIndex={-1}>
             {production ? (
               <>
-                <span lang="vi">{production.vi}</span>
+                <span lang="vi">{context ? blank(production.vi) : production.vi}</span>
                 {context && (
-                  <span lang="en"><br />{replaceWords(context, (word) => cardWord(word) === card.source.word ? "____" : word)}</span>
+                  <span lang="en"><br />{blank(context)}</span>
                 )}
               </>
             ) : listenFirst && !showAnswer ? t("Listen and recall the card.") : english}

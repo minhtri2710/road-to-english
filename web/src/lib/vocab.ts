@@ -85,9 +85,10 @@ export function splitCardBack(card: VocabCard): { before: string; vi: string; af
   }
   if (card.source.word === "") {
     const end = card.back.indexOf(CARD_BACK_SEPARATOR);
-    return end === -1
-      ? { before: "", vi: card.back, after: "" }
-      : { before: "", vi: card.back.slice(0, end), after: card.back.slice(end) };
+    const vi = end === -1 ? card.back : card.back.slice(0, end);
+    // Early library backs held English notes alone. Every current translation has a marked letter.
+    if (!/[àáâãèéêìíòóôõùúýăđĩũơưạ-ỹ]/iu.test(vi.normalize("NFC"))) return null;
+    return { before: "", vi, after: card.back.slice(vi.length) };
   }
   const start = card.back.lastIndexOf(CARD_BACK_SEPARATOR);
   if (start === -1) {
