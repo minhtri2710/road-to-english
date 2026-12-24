@@ -25,7 +25,7 @@ test("the level filter narrows the library rows and survives a reload", async ({
   await expect(groups.nth(1)).toContainText("0 of 13 practised");
   await expect(groups.nth(2)).toContainText("0 of 12 practised");
   await expect(groups.nth(3)).toContainText("0 of 11 practised");
-  await expect(page.getByRole("button", { name: "About Me" })).toHaveAccessibleDescription("A1 · 9 sentences · 0 of 9 mastered 80 WPM");
+  await expect(page.getByRole("button", { name: "About Me" })).toHaveAccessibleName("About Me A1 · 9 sentences · 0 of 9 mastered 80 WPM");
   const firstLesson = page.getByRole("button", { name: "About Me" });
   await firstLesson.click();
   await expect(page.getByRole("heading", { level: 1, name: "About Me" })).toBeVisible();

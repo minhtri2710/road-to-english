@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"go.laravel.com/config"
 	"go.laravel.com/web"
 
 	"app/internal/auth"
@@ -29,7 +30,7 @@ type credentials struct {
 
 func Signup(r *web.Request) *web.Response {
 	repo := services.From(r).Repo
-	if err := services.From(r).Limiter.AllowIP(r.Request); err != nil {
+	if err := services.From(r).Limiter.AllowIP(r.IPNetwork()); err != nil {
 		return web.Fail(err)
 	}
 	credentials, err := decodeCredentials(r)
@@ -60,7 +61,7 @@ func Signup(r *web.Request) *web.Response {
 
 func Login(r *web.Request) *web.Response {
 	repo, limiter := services.From(r).Repo, services.From(r).Limiter
-	if err := limiter.AllowIP(r.Request); err != nil {
+	if err := limiter.AllowIP(r.IPNetwork()); err != nil {
 		return web.Fail(err)
 	}
 	credentials, err := decodeCredentials(r)
@@ -70,7 +71,7 @@ func Login(r *web.Request) *web.Response {
 	if !validLoginCredentials(credentials) {
 		return web.Abortf(http.StatusBadRequest, "invalid credentials")
 	}
-	reserved, err := limiter.AllowAccount(r.Request, credentials.Email)
+	reserved, err := limiter.AllowAccount(r.IPNetwork(), credentials.Email)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -80,13 +81,13 @@ func Login(r *web.Request) *web.Response {
 			auth.CheckDummyPassword(credentials.Password)
 			return web.Abortf(http.StatusUnauthorized, "invalid email or password")
 		}
-		limiter.Release(r.Request, credentials.Email, reserved)
+		limiter.Release(r.IPNetwork(), credentials.Email, reserved)
 		return web.Abort(http.StatusInternalServerError)
 	}
 	if !auth.CheckPassword(passwordHash, credentials.Password) {
 		return web.Abortf(http.StatusUnauthorized, "invalid email or password")
 	}
-	limiter.ClearFailures(r.Request, credentials.Email, reserved)
+	limiter.ClearFailures(r.IPNetwork(), credentials.Email, reserved)
 	return startSession(r, repo, user)
 }
 
@@ -96,7 +97,7 @@ func Logout(r *web.Request) *web.Response {
 			return web.Abort(http.StatusInternalServerError)
 		}
 	}
-	return web.NoContent().WithCookie(sessionCookie("", time.Unix(1, 0), -1))
+	return web.NoContent().WithCookie(sessionCookie(r, "", time.Unix(1, 0), -1))
 }
 
 func Me(r *web.Request) *web.Response {
@@ -139,11 +140,12 @@ func startSession(r *web.Request, repo *storage.Repository, user storage.User) *
 	if err := repo.CreateSession(r, user.ID, tokenHash, expiresAt); err != nil {
 		return web.Abort(http.StatusInternalServerError)
 	}
-	return userResponse(user).WithCookie(sessionCookie(rawToken, expiresAt, int(auth.SessionTTL/time.Second)))
+	return userResponse(user).WithCookie(sessionCookie(r, rawToken, expiresAt, int(auth.SessionTTL/time.Second)))
 }
 
 // sessionCookie is the one session cookie shape; logout clears it with an empty value and maxAge -1.
-func sessionCookie(value string, expiresAt time.Time, maxAge int) *http.Cookie {
+func sessionCookie(r *web.Request, value string, expiresAt time.Time, maxAge int) *http.Cookie {
+	secure := services.From(r).SecureCookie
 	return &http.Cookie{
 		Name:     SessionCookieName,
 		Value:    value,
@@ -151,7 +153,7 @@ func sessionCookie(value string, expiresAt time.Time, maxAge int) *http.Cookie {
 		Expires:  expiresAt,
 		MaxAge:   maxAge,
 		HttpOnly: true,
-		Secure:   false,
+		Secure:   secure == config.SecureAlways || secure == config.SecureAuto && r.IsSecure(),
 		SameSite: http.SameSiteLaxMode,
 	}
 }
@@ -171,7 +173,7 @@ func Authenticate(r *web.Request, next web.Next) *web.Response {
 	}
 	res := next(WithUserID(r, session.UserID))
 	if session.Extended {
-		res.WithCookie(sessionCookie(token, session.ExpiresAt, int(time.Until(session.ExpiresAt)/time.Second)))
+		res.WithCookie(sessionCookie(r, token, session.ExpiresAt, int(time.Until(session.ExpiresAt)/time.Second)))
 	}
 	return res
 }

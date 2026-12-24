@@ -23,6 +23,11 @@ import {
 const LIBRARY_LESSON = "Greetings & Basics";
 const USER_LESSON = "My pasted text";
 
+// A lesson card is named by all its text; the name starts with the title.
+function lessonRow(page: Page, title: string) {
+  return page.getByRole("button", { name: new RegExp(`^${title} `) });
+}
+
 async function axeViolations(page: Page): Promise<string[]> {
   await page.evaluate(async () => {
     while (true) {
@@ -943,7 +948,7 @@ test.describe("keyboard", () => {
 
 // Every drawn text element of the row lies inside the row's box and nothing scrolls.
 async function rowOverflow(page: Page, title: string): Promise<string[]> {
-  return page.getByRole("button", { name: title, exact: true }).evaluate((button) => {
+  return lessonRow(page, title).evaluate((button) => {
     const outer = button.getBoundingClientRect();
     return [button, ...button.querySelectorAll<HTMLElement>("*")].flatMap((el) => {
       const rect = el.getBoundingClientRect();
@@ -1113,7 +1118,7 @@ for (const width of [320, 360]) {
 const TEXT_200 = "html { font-size: 200%; }";
 
 async function expectTitleInsideRow(page: Page, title: string): Promise<void> {
-  const row = page.getByRole("button", { name: title, exact: true });
+  const row = lessonRow(page, title);
   const box = await row.boundingBox();
   const text = await row.getByText(title, { exact: true }).boundingBox();
   expect(text!.x, `${title} starts inside its row`).toBeGreaterThanOrEqual(box!.x);
@@ -1147,7 +1152,7 @@ for (const width of [320, 360]) {
         expect(await layoutProblems(page)).toEqual([]);
         await expectTitleInsideRow(page, title);
         if (title === "Pronunciation") {
-          const lines = await page.getByRole("button", { name: title, exact: true }).getByText(title, { exact: true }).evaluate((el) => {
+          const lines = await lessonRow(page, title).getByText(title, { exact: true }).evaluate((el) => {
             const range = document.createRange();
             range.selectNodeContents(el);
             return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
@@ -1179,7 +1184,7 @@ for (const width of [320, 360, 1280]) {
         boxes.push({
           title,
           item: (await item.boundingBox())!,
-          row: (await page.getByRole("button", { name: title, exact: true }).boundingBox())!,
+          row: (await lessonRow(page, title).boundingBox())!,
           button: (await page.getByRole("button", { name: `Delete ${title}` }).boundingBox())!,
         });
       }

@@ -204,6 +204,31 @@ describe("number equivalence", () => {
     expect(allCorrect("1,200", "one two hundred")).toBe(false);
   });
 
+  it.each([
+    ["it costs $2", "It costs two dollars."],
+    ["$1 please", "One dollar, please."],
+    ["£1,200", "one thousand two hundred pounds"],
+    ["€20", "twenty euros"],
+    ["about 10%", "About ten percent."],
+    ["from 60 to 85%", "from sixty to eighty-five percent"],
+    ["the 1st step", "the first step"],
+    ["the 2nd street", "the second street"],
+    ["the 5th of May", "the fifth of May"],
+    ["the 12th", "the twelfth"],
+    ["the 20th", "the twentieth"],
+    ["the 31st", "the thirty-first"],
+  ])("matches the symbols in %s to %s", (digits, words) => {
+    expect(allCorrect(digits, words)).toBe(true);
+    expect(allCorrect(words, digits)).toBe(true);
+  });
+
+  it("still tells amounts, currencies and ordinals apart", () => {
+    expect(allCorrect("$5", "ten dollars")).toBe(false);
+    expect(allCorrect("$5", "five pounds")).toBe(false);
+    expect(allCorrect("the 5", "the fifth")).toBe(false);
+    expect(allCorrect("$2.50", "two dollars fifty")).toBe(false);
+  });
+
   it("leaves a million and up as digits", () => {
     expect(diffWords("1,000,000", "1000000")).toEqual([{ kind: "correct", word: "1000000", written: "1000000" }]);
     expect(allCorrect("1000000", "one million")).toBe(false);

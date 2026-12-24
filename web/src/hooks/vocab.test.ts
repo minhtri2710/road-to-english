@@ -23,6 +23,24 @@ afterEach(() => {
 });
 
 describe("useVocabDeck", () => {
+  it("keeps the loaded cards on screen while a later refresh runs", async () => {
+    vi.mocked(getAllCards).mockResolvedValue([card("first")]);
+    const container = document.createElement("div");
+    const root = createRoot(container);
+    await harnessAct(async () => {
+      root.render(createElement(Probe));
+    });
+    expect(container.textContent).toBe("lesson-1:first");
+    vi.mocked(getAllCards).mockImplementation(() => new Promise(() => {}));
+    await harnessAct(async () => {
+      window.dispatchEvent(new Event("focus"));
+    });
+    expect(container.textContent).toBe("lesson-1:first");
+    await harnessAct(async () => {
+      root.unmount();
+    });
+  });
+
   it("ignores a superseded refresh that resolves last", async () => {
     const pending: ((cards: VocabCard[]) => void)[] = [];
     vi.mocked(getAllCards).mockImplementation(() => new Promise((resolve) => pending.push(resolve)));

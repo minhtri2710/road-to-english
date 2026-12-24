@@ -1,4 +1,4 @@
-import { restoreCard, reviewCard, type Grade, type VocabCard } from "./vocab";
+import { editStamp, restoreCard, reviewCard, type Grade, type VocabCard } from "./vocab";
 
 import { withDb, type StoredCard } from "./db";
 import { mergeCard } from "./mergeCard";
@@ -12,11 +12,15 @@ export async function putCard(card: VocabCard): Promise<void> {
 }
 
 // Save: merges the new card into the stored copy in one transaction, so a re-save keeps the stored FSRS history.
+// It is stamped after the stored copy, so saving a removed card again works even when this device's clock is behind.
 export async function saveCard(card: VocabCard): Promise<void> {
   return withDb(async (db) => {
     const tx = db.transaction("cards", "readwrite");
     const stored = await tx.store.get(card.id);
-    await tx.store.put({ ...(stored ? mergeCard(stored, card) : card), dirty: true });
+    const next = stored
+      ? mergeCard(stored, { ...card, updatedAt: editStamp(new Date(card.updatedAt), stored.updatedAt) })
+      : card;
+    await tx.store.put({ ...next, dirty: true });
     await tx.done;
     notifyLocalMutation();
   });

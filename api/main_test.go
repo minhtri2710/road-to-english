@@ -9,6 +9,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"strconv"
@@ -81,7 +82,14 @@ func newTestAPIWithClock(t *testing.T, clock *testClock) *testAPI {
 
 func newTestApp(t *testing.T, dsn string, options laravel.Options) *laravel.App {
 	t.Helper()
-	options.Env = config.NewEnv(map[string]string{"APP_ENV": "testing", "DATABASE_URL": dsn})
+	return newTestAppWithEnv(t, dsn, options, nil)
+}
+
+func newTestAppWithEnv(t *testing.T, dsn string, options laravel.Options, extra map[string]string) *laravel.App {
+	t.Helper()
+	env := map[string]string{"APP_ENV": "testing", "DATABASE_URL": dsn}
+	maps.Copy(env, extra)
+	options.Env = config.NewEnv(env)
 	app, err := laravel.New(options)
 	if err != nil {
 		t.Fatalf("laravel.New() error = %v", err)

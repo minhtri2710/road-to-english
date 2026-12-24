@@ -36,20 +36,20 @@ describe("LessonList", () => {
   const todayCard = (container: HTMLElement) =>
     Array.from(container.querySelectorAll("h2")).find((heading) => heading.textContent === "Today")?.parentElement?.parentElement ?? null;
 
-  it("names each lesson row by its title and describes it by level, sentence count, WPM and completion", async () => {
+  it("names each lesson row by its title, level, sentence count, WPM and completion", async () => {
     await progressStore.markLessonComplete("greetings-basics");
     const { container } = await renderApp();
     await waitForCondition(hasText(container, "Practised"));
-    const described = (title: string) => {
+    const named = (title: string) => {
       const row = Array.from(container.querySelectorAll("main li button")).find((button) => button.getAttribute("aria-label") === title);
       if (!row) throw new Error(`${title} row not found`);
-      return (row.getAttribute("aria-describedby") ?? "")
+      return (row.getAttribute("aria-labelledby") ?? "")
         .split(" ")
         .map((id) => document.getElementById(id)?.textContent)
         .join(" ");
     };
-    expect(described("Greetings & Basics")).toBe("A2 · 3 sentences · 0 of 3 mastered 90 WPM Practised");
-    expect(described("Daily Routine")).toBe("B1 · 3 sentences · 0 of 3 mastered 110 WPM");
+    expect(named("Greetings & Basics")).toBe("Greetings & Basics A2 · 3 sentences · 0 of 3 mastered 90 WPM Practised");
+    expect(named("Daily Routine")).toBe("Daily Routine B1 · 3 sentences · 0 of 3 mastered 110 WPM");
   });
 
   it("shows four ordered level groups and group completion counts under All, then one group for a level filter", async () => {

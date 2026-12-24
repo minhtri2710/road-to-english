@@ -40,7 +40,7 @@ Requirements: Go 1.27 or newer, Node with pnpm, and Docker.
    docker compose -f api/compose.yaml up -d --wait
    ```
 
-2. Migrate the database and start the api. It reads `DATABASE_URL`, `CORS_ORIGIN`, `SERVER_HOST`, `SERVER_PORT` and `APP_ENV` from the environment, and from `api/.env` if that file exists. The dev values are in `api/.env.example`:
+2. Migrate the database and start the api. It reads `DATABASE_URL`, `CORS_ORIGIN`, `SERVER_HOST`, `SERVER_PORT`, `APP_ENV`, `TRUSTED_PROXIES` and `SESSION_SECURE_COOKIE` from the environment, and from `api/.env` if that file exists. The dev values are in `api/.env.example`:
 
    ```sh
    set -a; . api/.env.example; set +a

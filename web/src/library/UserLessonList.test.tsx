@@ -12,7 +12,7 @@ describe("UserLessonList", () => {
     await resetApp();
   });
 
-  it("shares the lesson card name, description, completed state and Delete action", async () => {
+  it("shares the lesson card name, completed state and Delete action", async () => {
     await userLessonsStore.putUserLesson(userLesson);
     await progressStore.markLessonComplete(userLesson.id);
     const { container } = await renderApp();
@@ -21,11 +21,11 @@ describe("UserLessonList", () => {
     );
     await waitForCondition(() => lessonRow()?.textContent?.includes("Practised") ?? false);
     const row = lessonRow()!;
-    const description = (row.getAttribute("aria-describedby") ?? "")
+    const name = (row.getAttribute("aria-labelledby") ?? "")
       .split(" ")
       .map((id) => document.getElementById(id)?.textContent)
       .join(" ");
-    expect(description).toBe("B1 · 2 sentences · 0 of 2 mastered 110 WPM Practised");
+    expect(name).toBe(userLesson.title + " B1 · 2 sentences · 0 of 2 mastered 110 WPM Practised");
     expect(row.textContent).toContain("Practised");
     expect(container.querySelector(`[aria-label="Delete ${userLesson.title}"]`)).not.toBeNull();
   });

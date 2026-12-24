@@ -14,10 +14,20 @@ import (
 )
 
 func Options() laravel.Options {
+	// Laravel runs Configure before Middleware, which receives no environment of its own.
+	var proxies []string
 	return laravel.Options{
-		Configure:  configure,
-		Routes:     laravel.Routes{Bare: routes.Bare},
-		Middleware: stack,
+		Configure: func(cfg *config.Config, env *config.Env) {
+			configure(cfg, env)
+			proxies = env.List("TRUSTED_PROXIES")
+		},
+		Routes: laravel.Routes{Bare: routes.Bare},
+		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
+			stack(m, cfg)
+			if len(proxies) > 0 {
+				m.Proxies = proxies
+			}
+		},
 		Errors:     web.Errors{Respond: handlers.RenderError},
 		Drivers:    []db.Driver{postgres.Driver},
 		Migrations: migrations.All,

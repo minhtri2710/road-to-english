@@ -257,7 +257,7 @@ export function AppHeader({
                   onNavigate(route);
                 }}
               >
-                {t(label)}
+                {t(label)}{" "}
                 {label === "Review" && due !== null && due > 0 && (
                   <span aria-hidden="true" className={stylex.props(styles.due).className}>{due}</span>
                 )}

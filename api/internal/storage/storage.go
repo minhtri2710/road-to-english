@@ -232,7 +232,6 @@ func (r *Repository) CreateSession(ctx context.Context, userID, tokenHash string
 		_ = tx.Rollback(ctx)
 	}()
 
-	// ponytail: full session scan per login has no expires_at index; upgrade = add an index or periodic purge job when sessions grow.
 	if _, err := tx.ExecContext(ctx, `DELETE FROM sessions WHERE expires_at <= now()`); err != nil {
 		return fmt.Errorf("purge expired sessions: %w", err)
 	}

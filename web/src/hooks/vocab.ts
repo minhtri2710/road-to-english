@@ -23,6 +23,7 @@ const NEXT_DUE_WINDOW_MS = 60 * 60_000;
 
 export function useVocabDeck() {
   const [cards, setCards] = useState<VocabCard[]>([]);
+  // True only until the first load settles; a later refresh keeps the current cards on screen.
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const [now, setNow] = useState(() => new Date());
@@ -31,7 +32,6 @@ export function useVocabDeck() {
   const generation = useRef(0);
   const refresh = useCallback(async () => {
     const current = ++generation.current;
-    setLoading(true);
     try {
       const loaded = await getAllCards();
       if (current !== generation.current) {

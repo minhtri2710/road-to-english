@@ -188,13 +188,19 @@ export function formatInterval(ms: number): string {
   return unit === "mo" ? tr("{n} mo", { n }) : tr("{n} y", { n });
 }
 
+// An edit's timestamp: later than the stored copy even when this device's clock is behind it, so the edit wins the merge.
+export function editStamp(now: Date, storedUpdatedAt: string): string {
+  return new Date(Math.max(now.getTime(), Date.parse(storedUpdatedAt) + 1)).toISOString();
+}
+
 export function deleteCard(card: VocabCard, now: Date): VocabCard {
-  return { ...card, updatedAt: now.toISOString(), deletedAt: now.toISOString() };
+  const at = editStamp(now, card.updatedAt);
+  return { ...card, updatedAt: at, deletedAt: at };
 }
 
 // Undo: the exact previous card, FSRS state included, live again.
 export function restoreCard(card: VocabCard, now: Date): VocabCard {
-  return { ...card, updatedAt: now.toISOString(), deletedAt: null };
+  return { ...card, updatedAt: editStamp(now, card.updatedAt), deletedAt: null };
 }
 
 export const NEW_CARDS_PER_DAY = 20;

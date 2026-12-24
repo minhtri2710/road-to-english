@@ -21,6 +21,8 @@ type Services struct {
 	Repo       *storage.Repository
 	Limiter    *auth.Limiter
 	CORSOrigin string
+	// SecureCookie is SESSION_SECURE_COOKIE; unset, the session cookie is Secure when the request came over HTTPS.
+	SecureCookie config.Secure
 }
 
 func New(env *config.Env, app *laravel.App) Services {
@@ -29,10 +31,11 @@ func New(env *config.Env, app *laravel.App) Services {
 		panic(fmt.Errorf("load lesson library: %w", err))
 	}
 	return Services{
-		Library:    store,
-		Repo:       storage.New(db.From(app.Context(context.Background()))),
-		Limiter:    auth.NewLimiter(time.Now),
-		CORSOrigin: env.String("CORS_ORIGIN", DefaultCORSOrigin),
+		Library:      store,
+		Repo:         storage.New(db.From(app.Context(context.Background()))),
+		Limiter:      auth.NewLimiter(time.Now),
+		CORSOrigin:   env.String("CORS_ORIGIN", DefaultCORSOrigin),
+		SecureCookie: app.Config().Session.Secure,
 	}
 }
 

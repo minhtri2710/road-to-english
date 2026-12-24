@@ -2,12 +2,14 @@
 # Database, API and web app run together, so the library never starts without its server.
 # The web app is a production build served by nginx. For development with live reload, run the API and
 # `pnpm -C web dev` instead (see README).
+# The defaults are for this machine only. To deploy, set POSTGRES_PASSWORD (letters and digits, as it goes into a URL),
+# WEB_ORIGIN, API_URL and, behind a reverse proxy, TRUSTED_PROXIES in the environment or a .env file beside this one.
 services:
   db:
     image: postgres:17
     environment:
       POSTGRES_USER: rte
-      POSTGRES_PASSWORD: rte_dev_password
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rte_dev_password}
       POSTGRES_DB: rte
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U rte -d rte"]
@@ -21,7 +23,7 @@ services:
     build: ./api
     command: ["migrate", "--force"]
     environment:
-      DATABASE_URL: postgres://rte:rte_dev_password@db:5432/rte?sslmode=disable
+      DATABASE_URL: postgres://rte:${POSTGRES_PASSWORD:-rte_dev_password}@db:5432/rte?sslmode=disable
     depends_on:
       db:
         condition: service_healthy
@@ -29,8 +31,9 @@ services:
   api:
     build: ./api
     environment:
-      CORS_ORIGIN: http://localhost:5173
-      DATABASE_URL: postgres://rte:rte_dev_password@db:5432/rte?sslmode=disable
+      CORS_ORIGIN: ${WEB_ORIGIN:-http://localhost:5173}
+      DATABASE_URL: postgres://rte:${POSTGRES_PASSWORD:-rte_dev_password}@db:5432/rte?sslmode=disable
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
     ports:
       - "8080:8080"
     depends_on:
@@ -43,7 +46,7 @@ services:
     build:
       context: ./web
       args:
-        VITE_API_URL: http://localhost:8080
+        VITE_API_URL: ${API_URL:-http://localhost:8080}
     ports:
       - "5173:80"
     depends_on:

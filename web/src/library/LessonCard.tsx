@@ -143,6 +143,9 @@ const styles = stylex.create({
   titleAndMeta: {
     minWidth: 0,
     whiteSpace: "normal",
+  },
+  // On the Text itself: Astryx's Text sets its own overflow-wrap.
+  title: {
     overflowWrap: "anywhere",
   },
   levelBadge: {
@@ -282,6 +285,7 @@ export function LessonCard({
   takeFocus: () => boolean;
 }) {
   const t = useT();
+  const titleId = useId();
   const metaId = useId();
   const wpmId = useId();
   const completedId = useId();
@@ -291,13 +295,16 @@ export function LessonCard({
         if (button && takeFocus()) button.focus();
       }}
       label={title}
-      aria-describedby={completed ? `${metaId} ${wpmId} ${completedId}` : `${metaId} ${wpmId}`}
+      // The name holds every visible word, so voice control finds the card by any of them (WCAG 2.5.3). The {" "}s
+      // below keep the parts' words apart for axe, which reads the text without layout.
+      aria-labelledby={[titleId, metaId, wpmId, ...(completed ? [completedId] : [])].join(" ")}
       variant="secondary"
       width="100%"
       xstyle={[styles.button, levelStyles[level], styles.framedButton]}
       endContent={(
         <HStack gap={1} align="center" xstyle={styles.badges}>
-          <Badge label={t("{wpm} WPM", { wpm: targetWpm })} variant="info" id={wpmId} xstyle={styles.wpmBadge} />
+          {" "}
+          <Badge label={t("{wpm} WPM", { wpm: targetWpm })} variant="info" id={wpmId} xstyle={styles.wpmBadge} />{" "}
           {completed && (
             <HStack gap={0.5} align="center" xstyle={styles.completed}>
               <span aria-hidden="true" className={stylex.props(styles.check).className}>✓</span>
@@ -309,7 +316,7 @@ export function LessonCard({
       onClick={onSelect}
     >
       <VStack gap={0.5} align="start" xstyle={styles.titleAndMeta}>
-        <Text weight="semibold">{title}</Text>
+        <Text weight="semibold" id={titleId} xstyle={styles.title}>{title}</Text>{" "}
         <span id={metaId}>
           <HStack gap={1} align="center" xstyle={styles.sentenceMeta}>
             <Badge label={level} xstyle={[styles.levelBadge, levelStyles[level]]} />{" "}

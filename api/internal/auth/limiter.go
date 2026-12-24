@@ -1,7 +1,6 @@
 package auth
 
 import (
-	"net"
 	"net/http"
 	"strconv"
 	"sync"
@@ -76,27 +75,15 @@ func tooManyAttempts(retryAfter time.Duration) error {
 	}
 }
 
-func ipKey(r *http.Request) string {
-	host, _, err := net.SplitHostPort(r.RemoteAddr)
-	if err != nil {
-		host = r.RemoteAddr
-	}
-	if ip := net.ParseIP(host); ip != nil && ip.To4() == nil {
-		host = ip.Mask(net.CIDRMask(64, 128)).String()
-	}
-	return host
-}
-
-// AllowIP counts one auth request for the client's RemoteAddr host; X-Forwarded-For is not trusted.
+// AllowIP counts one auth request for client, the request's IPNetwork: X-Forwarded-For counts only from a trusted proxy.
 // IPv6 clients are keyed by their /64 so rotating addresses within it cannot fill the map.
-func (l *Limiter) AllowIP(r *http.Request) error {
-	host := ipKey(r)
+func (l *Limiter) AllowIP(client string) error {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	now := l.now()
-	entry := current(l.ips, host, IPAttemptWindow, now)
+	entry := current(l.ips, client, IPAttemptWindow, now)
 	if entry == nil {
-		entry = admit(l.ips, host, IPAttemptWindow, now)
+		entry = admit(l.ips, client, IPAttemptWindow, now)
 		if entry == nil {
 			return tooManyAttempts(IPAttemptWindow)
 		}
@@ -108,8 +95,8 @@ func (l *Limiter) AllowIP(r *http.Request) error {
 	return nil
 }
 
-func pairKey(r *http.Request, email string) string {
-	return email + "\x00" + ipKey(r)
+func pairKey(client, email string) string {
+	return email + "\x00" + client
 }
 
 // live returns key's live window, starting one when none is live; nil when the map is full of live entries.
@@ -130,11 +117,11 @@ type LoginReservation struct {
 // check and under one lock, so parallel wrong guesses cannot all pass. It refuses when either count is at its limit.
 // A full map fails open for that count (the per-IP limiter still bounds each client), so filling the pair map cannot
 // refuse every login. It returns the windows it counted in, for ClearFailures or Release.
-func (l *Limiter) AllowAccount(r *http.Request, email string) (LoginReservation, error) {
+func (l *Limiter) AllowAccount(client, email string) (LoginReservation, error) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	now := l.now()
-	pair := live(l.pairs, pairKey(r, email), now)
+	pair := live(l.pairs, pairKey(client, email), now)
 	account := live(l.accounts, email, now)
 	if pair != nil && pair.count >= LoginFailureLimit {
 		return LoginReservation{}, tooManyAttempts(pair.start.Add(LoginFailureWindow).Sub(now))
@@ -161,17 +148,17 @@ func returnSlot(windows map[string]*limitWindow, key string, reserved *limitWind
 
 // ClearFailures runs after a successful login: it clears this IP key's failures for email and returns only the one
 // slot this login reserved to the account count, so failures from other IP keys still count toward the cap.
-func (l *Limiter) ClearFailures(r *http.Request, email string, reserved LoginReservation) {
+func (l *Limiter) ClearFailures(client, email string, reserved LoginReservation) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	delete(l.pairs, pairKey(r, email))
+	delete(l.pairs, pairKey(client, email))
 	returnSlot(l.accounts, email, reserved.account)
 }
 
 // Release returns both reserved slots when the login failed for a server error, which is not a failed guess.
-func (l *Limiter) Release(r *http.Request, email string, reserved LoginReservation) {
+func (l *Limiter) Release(client, email string, reserved LoginReservation) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	returnSlot(l.pairs, pairKey(r, email), reserved.pair)
+	returnSlot(l.pairs, pairKey(client, email), reserved.pair)
 	returnSlot(l.accounts, email, reserved.account)
 }
