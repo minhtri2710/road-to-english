@@ -12,6 +12,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import * as stylex from "@stylexjs/stylex";
 
 import { Alert, Status } from "../components/feedback";
+import { IconLabel } from "../components/icons";
 import { tr, useT } from "../i18n";
 import { sharedStyles } from "../components/styles";
 import { useSayIt } from "../hooks/useSayIt";
@@ -19,8 +20,9 @@ import { WordDiffResult } from "../lesson/SentenceQuiz";
 import { PRONUNCIATION_CHECK_KEY, readPref, writePref } from "../lib/prefs";
 import { recognitionSupported } from "../lib/recognition";
 import { speak, speechSupported, stopSpeaking } from "../lib/speech";
-import { splitWords, wordIndexAtChar } from "../lib/words";
+import { cardWord, replaceWords, splitWords, wordIndexAtChar } from "../lib/words";
 import {
+  CARD_BACK_SEPARATOR,
   formatInterval,
   GRADES,
   NEW_CARDS_PER_DAY,
@@ -40,6 +42,7 @@ const cardFlip = stylex.keyframes({
 
 const styles = stylex.create({
   reviewCard: {
+    overflowWrap: "anywhere",
     padding: "var(--spacing-6)",
     borderWidth: "1px",
     borderStyle: "solid",
@@ -60,6 +63,12 @@ const styles = stylex.create({
     borderColor: "var(--color-border)",
     borderRadius: "var(--radius-element)",
     backgroundColor: "var(--color-background-surface)",
+  },
+  emptyArt: {
+    flexShrink: 0,
+  },
+  endMessage: {
+    minWidth: 0,
   },
   breakdown: {
     display: "grid",
@@ -95,11 +104,12 @@ const styles = stylex.create({
   ratingRow: {
     containerType: "inline-size",
   },
-  // Four ratings in a row when 4.5rem columns fit, else 2x2: never a lone rating on its own row.
+  // Use four, two or one column as space allows for the interval labels.
   ratingGrid: {
     display: "grid",
     gridTemplateColumns: {
-      default: "repeat(2, minmax(0, 1fr))",
+      default: "minmax(0, 1fr)",
+      "@container (min-width: 9.5rem)": "repeat(2, minmax(0, 1fr))",
       "@container (min-width: 19.5rem)": "repeat(4, minmax(0, 1fr))",
     },
     gap: "var(--spacing-2)",
@@ -197,7 +207,7 @@ function stopListening() {
 // aria-keyshortcuts carries it for assistive tech.
 function hint(keys: string) {
   return (
-    <span aria-hidden="true">
+    <span aria-hidden="true" {...stylex.props(sharedStyles.keyHint)}>
       <Kbd keys={keys} />
     </span>
   );
@@ -217,6 +227,18 @@ function CardBack({ card }: { card: VocabCard }) {
       <span lang="vi">{split.vi}</span>
       {split.after !== "" && <span lang="en">{split.after}</span>}
     </>
+  );
+}
+
+// A stack of cards, the top one marked with the app's listen-then-speak bars.
+function EmptyDeckArt() {
+  return (
+    <svg width="96" height="80" viewBox="0 0 96 80" fill="none" strokeWidth="2" strokeLinecap="round" aria-hidden="true" {...stylex.props(styles.emptyArt)}>
+      <rect x="26" y="8" width="56" height="44" rx="7" transform="rotate(9 54 30)" fill="var(--rte-color-speak-muted)" stroke="var(--rte-color-speak)" />
+      <rect x="12" y="20" width="60" height="46" rx="7" fill="var(--color-background-surface)" stroke="var(--color-accent)" />
+      <path d="M27 38v10M35 33v20" stroke="var(--color-accent)" strokeWidth="4" />
+      <path d="M43 36v14M51 40v6" stroke="var(--rte-color-speak)" strokeWidth="4" />
+    </svg>
   );
 }
 
@@ -258,9 +280,12 @@ export function ReviewDeck({
   const card = due[0];
   const cardTurn = card ? `${card.id}@${card.updatedAt}` : null;
   const showAnswer = cardTurn !== null && revealedFor === cardTurn;
+  const split = card?.fsrs.state === State.Review ? splitCardBack(card) : null;
+  const production = split?.vi ? split : null;
   const canSpeak = speechSupported();
+  const canListen = canSpeak && (!production || showAnswer);
   const [listenFirstPref, setListenFirstPref] = useState(() => readPref(LISTEN_FIRST_KEY) === "on");
-  const listenFirst = canSpeak && listenFirstPref;
+  const listenFirst = canSpeak && !production && listenFirstPref;
   const canSayIt = readPref(PRONUNCIATION_CHECK_KEY) === "on" && recognitionSupported();
   const stopReviewSpeech = () => {
     setSpokenWord(null);
@@ -341,9 +366,12 @@ export function ReviewDeck({
       <VStack gap={2} xstyle={recapTotal === 0 ? sharedStyles.panel : undefined}>
         {rateErrorLine}
         {recapTotal === 0 ? (
-          <Text as="p" ref={promptRef} tabIndex={-1}>
-            {endMessage}
-          </Text>
+          <HStack gap={4} vAlign="center">
+            <EmptyDeckArt />
+            <Text as="p" ref={promptRef} tabIndex={-1} xstyle={styles.endMessage}>
+              {endMessage}
+            </Text>
+          </HStack>
         ) : (
           <Card padding={3} xstyle={styles.summaryCard}>
             <VStack gap={2}>
@@ -425,6 +453,15 @@ export function ReviewDeck({
   };
 
   const now = Date.now();
+  const english = (
+    <SpokenText
+      text={card.front}
+      charIndex={spokenWord?.surface === "card" && spokenWord.cardTurn === cardTurn ? spokenWord.charIndex : null}
+      lang={card.source.lessonId.startsWith("user-") ? undefined : "en"}
+    />
+  );
+  const context = production?.before.slice(0, -CARD_BACK_SEPARATOR.length);
+  const blank = (text: string) => replaceWords(text, (word) => cardWord(word) === card.source.word ? "____" : word);
   const intervals = showAnswer ? previewIntervals(card, new Date(now)) : null;
 
   // Shortcuts fire only while focus is inside the card. A text field keeps every key; a focused
@@ -444,7 +481,7 @@ export function ReviewDeck({
       reveal();
     } else if (showAnswer && /^[1-4]$/.test(event.key)) {
       void rate(GRADES[Number(event.key) - 1]!);
-    } else if (canSpeak && event.key.toLowerCase() === "r") {
+    } else if (canListen && event.key.toLowerCase() === "r") {
       startListening(card.front, "card");
     } else {
       return;
@@ -458,7 +495,7 @@ export function ReviewDeck({
         <ToggleButton
           label={t("Listen first")}
           isPressed={listenFirst}
-          isDisabled={!canSpeak}
+          isDisabled={!canSpeak || !!production}
           xstyle={sharedStyles.viewToggle}
           onPressedChange={(pressed) => {
             writePref(LISTEN_FIRST_KEY, pressed ? "on" : null);
@@ -478,17 +515,35 @@ export function ReviewDeck({
         onKeyDown={onKeyDown}
       >
         <VStack gap={2}>
-          <Text as="p" weight="semibold" ref={promptRef} tabIndex={-1}>
-            {listenFirst && !showAnswer ? t("Listen and recall the card.") : <SpokenText text={card.front} charIndex={spokenWord?.surface === "card" && spokenWord.cardTurn === cardTurn ? spokenWord.charIndex : null} lang={card.source.lessonId.startsWith("user-") ? undefined : "en"} />}
+          <Text as="p" type="reading" weight="semibold" ref={promptRef} tabIndex={-1}>
+            {production ? (
+              <>
+                <span lang="vi">{context ? blank(production.vi) : production.vi}</span>
+                {context && (
+                  <span lang="en"><br />{blank(context)}</span>
+                )}
+              </>
+            ) : listenFirst && !showAnswer ? t("Listen and recall the card.") : english}
           </Text>
-          {canSpeak && (
+          {production && !showAnswer && (
+            <Text type="supporting">{t(context ? "Say the missing word." : "Say the sentence in English.")}</Text>
+          )}
+          {canListen && (
             <HStack gap={1} vAlign="center">
-              <Button label={t("Listen")} variant="secondary" aria-keyshortcuts="R" onClick={() => startListening(card.front, "card")} />
+              <Button
+                label={t("Listen")}
+                children={<IconLabel icon="listen">{t("Listen")}</IconLabel>}
+                variant="secondary"
+                aria-keyshortcuts="R"
+                onClick={() => startListening(card.front, "card")}
+              />
               {hint("r")}
             </HStack>
           )}
           {showAnswer && (
-            <Text as="p" xstyle={styles.answer} ref={answerRef} tabIndex={-1}><CardBack card={card} /></Text>
+            <Text as="p" xstyle={styles.answer} ref={answerRef} tabIndex={-1}>
+              {production ? <>{english}<span lang="en">{production.after}</span></> : <CardBack card={card} />}
+            </Text>
           )}
           {canSayIt && !showAnswer && (
             <VStack gap={1}>
@@ -502,7 +557,8 @@ export function ReviewDeck({
                 onClick={startSayIt}
               />
               <Status>
-                {sayItState.status === "heard" && (
+                {sayItState.status === "heard" && production && t("Show the answer to check what you said.")}
+                {sayItState.status === "heard" && !production && (
                   <WordDiffResult
                     text={card.front}
                     answer={sayItState.transcript}
@@ -525,7 +581,7 @@ export function ReviewDeck({
             </VStack>
           )}
           {!showAnswer ? (
-            <HStack gap={1} vAlign="center">
+            <HStack gap={1} vAlign="center" wrap="wrap">
               <Button label={t("Show answer")} variant="primary" aria-keyshortcuts="Space Enter" onClick={reveal} />
               {hint("space")}
             </HStack>

@@ -14,19 +14,21 @@ import (
 	"testing"
 	"time"
 
-	"github.com/jackc/pgx/v5"
+	"go.laravel.com/db"
+	"go.laravel.com/db/postgres"
 
-	"github.com/road-to-english/api/internal/testdb"
+	"app/internal/testdb"
 )
 
 func newTestRepo(t *testing.T) *Repository {
 	t.Helper()
 	var repo *Repository
 	testdb.Open(t, func(dsn string) {
-		var err error
-		if repo, err = Open(context.Background(), dsn); err != nil {
-			t.Fatalf("Open() error = %v", err)
+		conn, err := db.Open(db.Config{URL: dsn}, postgres.Driver)
+		if err != nil {
+			t.Fatalf("db.Open() error = %v", err)
 		}
+		repo = New(conn)
 		t.Cleanup(repo.Close)
 	})
 	return repo
@@ -94,7 +96,7 @@ func TestCardRoundTripPreservesFSRSBytes(t *testing.T) {
 func TestSyncStateValidatesBeforeBegin(t *testing.T) {
 	repo := newTestRepo(t)
 	user := createTestUser(t, repo, "closed-pool@example.com")
-	repo.pool.Close()
+	repo.conn.Close()
 
 	invalid := emptyState()
 	invalid.Cards = []Card{(testCard("lesson-1:sentence-1", "lesson-1", "sentence-1", "front", "", fsrs("2026-09-22T10:00:00Z", 0)))}
@@ -233,14 +235,14 @@ func TestCardRoundTripPreservesUpdatedAtAndDeletedAt(t *testing.T) {
 	}
 	var updatedAt time.Time
 	var deletedAt *time.Time
-	if err := repo.pool.QueryRow(context.Background(), "SELECT updated_at, deleted_at FROM cards WHERE user_id = $1 AND id = $2", user.ID, deleted.ID).Scan(&updatedAt, &deletedAt); err != nil {
+	if err := repo.conn.QueryRowContext(context.Background(), "SELECT updated_at, deleted_at FROM cards WHERE user_id = $1 AND id = $2", user.ID, deleted.ID).Scan(&updatedAt, &deletedAt); err != nil {
 		t.Fatalf("query tombstone columns: %v", err)
 	}
 	want := deletedInstant
 	if !updatedAt.Equal(want) || deletedAt == nil || !deletedAt.Equal(want) {
 		t.Fatalf("tombstone columns = %v, %v, want %v, %v", updatedAt, deletedAt, want, want)
 	}
-	if err := repo.pool.QueryRow(context.Background(), "SELECT deleted_at FROM cards WHERE user_id = $1 AND id = $2", user.ID, live.ID).Scan(&deletedAt); err != nil {
+	if err := repo.conn.QueryRowContext(context.Background(), "SELECT deleted_at FROM cards WHERE user_id = $1 AND id = $2", user.ID, live.ID).Scan(&deletedAt); err != nil {
 		t.Fatalf("query live deleted_at: %v", err)
 	}
 	if deletedAt != nil {
@@ -270,7 +272,7 @@ func TestCardTimestampTextStoresExactInstant(t *testing.T) {
 			t.Fatalf("parseTimestamp(%q) error = %v", card.UpdatedAt, err)
 		}
 		var updatedAt, deletedAt time.Time
-		if err := repo.pool.QueryRow(context.Background(), "SELECT updated_at, deleted_at FROM cards WHERE user_id = $1 AND id = $2", user.ID, card.ID).Scan(&updatedAt, &deletedAt); err != nil {
+		if err := repo.conn.QueryRowContext(context.Background(), "SELECT updated_at, deleted_at FROM cards WHERE user_id = $1 AND id = $2", user.ID, card.ID).Scan(&updatedAt, &deletedAt); err != nil {
 			t.Fatalf("query %s: %v", card.ID, err)
 		}
 		if !updatedAt.Equal(want) || !deletedAt.Equal(want) || formatTimestamp(updatedAt) != card.UpdatedAt {
@@ -284,7 +286,7 @@ func TestCardTimestampTextStoresExactInstant(t *testing.T) {
 	syncState(t, repo, user.ID, oneCardState(live))
 	var updatedAt time.Time
 	var deletedAt *time.Time
-	if err := repo.pool.QueryRow(context.Background(), "SELECT updated_at, deleted_at FROM cards WHERE user_id = $1 AND id = $2", user.ID, live.ID).Scan(&updatedAt, &deletedAt); err != nil {
+	if err := repo.conn.QueryRowContext(context.Background(), "SELECT updated_at, deleted_at FROM cards WHERE user_id = $1 AND id = $2", user.ID, live.ID).Scan(&updatedAt, &deletedAt); err != nil {
 		t.Fatalf("query %s: %v", live.ID, err)
 	}
 	if !updatedAt.Equal(time.Date(1, 1, 1, 0, 0, 0, 0, time.UTC)) || formatTimestamp(updatedAt) != live.UpdatedAt || deletedAt != nil {
@@ -319,11 +321,11 @@ func TestSyncStateBatchErrorRollsBack(t *testing.T) {
 	repo := newTestRepo(t)
 	user := createTestUser(t, repo, "batch-error@example.com")
 	ctx := context.Background()
-	if _, err := repo.pool.Exec(ctx, "ALTER TABLE practice_days ADD CONSTRAINT test_reject_day CHECK (date <> '1999-12-31') NOT VALID"); err != nil {
+	if _, err := repo.conn.ExecContext(ctx, "ALTER TABLE practice_days ADD CONSTRAINT test_reject_day CHECK (date <> '1999-12-31') NOT VALID"); err != nil {
 		t.Fatalf("add constraint: %v", err)
 	}
 	t.Cleanup(func() {
-		if _, err := repo.pool.Exec(ctx, "ALTER TABLE practice_days DROP CONSTRAINT test_reject_day"); err != nil {
+		if _, err := repo.conn.ExecContext(ctx, "ALTER TABLE practice_days DROP CONSTRAINT test_reject_day"); err != nil {
 			t.Errorf("drop constraint: %v", err)
 		}
 	})
@@ -337,7 +339,7 @@ func TestSyncStateBatchErrorRollsBack(t *testing.T) {
 		t.Fatalf("SyncState() error = %v, want the practice day's Postgres error", err)
 	}
 	var rows int
-	if err := repo.pool.QueryRow(ctx, "SELECT (SELECT count(*) FROM cards) + (SELECT count(*) FROM practice_days) + (SELECT count(*) FROM lesson_completion)").Scan(&rows); err != nil {
+	if err := repo.conn.QueryRowContext(ctx, "SELECT (SELECT count(*) FROM cards) + (SELECT count(*) FROM practice_days) + (SELECT count(*) FROM lesson_completion)").Scan(&rows); err != nil {
 		t.Fatalf("count rows: %v", err)
 	}
 	if rows != 0 {
@@ -363,7 +365,7 @@ func TestSyncStateCapsStoredCards(t *testing.T) {
 	storedCards := func() int {
 		t.Helper()
 		var count int
-		if err := repo.pool.QueryRow(ctx, "SELECT count(*) FROM cards WHERE user_id = $1", user.ID).Scan(&count); err != nil {
+		if err := repo.conn.QueryRowContext(ctx, "SELECT count(*) FROM cards WHERE user_id = $1", user.ID).Scan(&count); err != nil {
 			t.Fatalf("count cards: %v", err)
 		}
 		return count
@@ -386,7 +388,7 @@ func TestSyncStateCapsStoredCards(t *testing.T) {
 		t.Fatalf("cards = %d, want %d", len(out.Cards), MaxCards)
 	}
 	var front string
-	if err := repo.pool.QueryRow(ctx, "SELECT front FROM cards WHERE user_id = $1 AND id = $2", user.ID, update.ID).Scan(&front); err != nil {
+	if err := repo.conn.QueryRowContext(ctx, "SELECT front FROM cards WHERE user_id = $1 AND id = $2", user.ID, update.ID).Scan(&front); err != nil {
 		t.Fatalf("read card: %v", err)
 	}
 	if front != "updated" {
@@ -421,7 +423,7 @@ func TestSyncStateCapsPracticeDaysAndLessonCompletion(t *testing.T) {
 			stored := func() int {
 				t.Helper()
 				var count int
-				if err := repo.pool.QueryRow(ctx, "SELECT count(*) FROM "+list.table+" WHERE user_id = $1", user.ID).Scan(&count); err != nil {
+				if err := repo.conn.QueryRowContext(ctx, "SELECT count(*) FROM "+list.table+" WHERE user_id = $1", user.ID).Scan(&count); err != nil {
 					t.Fatalf("count %s: %v", list.table, err)
 				}
 				return count
@@ -559,7 +561,7 @@ func TestCardUpsertMergeRule(t *testing.T) {
 			t.Fatalf("cards = %#v, want %#v", got.Cards, []Card{want})
 		}
 		var storedFSRS []byte
-		if err := repo.pool.QueryRow(context.Background(), "SELECT fsrs FROM cards WHERE user_id = $1 AND id = $2", user.ID, want.ID).Scan(&storedFSRS); err != nil {
+		if err := repo.conn.QueryRowContext(context.Background(), "SELECT fsrs FROM cards WHERE user_id = $1 AND id = $2", user.ID, want.ID).Scan(&storedFSRS); err != nil {
 			t.Fatalf("query stored fsrs: %v", err)
 		}
 		if !bytes.Equal(storedFSRS, want.Fsrs) {
@@ -707,7 +709,7 @@ func TestCreateSessionPurgesExpiredSessionsAcrossUsers(t *testing.T) {
 	repo := newTestRepo(t)
 	expiredUser := createTestUser(t, repo, "expired-session@example.com")
 	activeUser := createTestUser(t, repo, "active-session@example.com")
-	if _, err := repo.pool.Exec(context.Background(), `
+	if _, err := repo.conn.ExecContext(context.Background(), `
 		INSERT INTO sessions (token_hash, user_id, expires_at)
 		VALUES ($1, $2, now() - interval '1 hour')
 	`, "expired", expiredUser.ID); err != nil {
@@ -718,10 +720,10 @@ func TestCreateSessionPurgesExpiredSessionsAcrossUsers(t *testing.T) {
 	}
 
 	var expiredCount, activeCount int
-	if err := repo.pool.QueryRow(context.Background(), "SELECT count(*) FROM sessions WHERE token_hash = $1", "expired").Scan(&expiredCount); err != nil {
+	if err := repo.conn.QueryRowContext(context.Background(), "SELECT count(*) FROM sessions WHERE token_hash = $1", "expired").Scan(&expiredCount); err != nil {
 		t.Fatalf("count expired session: %v", err)
 	}
-	if err := repo.pool.QueryRow(context.Background(), "SELECT count(*) FROM sessions WHERE token_hash = $1 AND user_id = $2", "active", activeUser.ID).Scan(&activeCount); err != nil {
+	if err := repo.conn.QueryRowContext(context.Background(), "SELECT count(*) FROM sessions WHERE token_hash = $1 AND user_id = $2", "active", activeUser.ID).Scan(&activeCount); err != nil {
 		t.Fatalf("count active session: %v", err)
 	}
 	if expiredCount != 0 {
@@ -734,7 +736,7 @@ func TestCreateSessionPurgesExpiredSessionsAcrossUsers(t *testing.T) {
 
 func insertSession(t *testing.T, repo *Repository, userID, tokenHash, createdAgo, expiresIn string) {
 	t.Helper()
-	if _, err := repo.pool.Exec(context.Background(), `
+	if _, err := repo.conn.ExecContext(context.Background(), `
 		INSERT INTO sessions (token_hash, user_id, created_at, expires_at)
 		VALUES ($1, $2, now() - $3::interval, now() + $4::interval)
 	`, tokenHash, userID, createdAgo, expiresIn); err != nil {
@@ -745,7 +747,7 @@ func insertSession(t *testing.T, repo *Repository, userID, tokenHash, createdAgo
 func sessionExpiresAt(t *testing.T, repo *Repository, tokenHash string) time.Time {
 	t.Helper()
 	var expiresAt time.Time
-	if err := repo.pool.QueryRow(context.Background(), `SELECT expires_at FROM sessions WHERE token_hash = $1`, tokenHash).Scan(&expiresAt); err != nil {
+	if err := repo.conn.QueryRowContext(context.Background(), `SELECT expires_at FROM sessions WHERE token_hash = $1`, tokenHash).Scan(&expiresAt); err != nil {
 		t.Fatalf("query expires_at: %v", err)
 	}
 	return expiresAt
@@ -795,7 +797,7 @@ func TestGetSessionExtensionCapsAt90DaysFromCreation(t *testing.T) {
 		t.Fatalf("GetSession() = %#v, %v; want extended", session, err)
 	}
 	var capped bool
-	if err := repo.pool.QueryRow(context.Background(), `
+	if err := repo.conn.QueryRowContext(context.Background(), `
 		SELECT expires_at = created_at + interval '90 days' FROM sessions WHERE token_hash = 'old'
 	`).Scan(&capped); err != nil {
 		t.Fatalf("query cap: %v", err)
@@ -847,13 +849,9 @@ func syncCards(t *testing.T, repo *Repository, userID string, cards ...Card) Syn
 
 func storedCardIDs(t *testing.T, repo *Repository, userID string) []string {
 	t.Helper()
-	rows, err := repo.pool.Query(context.Background(), "SELECT id FROM cards WHERE user_id = $1 ORDER BY id", userID)
+	ids, err := repo.conn.Select[string](context.Background(), "SELECT id FROM cards WHERE user_id = ? ORDER BY id", userID)
 	if err != nil {
 		t.Fatalf("list card ids: %v", err)
-	}
-	ids, err := pgx.CollectRows(rows, pgx.RowTo[string])
-	if err != nil {
-		t.Fatalf("scan card ids: %v", err)
 	}
 	return ids
 }
@@ -868,7 +866,7 @@ func responseIDs(cards []Card) []string {
 
 func purgeAge(t *testing.T, repo *Repository, userID, id, age string) {
 	t.Helper()
-	if _, err := repo.pool.Exec(context.Background(), "UPDATE cards SET deleted_at = now() - $3::interval, updated_at = now() - $3::interval WHERE user_id = $1 AND id = $2", userID, id, age); err != nil {
+	if _, err := repo.conn.ExecContext(context.Background(), "UPDATE cards SET deleted_at = now() - $3::interval, updated_at = now() - $3::interval WHERE user_id = $1 AND id = $2", userID, id, age); err != nil {
 		t.Fatalf("age tombstone: %v", err)
 	}
 }
@@ -913,7 +911,7 @@ func TestSyncPurgeBoundary(t *testing.T) {
 	syncCards(t, repo, user.ID, mk("over"), mk("under"), mk("year-1"), liveCard)
 	purgeAge(t, repo, user.ID, "lesson-1:over", "180 days 1 minute")
 	purgeAge(t, repo, user.ID, "lesson-1:under", "179 days 23 hours 59 minutes")
-	if _, err := repo.pool.Exec(ctx, "UPDATE cards SET deleted_at = '0001-01-01T00:00:00Z', updated_at = '0001-01-01T00:00:00Z' WHERE user_id = $1 AND id = 'lesson-1:year-1'", user.ID); err != nil {
+	if _, err := repo.conn.ExecContext(ctx, "UPDATE cards SET deleted_at = '0001-01-01T00:00:00Z', updated_at = '0001-01-01T00:00:00Z' WHERE user_id = $1 AND id = 'lesson-1:year-1'", user.ID); err != nil {
 		t.Fatalf("age year-1: %v", err)
 	}
 	want := []string{"lesson-1:live", "lesson-1:under"}
@@ -958,7 +956,7 @@ func TestSyncPurgeLeavesOtherUsersTombstones(t *testing.T) {
 func TestSyncPurgedTombstonesDoNotCountTowardMaxCards(t *testing.T) {
 	repo := newTestRepo(t)
 	user := createTestUser(t, repo, "purge-cap@example.com")
-	if _, err := repo.pool.Exec(context.Background(), `
+	if _, err := repo.conn.ExecContext(context.Background(), `
 		INSERT INTO cards (user_id, id, front, back, lesson_id, sentence_id, word, fsrs, updated_at, deleted_at)
 		SELECT $1, 'l:s' || g, 'front', 'back', 'l', 's' || g, '', $2::json, now(),
 			CASE WHEN g >= $3 THEN now() - interval '181 days' END
@@ -989,21 +987,74 @@ func TestSyncEpoch(t *testing.T) {
 	if again := syncCards(t, repo, user.ID); again.SyncEpoch != first.SyncEpoch {
 		t.Fatalf("epoch changed: %s -> %s", first.SyncEpoch, again.SyncEpoch)
 	}
-	if _, err := repo.pool.Exec(ctx, "DELETE FROM cards WHERE user_id = $1", user.ID); err != nil {
+	if _, err := repo.conn.ExecContext(ctx, "DELETE FROM cards WHERE user_id = $1", user.ID); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := repo.pool.Exec(ctx, "DELETE FROM sync_epochs WHERE user_id = $1", user.ID); err != nil {
+	if _, err := repo.conn.ExecContext(ctx, "DELETE FROM sync_epochs WHERE user_id = $1", user.ID); err != nil {
 		t.Fatal(err)
 	}
 	wiped := syncCards(t, repo, user.ID)
 	if wiped.SyncEpoch == "" || wiped.SyncEpoch == first.SyncEpoch {
 		t.Fatalf("epoch after wipe = %q, want a new one (was %q)", wiped.SyncEpoch, first.SyncEpoch)
 	}
-	if _, err := repo.pool.Exec(ctx, "DELETE FROM users WHERE id = $1", user.ID); err != nil {
+	if _, err := repo.conn.ExecContext(ctx, "DELETE FROM users WHERE id = $1", user.ID); err != nil {
 		t.Fatal(err)
 	}
 	var count int
-	if err := repo.pool.QueryRow(ctx, "SELECT count(*) FROM sync_epochs WHERE user_id = $1", user.ID).Scan(&count); err != nil || count != 0 {
+	if err := repo.conn.QueryRowContext(ctx, "SELECT count(*) FROM sync_epochs WHERE user_id = $1", user.ID).Scan(&count); err != nil || count != 0 {
 		t.Fatalf("sync_epochs rows after user delete = %d, %v, want 0", count, err)
+	}
+}
+
+// Every list travels as arrays in one statement: each row keeps its own values, whatever characters they hold.
+func TestSyncStateStoresEveryRowExactly(t *testing.T) {
+	repo := newTestRepo(t)
+	user := createTestUser(t, repo, "exact-rows@example.com")
+	in := emptyState()
+	for i, text := range []string{"NULL", "null", `{"a",\b}`, " spaced ", "line\nbreak\ttab", "<&>\u2028", "\u00e9\U0001f600"} {
+		sentenceID := strconv.Itoa(i) + text
+		card := testCard("lesson:"+sentenceID, "lesson", sentenceID, text, text, []byte(`{"note":"\u00e9\ud83d\ude00\n", "due":"2026-01-01T00:00:00Z","stability":0.10,"difficulty":1e1,"elapsed_days":0,"scheduled_days":0,"learning_steps":0,"reps":`+strconv.Itoa(i)+`,"lapses":0,"state":0}`))
+		in.Cards = append(in.Cards, card)
+		in.PracticeDays = append(in.PracticeDays, PracticeDay{Date: "2026-01-0" + strconv.Itoa(i+1)})
+		in.LessonCompletion = append(in.LessonCompletion, LessonCompletion{LessonID: sentenceID})
+		in.LearnProgress = append(in.LearnProgress, LearnProgress{LessonID: sentenceID, Passed: []string{"z" + text, text, "a"}[:i%4], SkipsUsed: i, UpdatedAt: "2026-01-01T00:00:00.12" + strconv.Itoa(i+1) + "Z"})
+	}
+
+	syncState(t, repo, user.ID, in)
+	got := syncState(t, repo, user.ID, emptyState())
+	// Postgres orders text by its collation, so compare in the order sent.
+	slices.SortFunc(got.Cards, func(a, b Card) int { return strings.Compare(a.ID, b.ID) })
+	slices.SortFunc(got.LessonCompletion, func(a, b LessonCompletion) int { return strings.Compare(a.LessonID, b.LessonID) })
+	slices.SortFunc(got.LearnProgress, func(a, b LearnProgress) int { return strings.Compare(a.LessonID, b.LessonID) })
+	if !reflect.DeepEqual(got, in) {
+		t.Fatalf("state = %#v, want %#v", got, in)
+	}
+}
+
+// A context that ends after the cards are upserted returns the context's error and writes nothing.
+func TestSyncStateContextEndingMidwayWritesNothing(t *testing.T) {
+	repo := newTestRepo(t)
+	user := createTestUser(t, repo, "midway@example.com")
+	ctx := context.Background()
+	lock, err := repo.conn.Begin(ctx)
+	if err != nil {
+		t.Fatalf("begin lock: %v", err)
+	}
+	defer func() { _ = lock.Rollback(ctx) }()
+	if _, err := lock.ExecContext(ctx, "LOCK TABLE sync_epochs"); err != nil {
+		t.Fatalf("lock sync_epochs: %v", err)
+	}
+
+	expiring, cancel := context.WithTimeout(ctx, 200*time.Millisecond)
+	defer cancel()
+	card := testCard("lesson-1:sentence-1", "lesson-1", "sentence-1", "front", "back", fsrs("2026-01-01T00:00:00Z", 0))
+	if _, err := repo.SyncState(expiring, user.ID, oneCardState(card)); !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("SyncState() error = %v, want context.DeadlineExceeded", err)
+	}
+	if err := lock.Rollback(ctx); err != nil {
+		t.Fatalf("release lock: %v", err)
+	}
+	if got := syncState(t, repo, user.ID, emptyState()); len(got.Cards) != 0 {
+		t.Fatalf("cards = %#v, want none", got.Cards)
 	}
 }

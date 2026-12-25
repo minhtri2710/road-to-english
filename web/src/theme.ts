@@ -93,6 +93,21 @@ export const projectTheme = defineTheme({
     "--color-on-accent": pair(themePalette.onAccent),
     "--color-overlay-pressed": ["#E2DED3", "#2B3139"],
     "--focus-outline-color": "var(--color-accent)",
+    // Fixed gaps: Astryx's rem defaults double with 200% text and leave a 320px screen no room for the words.
+    "--spacing-0-5": "2px",
+    "--spacing-1": "4px",
+    "--spacing-1-5": "6px",
+    "--spacing-2": "8px",
+    "--spacing-3": "12px",
+    "--spacing-4": "16px",
+    "--spacing-5": "20px",
+    "--spacing-6": "24px",
+    "--spacing-7": "28px",
+    "--spacing-8": "32px",
+    "--spacing-9": "36px",
+    "--spacing-10": "40px",
+    "--spacing-11": "44px",
+    "--spacing-12": "48px",
     "--color-success": pair(themePalette.success),
     "--color-on-success": pair(themePalette.onSuccess),
     "--color-success-muted": pair(themePalette.successMuted),
@@ -127,7 +142,7 @@ export const projectTheme = defineTheme({
       },
     },
     "segmented-control": {
-      base: { padding: "var(--spacing-1)" },
+      base: { padding: "var(--spacing-1)", backgroundColor: "var(--color-background-muted)" },
     },
     "segmented-control-item": {
       "size:sm": { height: "calc(var(--size-element-sm) - 8px)" },
@@ -142,8 +157,8 @@ export const projectTheme = defineTheme({
     },
     badge: {
       "variant:info": {
-        backgroundColor: "var(--color-background-blue)",
-        color: "var(--color-text-blue)",
+        backgroundColor: "var(--color-accent)",
+        color: "var(--color-on-accent)",
       },
     },
     text: {

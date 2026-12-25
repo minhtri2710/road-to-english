@@ -24,6 +24,7 @@ import {
   h1Texts,
   harnessAct,
   hasText,
+  isDisabled,
   openLesson,
   pathOf,
   renderApp,
@@ -952,7 +953,7 @@ describe("App", () => {
       const save = await click(container, "Save to review");
       await waitForCondition(hasText(container, "Couldn't save. Try again."));
       expect(save.getAttribute("aria-disabled")).not.toBe("true");
-      expect((save as HTMLButtonElement).disabled).toBe(false);
+      expect(isDisabled(save)).toBe(false);
       await click(container, "Save to review");
       await waitForCondition(() => buttonsNamed(container, "Saved").length === 1);
       expect(container.textContent).not.toContain("Couldn't save.");
@@ -977,7 +978,7 @@ describe("App", () => {
       vi.spyOn(vocabStore, "saveReview").mockRejectedValueOnce(new Error("quota"));
       await click(container, "Good");
       await waitForCondition(hasText(container, "Couldn't save. Try again."));
-      expect(buttonsNamed(container, "Good")[0]?.disabled).toBe(false);
+      expect(isDisabled(buttonsNamed(container, "Good")[0])).toBe(false);
       await click(container, "Good");
       await waitForCondition(hasText(container, "All caught up"));
       expect((await getAllCards())[0]?.fsrs.reps).toBe(1);
@@ -1266,13 +1267,15 @@ describe("App", () => {
       const input = container.querySelector<HTMLInputElement>("#dictation-greetings-basics-1");
       if (!input) throw new Error("dictation input not found");
       const card = input.closest("li")!;
-      const region = card.querySelector('[role="status"]:not([aria-live])');
+      // Save to review's saved region in the card's top row, then the result region.
+      const regions = () => card.querySelectorAll('[role="status"]:not([aria-live])');
+      const region = regions()[1];
       expect(region?.textContent).toBe("");
 
       await submitInput(input, "Good morning");
-      // The result region and Save to review's saved region; the result lands in the region mounted before it.
-      expect(card.querySelectorAll('[role="status"]:not([aria-live])')).toHaveLength(2);
-      expect(card.querySelector('[role="status"]:not([aria-live])')).toBe(region);
+      // The result lands in the region mounted before it.
+      expect(regions()).toHaveLength(2);
+      expect(regions()[1]).toBe(region);
       expect(region?.textContent).toContain("Not quite");
       expect(region?.querySelector("button")).toBeNull();
       await click(card, "Try again");

@@ -1,2 +1,4 @@
+/app
 .env
+.env.*
 *.test

@@ -197,6 +197,10 @@ export function buttonsNamed(container: HTMLElement, name: string): HTMLButtonEl
   });
 }
 
+// Astryx disables a button with aria-disabled, so it keeps focus; clicks and keys do nothing.
+export const isDisabled = (button: HTMLElement | undefined) =>
+  button !== undefined && (button.matches(":disabled") || button.getAttribute("aria-disabled") === "true");
+
 export function menuItemsNamed(container: HTMLElement, name: string): HTMLElement[] {
   return Array.from(container.ownerDocument.querySelectorAll<HTMLElement>('[role="menuitemcheckbox"], [role="menuitemradio"]')).filter(
     (item) => item.textContent?.trim() === name,

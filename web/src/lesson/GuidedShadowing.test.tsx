@@ -152,7 +152,7 @@ describe("guided shadowing", () => {
   it("shows the lesson summary in the guided view once every sentence is recorded", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     const { container } = await openGuided();
-    const summary = () => Array.from(container.querySelectorAll("h2")).find((h2) => h2.textContent === "Lesson complete");
+    const summary = () => Array.from(container.querySelectorAll("h2")).find((h2) => h2.textContent === "Lesson practised");
     await record(container);
     await click(container, "Next");
     await record(container);
@@ -162,7 +162,7 @@ describe("guided shadowing", () => {
     await waitForCondition(() => summary() !== undefined);
     expect(heading(container)?.textContent).toBe("Sentence 3 of 3");
     expect(container.textContent).toContain("You practised all 3 sentences.");
-    await waitForCondition(() => container.textContent!.includes("Completed"));
+    await waitForCondition(() => container.textContent!.includes("Practised"));
   });
 
   it("stops a loop and speech on a step", async () => {

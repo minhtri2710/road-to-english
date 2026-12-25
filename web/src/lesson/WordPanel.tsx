@@ -10,6 +10,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import * as stylex from "@stylexjs/stylex";
 
 import { Alert, Status } from "../components/feedback";
+import { IconLabel } from "../components/icons";
 import { sharedStyles } from "../components/styles";
 import { lookupWord, type Definition } from "../lib/dictionary";
 import { speechSupported } from "../lib/speech";
@@ -46,6 +47,17 @@ const styles = stylex.create({
   stressDots: {
     fontSize: "0.75em",
     marginInlineStart: "var(--spacing-0-5)",
+  },
+  panel: {
+    marginBlock: "var(--spacing-1) var(--spacing-2)",
+    padding: "var(--spacing-3) var(--spacing-4)",
+    borderRadius: "var(--radius-element)",
+    backgroundColor: "var(--color-background-body)",
+  },
+  panelWord: {
+    fontSize: "var(--rte-text-reading-size)",
+    fontWeight: "var(--font-weight-bold)",
+    marginInlineEnd: "var(--spacing-2)",
   },
   tapTarget: {
     display: "inline-flex",
@@ -91,8 +103,9 @@ export function SaveToReview({
   const buttonRef = useRef<HTMLButtonElement>(null);
   const showToast = useToast();
 
-  const undo = async (tombstone: VocabCard, dismiss: () => void, undoButton: HTMLElement) => {
-    const toast = undoButton.closest("[data-toast-id]") ?? undoButton;
+  const undo = async (tombstone: VocabCard, dismiss: () => void) => {
+    // Dismissing the toast takes the focused Undo with it, and Astryx would hand focus to another open toast.
+    buttonRef.current?.focus();
     dismiss();
     try {
       if (!(await undoRemove(tombstone))) {
@@ -100,12 +113,6 @@ export function SaveToReview({
       }
     } catch {
       showToast({ body: tr("Couldn't undo. Try again.") });
-    }
-    // The dismissed toast took the focused Undo with it; the toggle it undid is the next target,
-    // unless the user moved focus elsewhere during the await.
-    const active = document.activeElement;
-    if (active === null || active === document.body || toast.contains(active)) {
-      buttonRef.current?.focus();
     }
   };
 
@@ -125,7 +132,7 @@ export function SaveToReview({
         const dismiss = showToast({
           body: tr("Removed from your review deck. Undo restores it."),
           isAutoHide: false,
-          endContent: <Button label={tr("Undo")} variant="secondary" size="sm" onClick={(event) => void undo(tombstone, dismiss, event.currentTarget)} />,
+          endContent: <Button label={tr("Undo")} variant="secondary" size="sm" onClick={() => void undo(tombstone, dismiss)} />,
         });
       } else {
         await addCard(card);
@@ -143,8 +150,9 @@ export function SaveToReview({
     <>
       <Button
         ref={buttonRef}
-        label={saved ? t("Saved") : label}
-        aria-label={saveLabel(saved, word)}
+        // With children, Astryx names the button by its label.
+        label={saveLabel(saved, word) ?? label}
+        children={<IconLabel icon={saved ? "saved" : "save"}>{saved ? t("Saved") : label}</IconLabel>}
         variant="ghost"
         xstyle={compact ? styles.compactSave : undefined}
         isDisabled={isSaving}
@@ -291,11 +299,12 @@ export function WordPanel({
   };
 
   return (
-    <VStack gap={1} id={id}>
-      <HStack gap={1} align="center" xstyle={sharedStyles.shadowingControls}>
-        <Text weight="semibold"><span lang="en">{text}</span></Text>
+    <VStack gap={1} id={id} xstyle={styles.panel}>
+      <HStack gap={2} align="center" xstyle={sharedStyles.shadowingControls}>
+        <span lang="en" {...stylex.props(styles.panelWord)}>{text}</span>
         <Button
           label={t("Hear word")}
+          children={<IconLabel icon="listen">{t("Hear word")}</IconLabel>}
           variant="secondary"
           isDisabled={!speechSupported()}
           onClick={hear}

@@ -9,6 +9,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"strconv"
@@ -18,14 +19,28 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/road-to-english/api/internal/auth"
-	"github.com/road-to-english/api/internal/library"
-	"github.com/road-to-english/api/internal/storage"
-	"github.com/road-to-english/api/internal/testdb"
+	laravel "go.laravel.com"
+	"go.laravel.com/config"
+	"go.laravel.com/routing"
+	"go.laravel.com/web"
+
+	"app/bootstrap"
+	"app/handlers"
+	"app/internal/auth"
+	"app/internal/storage"
+	"app/internal/testdb"
+	"app/services"
+)
+
+const (
+	defaultCORSOrigin = services.DefaultCORSOrigin
+	sessionCookieName = handlers.SessionCookieName
+	syncBodyMaxBytes  = handlers.SyncBodyMaxBytes
 )
 
 type testAPI struct {
 	handler http.Handler
+	dsn     string
 	pool    *pgxpool.Pool
 	repo    *storage.Repository
 }
@@ -57,23 +72,39 @@ func newTestAPI(t *testing.T) *testAPI {
 
 func newTestAPIWithClock(t *testing.T, clock *testClock) *testAPI {
 	t.Helper()
-	var repo *storage.Repository
-	pool := testdb.Open(t, func(dsn string) {
-		var err error
-		if repo, err = storage.Open(context.Background(), dsn); err != nil {
-			t.Fatalf("storage.Open() error = %v", err)
-		}
-		t.Cleanup(repo.Close)
-	})
-	store, err := library.LoadSeed()
+	var dsn string
+	pool := testdb.Open(t, func(scoped string) { dsn = scoped })
+	app := newTestApp(t, dsn, bootstrap.Options())
+	appServices := services.From(app.Context(context.Background()))
+	appServices.Limiter = auth.NewLimiter(clock.Now)
+	return &testAPI{handler: app, dsn: dsn, pool: pool, repo: appServices.Repo}
+}
+
+func newTestApp(t *testing.T, dsn string, options laravel.Options) *laravel.App {
+	t.Helper()
+	return newTestAppWithEnv(t, dsn, options, nil)
+}
+
+func newTestAppWithEnv(t *testing.T, dsn string, options laravel.Options, extra map[string]string) *laravel.App {
+	t.Helper()
+	env := map[string]string{"APP_ENV": "testing", "DATABASE_URL": dsn}
+	maps.Copy(env, extra)
+	options.Env = config.NewEnv(env)
+	app, err := laravel.New(options)
 	if err != nil {
-		t.Fatalf("library.LoadSeed() error = %v", err)
+		t.Fatalf("laravel.New() error = %v", err)
 	}
-	return &testAPI{
-		handler: corsMiddleware(jsonResponseMiddleware(newMux(store, repo, clock.Now)), defaultCORSOrigin),
-		pool:    pool,
-		repo:    repo,
-	}
+	t.Cleanup(func() {
+		if err := app.Close(); err != nil {
+			t.Errorf("app.Close() error = %v", err)
+		}
+	})
+	return app
+}
+
+// serveHandler serves one handler with the application's error responses, without its services.
+func serveHandler(handler web.Handler) http.Handler {
+	return &web.Kernel{Handler: handler, Errors: bootstrap.Options().Errors}
 }
 
 func TestNewServerTimeouts(t *testing.T) {
@@ -106,11 +137,20 @@ func TestNewServerTimeouts(t *testing.T) {
 func TestSyncPastRequestDeadlineWritesNothing(t *testing.T) {
 	api := newTestAPI(t)
 	user := signupForSync(t, api, "sync-deadline@example.com")
-	deadContextSync := authMiddleware(api.repo, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		ctx, cancel := context.WithCancel(r.Context())
-		cancel()
-		syncHandler(w, r.WithContext(ctx), api.repo)
-	}))
+	options := bootstrap.Options()
+	options.Routes.Bare = func(route *routing.Router, _ *config.Config) {
+		authenticated := route.Middleware(web.MiddlewareFunc(handlers.KeepBody), web.MiddlewareFunc(handlers.Authenticate))
+		authenticated.Post("/sync", func(r *web.Request) *web.Response {
+			ctx, cancel := context.WithCancel(r.Context())
+			cancel()
+			return handlers.Sync(r.WithContext(ctx))
+		})
+		authenticated.Get("/me", func(*web.Request) *web.Response {
+			t.Error("handler ran after the session lookup failed")
+			return nil
+		})
+	}
+	deadContextSync := newTestApp(t, api.dsn, options)
 
 	expired := syncWithCookie(deadContextSync, validSyncState, user)
 	if expired.Code != http.StatusInternalServerError || compactJSON(t, expired.Body.Bytes()) != `{"error":"internal server error"}` {
@@ -125,16 +165,13 @@ func TestSyncPastRequestDeadlineWritesNothing(t *testing.T) {
 		t.Fatalf("later sync = %d %s, want empty state", later.Code, later.Body.String())
 	}
 
-	failedLookup := authMiddleware(api.repo, http.HandlerFunc(func(http.ResponseWriter, *http.Request) {
-		t.Fatal("handler ran after the session lookup failed")
-	}))
 	request := httptest.NewRequest(http.MethodGet, "/me", nil)
 	ctx, cancel := context.WithCancel(request.Context())
 	cancel()
 	request = request.WithContext(ctx)
 	request.AddCookie(user.cookie)
 	recorder := httptest.NewRecorder()
-	failedLookup.ServeHTTP(recorder, request)
+	deadContextSync.ServeHTTP(recorder, request)
 	if recorder.Code != http.StatusInternalServerError {
 		t.Fatalf("failed session lookup status = %d, want 500 not 401", recorder.Code)
 	}
@@ -144,7 +181,7 @@ func TestHealthzHandler(t *testing.T) {
 	req := httptest.NewRequest(http.MethodGet, "/healthz", nil)
 	recorder := httptest.NewRecorder()
 
-	healthzHandler(recorder, req)
+	serveHandler(handlers.Healthz).ServeHTTP(recorder, req)
 
 	if recorder.Code != http.StatusOK {
 		t.Fatalf("expected status %d, got %d", http.StatusOK, recorder.Code)
@@ -524,9 +561,10 @@ func TestSyncRejectsMissingOrMismatchedOwner(t *testing.T) {
 			if test.header != "" {
 				req.Header.Set("X-RTE-Sync-Owner", test.header)
 			}
-			req = req.WithContext(context.WithValue(req.Context(), userIDContextKey, "session-user"))
 			recorder := httptest.NewRecorder()
-			syncHandler(recorder, req, nil)
+			serveHandler(func(r *web.Request) *web.Response {
+				return handlers.Sync(handlers.WithUserID(r, "session-user"))
+			}).ServeHTTP(recorder, req)
 			if recorder.Code != test.want {
 				t.Fatalf("status = %d, want %d", recorder.Code, test.want)
 			}

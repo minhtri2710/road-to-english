@@ -53,7 +53,7 @@ jobs:
           version: 10
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 26
           cache: pnpm
           cache-dependency-path: web/pnpm-lock.yaml
       - run: pnpm -C web install --frozen-lockfile
@@ -89,7 +89,7 @@ jobs:
           version: 10
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 26
           cache: pnpm
           cache-dependency-path: web/pnpm-lock.yaml
       - run: pnpm -C web install --frozen-lockfile
@@ -123,6 +123,9 @@ jobs:
           curl --fail --silent --show-error --head -H 'Accept-Encoding: gzip' "http://localhost:5173$ASSET" > headers.txt
           grep -qi '^cache-control: public, max-age=31536000, immutable' headers.txt
           grep -qi '^content-encoding: gzip' headers.txt
+      - name: The Content-Security-Policy allows the API this build calls
+        run: |
+          curl --fail --silent --show-error --head http://localhost:5173/ | grep -i '^content-security-policy:' | grep -qF "connect-src 'self' http://localhost:8080 "
       - name: The installable app's manifest and service worker are served
         run: |
           curl --fail --silent --show-error --head http://localhost:5173/manifest.webmanifest | grep -qi '^content-type: application/manifest+json'

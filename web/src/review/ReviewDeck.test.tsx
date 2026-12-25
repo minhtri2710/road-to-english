@@ -13,6 +13,7 @@ import {
   click,
   harnessAct,
   hasText,
+  isDisabled,
   renderApp,
   resetApp,
   waitForCondition,
@@ -61,7 +62,7 @@ const settledOn = (container: HTMLElement, text: string) => () =>
 
 // Clicks a rating once a previous rating's save has finished and re-enabled it.
 async function rate(container: HTMLElement, grade: string) {
-  await waitForCondition(() => buttonsNamed(container, grade)[0]?.disabled === false);
+  await waitForCondition(() => buttonsNamed(container, grade).length > 0 && !isDisabled(buttonsNamed(container, grade)[0]));
   await click(container, grade);
 }
 
@@ -240,7 +241,7 @@ describe("ReviewDeck", () => {
     await press("1");
     await press("2");
     expect(spy).toHaveBeenCalledTimes(1);
-    expect(buttonsNamed(container, "Again")[0]?.disabled).toBe(true);
+    expect(isDisabled(buttonsNamed(container, "Again")[0])).toBe(true);
     expect(kbdKeys(buttonsNamed(container, "Again")[0])).toEqual([]);
     expect(kbdKeys(buttonsNamed(container, "Easy")[0])).toEqual([]);
 
@@ -581,6 +582,16 @@ describe("ReviewDeck", () => {
     expect(answer().querySelector("[lang]")).toBeNull();
   });
 
+  it.each(["user-1", "legacy-library"])("keeps English first in Review without a Vietnamese translation (%s)", async (id) => {
+    const input = vocab.sentenceCard(id, { id: "one", text: "Good morning!", vi: "", notes: "Greeting" });
+    const old = new Date("2020-01-01");
+    await putCard(vocab.reviewCard(createCard(input, old), Rating.Easy, old));
+    const { container } = await openReview();
+    expect(prompt(container).textContent).toBe("Good morning!");
+    await click(container, "Show answer");
+    expect(document.activeElement?.textContent).toBe("Greeting");
+  });
+
   describe("Listen first", () => {
     const LISTEN_FIRST_KEY = "road-to-english.listenFirst";
     const toggle = (container: HTMLElement) => buttonsNamed(container, "Listen first")[0]!;
@@ -639,7 +650,7 @@ describe("ReviewDeck", () => {
       removeBrowserGlobals();
       localStorage.setItem(LISTEN_FIRST_KEY, "on");
       const { container } = await openReview("alpha");
-      expect(toggle(container).disabled).toBe(true);
+      expect(isDisabled(toggle(container))).toBe(true);
       expect(toggle(container).getAttribute("aria-pressed")).toBe("false");
       expect(container.textContent).toContain("Listen first disabled: speech synthesis is not supported in this browser.");
       expect(prompt(container).textContent).toBe("alpha");
@@ -676,6 +687,53 @@ describe("ReviewDeck", () => {
         recognition.onend?.();
       });
     }
+
+    it("asks for English without speech or transcript hints until reveal", async () => {
+      consent();
+      const speech = installSpeechFakes();
+      localStorage.setItem("road-to-english.listenFirst", "on");
+      const input = vocab.sentenceCard("lesson", { id: "one", text: "Good morning!", vi: "Chào buổi sáng!", notes: "Greeting" });
+      const old = new Date("2020-01-01");
+      await putCard(vocab.reviewCard(createCard(input, old), Rating.Easy, old));
+      const { container } = await openReview();
+      expect(prompt(container).textContent).toBe("Chào buổi sáng!");
+      expect(isDisabled(buttonsNamed(container, "Listen first")[0])).toBe(true);
+      expect(buttonsNamed(container, "Listen")).toHaveLength(0);
+      await focusPrompt(container);
+      await press("r");
+      await click(container, "Say it");
+      await hear("Good morning!");
+      expect(container.textContent).not.toContain("morning");
+      expect(container.textContent).not.toContain("Greeting");
+      expect(speech.spoken).toHaveLength(0);
+      await focusPrompt(container);
+      await press("Enter");
+      expect(document.activeElement?.textContent).toContain("Good morning! — Greeting");
+      await press("r");
+      expect(speech.spoken.at(-1)?.text).toBe("Good morning!");
+    });
+
+    it("blanks the answer in both languages when a word is shared", async () => {
+      const input = vocab.wordCard("lesson", { id: "one", text: "Taxi or bus?", vi: "Taxi hay xe buýt?" }, "taxi");
+      const old = new Date("2020-01-01");
+      await putCard(vocab.reviewCard(createCard(input, old), Rating.Easy, old));
+      const { container } = await openReview();
+      expect(prompt(container).textContent).toContain("____ hay xe buýt?");
+      expect(prompt(container).textContent).toContain("____ or bus?");
+      await click(container, "Show answer");
+      expect(document.activeElement?.textContent).toBe("taxi");
+    });
+
+    it("blanks all occurrences of the Review word, leaving other compounds alone", async () => {
+      const input = vocab.wordCard("lesson", { id: "one", text: "T-shirt or t-shirt, not shirt.", vi: "Áo thun." }, "T-shirt");
+      const old = new Date("2020-01-01");
+      await putCard(vocab.reviewCard(createCard(input, old), Rating.Easy, old));
+      const { container } = await openReview();
+      expect(prompt(container).textContent).toContain("Áo thun.");
+      expect(prompt(container).textContent).toContain("____ or ____, not shirt.");
+      await click(container, "Show answer");
+      expect(document.activeElement?.textContent).toBe("T-shirt");
+    });
 
     it("is offered only with the pronunciation consent on and recognition supported", async () => {
       consent({ on: false });

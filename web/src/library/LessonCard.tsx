@@ -6,9 +6,11 @@ import { HStack } from "@astryxdesign/core/HStack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import * as stylex from "@stylexjs/stylex";
+import type { StyleXStyles } from "@stylexjs/stylex";
 
 import type { Level } from "../api/lessons";
 import { useT } from "../i18n";
+import { hasLessonArt, LessonArt } from "./LessonArt";
 
 const styles = stylex.create({
   button: {
@@ -44,7 +46,9 @@ const styles = stylex.create({
     borderColor: "var(--color-border)",
     borderRadius: "var(--radius-container)",
     backgroundColor: "var(--color-background-surface)",
-    boxShadow: "var(--shadow-low)",
+    boxShadow: { default: "var(--shadow-low)", ":hover": "var(--shadow-med)" },
+    transitionProperty: "box-shadow",
+    transitionDuration: "var(--duration-fast)",
   },
   // Values no other button uses: StyleX shares one class per declaration, and these override
   // classes rank above component styles, so a common value like "none" would also win elsewhere.
@@ -61,6 +65,8 @@ const styles = stylex.create({
     aspectRatio: "2 / 1",
     overflow: "hidden",
     backgroundColor: "#0A0C0F",
+  },
+  opensLesson: {
     cursor: "pointer",
   },
   thumbnailImage: {
@@ -97,10 +103,21 @@ const styles = stylex.create({
     fontWeight: "var(--font-weight-bold)",
     letterSpacing: "0.04em",
   },
-  // A text lesson's cover: a waveform drawn from its title on its level's tint, listening bars
-  // then softer speaking bars, so every card differs and the grid reads by level.
+  // A text lesson's cover on its level's tint: a drawing of its topic, then a waveform drawn from its
+  // title, listening bars before softer speaking bars. A learner's own lesson has the waveform alone.
   textCover: {
-    aspectRatio: "4 / 1",
+    aspectRatio: "10 / 3",
+  },
+  art: {
+    position: "absolute",
+    insetInlineStart: "var(--spacing-5)",
+    top: "14%",
+    width: "auto",
+    height: "72%",
+  },
+  barsBesideArt: {
+    insetInlineStart: "42%",
+    insetBlock: "28%",
   },
   bars: {
     position: "absolute",
@@ -126,6 +143,9 @@ const styles = stylex.create({
   titleAndMeta: {
     minWidth: 0,
     whiteSpace: "normal",
+  },
+  // On the Text itself: Astryx's Text sets its own overflow-wrap.
+  title: {
     overflowWrap: "anywhere",
   },
   levelBadge: {
@@ -140,7 +160,8 @@ const styles = stylex.create({
     alignItems: "baseline",
   },
   badges: {
-    flex: "0 0 auto",
+    flexWrap: "wrap",
+    maxWidth: "100%",
     marginInlineStart: "auto",
   },
   completed: {
@@ -181,7 +202,7 @@ function VideoThumbnail({ videoId, onSelect }: { videoId: string; onSelect: () =
   const t = useT();
   const [failed, setFailed] = useState(false);
   return (
-    <span aria-hidden="true" className={stylex.props(styles.thumbnail).className} onClick={onSelect}>
+    <span aria-hidden="true" className={stylex.props(styles.thumbnail, styles.opensLesson).className} onClick={onSelect}>
       {!failed && (
         <img
           src={`https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/mqdefault.jpg`}
@@ -218,14 +239,18 @@ export function coverBars(title: string): number[] {
 }
 
 // Decorative, like the video thumbnail: the card's title names the lesson, and clicking the cover opens it too.
-function TextCover({ title, level, onSelect }: { title: string; level: Level; onSelect: () => void }) {
+export function TextCover({ id, title, level, onSelect, xstyle }: { id?: string; title: string; level: Level; onSelect?: () => void; xstyle?: StyleXStyles }) {
+  const art = id !== undefined && hasLessonArt(id);
+  // Half the bars fit beside a drawing.
+  const bars = coverBars(title).filter((_, index) => !art || index % 2 === 0);
   return (
-    <span aria-hidden="true" className={stylex.props(styles.thumbnail, styles.textCover, levelTints[level]).className} onClick={onSelect}>
-      <span className={stylex.props(styles.bars).className}>
-        {coverBars(title).map((height, index) => (
+    <span aria-hidden="true" className={stylex.props(styles.thumbnail, styles.textCover, onSelect && styles.opensLesson, levelTints[level], xstyle).className} onClick={onSelect}>
+      {art && <LessonArt id={id} className={stylex.props(styles.art).className} />}
+      <span className={stylex.props(styles.bars, art && styles.barsBesideArt).className}>
+        {bars.map((height, index) => (
           <span
             key={index}
-            className={stylex.props(styles.bar, index >= BARS / 2 && styles.speakBar).className}
+            className={stylex.props(styles.bar, index >= bars.length / 2 && styles.speakBar).className}
             style={{ height: `${height}%` }}
           />
         ))}
@@ -235,26 +260,32 @@ function TextCover({ title, level, onSelect }: { title: string; level: Level; on
 }
 
 export function LessonCard({
+  id,
   title,
   level,
   sentenceCount,
   targetWpm,
   completed,
+  mastered,
   onSelect,
   takeFocus,
   videoId,
 }: {
   // A video lesson's YouTube id: the card shows the video's thumbnail, which loads from YouTube.
   videoId?: string;
+  // A library lesson's id, for the drawing on its cover.
+  id?: string;
   title: string;
   level: Level;
   sentenceCount: number;
   targetWpm: number;
   completed: boolean;
+  mastered?: number;
   onSelect: () => void;
   takeFocus: () => boolean;
 }) {
   const t = useT();
+  const titleId = useId();
   const metaId = useId();
   const wpmId = useId();
   const completedId = useId();
@@ -264,17 +295,20 @@ export function LessonCard({
         if (button && takeFocus()) button.focus();
       }}
       label={title}
-      aria-describedby={completed ? `${metaId} ${wpmId} ${completedId}` : `${metaId} ${wpmId}`}
+      // The name holds every visible word, so voice control finds the card by any of them (WCAG 2.5.3). The {" "}s
+      // below keep the parts' words apart for axe, which reads the text without layout.
+      aria-labelledby={[titleId, metaId, wpmId, ...(completed ? [completedId] : [])].join(" ")}
       variant="secondary"
       width="100%"
       xstyle={[styles.button, levelStyles[level], styles.framedButton]}
       endContent={(
         <HStack gap={1} align="center" xstyle={styles.badges}>
-          <Badge label={t("{wpm} WPM", { wpm: targetWpm })} variant="info" id={wpmId} xstyle={styles.wpmBadge} />
+          {" "}
+          <Badge label={t("{wpm} WPM", { wpm: targetWpm })} variant="info" id={wpmId} xstyle={styles.wpmBadge} />{" "}
           {completed && (
             <HStack gap={0.5} align="center" xstyle={styles.completed}>
               <span aria-hidden="true" className={stylex.props(styles.check).className}>✓</span>
-              <Text type="supporting" weight="semibold" id={completedId}>{t("Completed")}</Text>
+              <Text type="supporting" weight="semibold" id={completedId}>{t("Practised")}</Text>
             </HStack>
           )}
         </HStack>
@@ -282,12 +316,15 @@ export function LessonCard({
       onClick={onSelect}
     >
       <VStack gap={0.5} align="start" xstyle={styles.titleAndMeta}>
-        <Text weight="semibold">{title}</Text>
+        <Text weight="semibold" id={titleId} xstyle={styles.title}>{title}</Text>{" "}
         <span id={metaId}>
           <HStack gap={1} align="center" xstyle={styles.sentenceMeta}>
             <Badge label={level} xstyle={[styles.levelBadge, levelStyles[level]]} />{" "}
             <Text type="supporting">{t("· {count} sentences", { count: sentenceCount })}</Text>
           </HStack>
+          {mastered !== undefined && (
+            <Text type="supporting">{" · "}{t("{done} of {total} mastered", { done: mastered, total: sentenceCount })}</Text>
+          )}
         </span>
       </VStack>
     </Button>
@@ -295,7 +332,7 @@ export function LessonCard({
   return (
     <div className={stylex.props(styles.card).className}>
       {videoId === undefined ? (
-        <TextCover title={title} level={level} onSelect={onSelect} />
+        <TextCover id={id} title={title} level={level} onSelect={onSelect} />
       ) : (
         <VideoThumbnail videoId={videoId} onSelect={onSelect} />
       )}

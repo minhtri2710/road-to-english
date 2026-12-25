@@ -96,6 +96,12 @@ describe("dirty flag on local writes", () => {
     expect(await stored()).toEqual([expect.objectContaining({ deletedAt: null, dirty: true })]);
   });
 
+  it("saves a removed card again when this device's clock is behind the removal", async () => {
+    await putCard(deleteCard(newCard("sentence-1", now), new Date("2026-01-03T00:00:00Z")));
+    await saveCard(newCard("sentence-1", new Date("2026-01-02T00:00:00Z")));
+    expect((await getAllCards())[0]?.deletedAt).toBeNull();
+  });
+
   it("replaceAll stores every imported card dirty", async () => {
     await synced(newCard("sentence-1", now));
     await replaceAll({ cards: [newCard("sentence-1", now), newCard("sentence-2", now)], practiceDays: [], lessonCompletion: [], learnProgress: [], userLessons: [] });

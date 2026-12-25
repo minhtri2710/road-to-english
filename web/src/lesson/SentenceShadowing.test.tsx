@@ -8,6 +8,7 @@ import {
   harnessAct,
   openLesson,
   resetApp,
+  isDisabled,
 } from "../test/app";
 import {
   installMediaDevices,
@@ -161,7 +162,7 @@ describe("SentenceShadowing", () => {
     );
     expect(Array.from(container.querySelectorAll("button")).filter(
       (button) => button.textContent === "Listen" || button.textContent === "Record",
-    ).every((button) => (button as HTMLButtonElement).disabled)).toBe(true);
+    ).every((button) => isDisabled(button as HTMLElement))).toBe(true);
   });
 
   it("scales the shadowing rate by the chosen speed on an A2 lesson", async () => {
@@ -309,12 +310,12 @@ describe("SentenceShadowing", () => {
       .mockResolvedValue(undefined);
 
     const { container } = await openLesson();
-    expect(buttonsNamed(container, "Compare")[0]?.disabled).toBe(true);
+    expect(isDisabled(buttonsNamed(container, "Compare")[0])).toBe(true);
 
     await click(container, "Record");
     await click(container, "Stop");
     const compare = buttonsNamed(container, "Compare")[0];
-    expect(compare?.disabled).toBe(false);
+    expect(isDisabled(compare)).toBe(false);
 
     await clickElement(compare, "Compare button");
     expect(speech.spoken.at(-1)?.text).toBe(greetingsLesson.sentences[0].text);

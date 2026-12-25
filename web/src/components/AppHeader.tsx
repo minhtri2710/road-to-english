@@ -35,7 +35,7 @@ const styles = stylex.create({
     display: "flex",
     alignItems: "center",
     flexWrap: "wrap",
-    gap: { default: "var(--spacing-2) var(--spacing-6)", "@media (max-width: 480px)": "var(--spacing-2)" },
+    gap: { default: "var(--spacing-2) var(--spacing-6)", "@media (max-width: 480px)": "var(--spacing-1) var(--spacing-2)" },
   },
   brand: {
     display: "inline-flex",
@@ -43,7 +43,7 @@ const styles = stylex.create({
     gap: "var(--spacing-2)",
     minHeight: "var(--size-element-lg)",
     color: "var(--color-text-primary)",
-    fontSize: "1.25rem",
+    fontSize: { default: "1.25rem", "@media (max-width: 480px)": "1.0625rem" },
     fontWeight: "var(--font-weight-bold)",
     letterSpacing: "-0.01em",
     textDecoration: "none",
@@ -75,8 +75,13 @@ const styles = stylex.create({
     alignItems: "center",
     flexWrap: "wrap",
     gap: "var(--spacing-1)",
+    // Phones give the views their own row of equal tabs, under the name and account.
+    order: { default: 0, "@media (max-width: 480px)": 1 },
+    flexBasis: { default: "auto", "@media (max-width: 480px)": "100%" },
   },
   navLink: {
+    flexGrow: { default: 0, "@media (max-width: 480px)": 1 },
+    justifyContent: "center",
     display: "inline-flex",
     alignItems: "center",
     gap: "var(--spacing-1)",
@@ -108,7 +113,12 @@ const styles = stylex.create({
     flexWrap: "wrap",
     gap: "var(--spacing-2)",
     maxWidth: "100%",
-    padding: "var(--spacing-1) var(--spacing-2)",
+    // Its own row under the views on phones.
+    order: { default: 0, "@media (max-width: 480px)": 2 },
+    justifyContent: "space-between",
+    flexBasis: { default: "auto", "@media (max-width: 480px)": "100%" },
+    marginInlineStart: { default: "auto", "@media (max-width: 480px)": 0 },
+    padding: { default: "var(--spacing-1) var(--spacing-1) var(--spacing-1) var(--spacing-4)", "@media (max-width: 480px)": "var(--spacing-0-5) var(--spacing-0-5) var(--spacing-0-5) var(--spacing-3)" },
     borderRadius: { default: "var(--radius-full)", "@media (max-width: 480px)": "var(--radius-container)" },
     backgroundColor: "var(--rte-color-speak-muted)",
     color: "var(--color-text-primary)",
@@ -124,8 +134,9 @@ const styles = stylex.create({
   },
   storageAction: {
     flexShrink: 0,
+    borderRadius: "var(--radius-full)",
   },
-  // Storage and sync status, the language switch and the account disclosure share the bar's end.
+  // Sync status, the language switch and the account disclosure share the bar's end.
   account: {
     display: "flex",
     flexWrap: "wrap",
@@ -134,7 +145,10 @@ const styles = stylex.create({
     gap: "var(--spacing-1)",
     minWidth: 0,
     marginInlineStart: "auto",
-    flexBasis: { "@media (max-width: 480px)": "100%" },
+  },
+  // The storage chip pushes the account to the bar's end, until the account wraps to a row of its own.
+  besideStorage: {
+    marginInlineStart: { default: 0, "@media (max-width: 1199px)": "auto" },
   },
   accountOpen: {
     flexBasis: "100%",
@@ -243,22 +257,22 @@ export function AppHeader({
                   onNavigate(route);
                 }}
               >
-                {t(label)}
+                {t(label)}{" "}
                 {label === "Review" && due !== null && due > 0 && (
                   <span aria-hidden="true" className={stylex.props(styles.due).className}>{due}</span>
                 )}
               </a>
             ))}
           </nav>
-          <div className={stylex.props(styles.account, accountOpen && styles.accountOpen).className}>
-            {storageNotice && (
-              <div className={stylex.props(styles.status).className}>
-                <Text as="span" type="supporting" xstyle={styles.storageText}>
-                  {t("Progress saved only in this browser")}
-                </Text>
-                <Button label={t("Back up")} variant="secondary" xstyle={styles.storageAction} onClick={() => onNavigate({ view: "manage" }, YOUR_DATA)} />
-              </div>
-            )}
+          {storageNotice && (
+            <div className={stylex.props(styles.status).className}>
+              <Text as="span" type="supporting" xstyle={styles.storageText}>
+                {t("Progress saved only in this browser")}
+              </Text>
+              <Button label={t("Back up")} variant="secondary" size="sm" xstyle={styles.storageAction} onClick={() => onNavigate({ view: "manage" }, YOUR_DATA)} />
+            </div>
+          )}
+          <div className={stylex.props(styles.account, storageNotice && styles.besideStorage, accountOpen && styles.accountOpen).className}>
             {syncLine?.status === "synced" && (
               <span className={stylex.props(styles.statusBadge).className}>
                 <Badge label={syncLine.text} variant="success" />

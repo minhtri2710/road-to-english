@@ -12,21 +12,21 @@ describe("UserLessonList", () => {
     await resetApp();
   });
 
-  it("shares the lesson card name, description, completed state and Delete action", async () => {
+  it("shares the lesson card name, completed state and Delete action", async () => {
     await userLessonsStore.putUserLesson(userLesson);
     await progressStore.markLessonComplete(userLesson.id);
     const { container } = await renderApp();
     const lessonRow = () => Array.from(container.querySelectorAll("main li button")).find(
       (button) => button.getAttribute("aria-label") === userLesson.title,
     );
-    await waitForCondition(() => lessonRow()?.textContent?.includes("Completed") ?? false);
+    await waitForCondition(() => lessonRow()?.textContent?.includes("Practised") ?? false);
     const row = lessonRow()!;
-    const description = (row.getAttribute("aria-describedby") ?? "")
+    const name = (row.getAttribute("aria-labelledby") ?? "")
       .split(" ")
       .map((id) => document.getElementById(id)?.textContent)
       .join(" ");
-    expect(description).toBe("B1 · 2 sentences 110 WPM Completed");
-    expect(row.textContent).toContain("Completed");
+    expect(name).toBe(userLesson.title + " B1 · 2 sentences · 0 of 2 mastered 110 WPM Practised");
+    expect(row.textContent).toContain("Practised");
     expect(container.querySelector(`[aria-label="Delete ${userLesson.title}"]`)).not.toBeNull();
   });
 
@@ -45,8 +45,8 @@ describe("UserLessonList", () => {
   it("shows an empty state whose Create a lesson button moves focus to the import Title", async () => {
     const { container } = await renderApp();
     await waitForCondition(hasText(container, "No lessons of your own yet"));
-    const empty = container.querySelector('[role="status"] h3');
-    expect(empty?.textContent).toBe("No lessons of your own yet");
+    const headings = Array.from(container.querySelectorAll("h3"), (heading) => heading.textContent);
+    expect(headings).toContain("No lessons of your own yet");
     expect(container.textContent).toContain("Paste a transcript or any English text to practise it as a lesson.");
 
     await click(container, "Create a lesson");

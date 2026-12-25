@@ -10,6 +10,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import * as stylex from "@stylexjs/stylex";
 
 import { Status } from "../components/feedback";
+import { IconLabel } from "../components/icons";
 import { sharedStyles } from "../components/styles";
 import { registerRecordingAudio, type StopMedia } from "../hooks/usePracticeMedia";
 import { recordingSupported, useRecorder } from "../hooks/useRecorder";
@@ -28,10 +29,11 @@ function playReference(
   speed: number,
   sentenceId: string,
   setSpokenWord: (spoken: { sentenceId: string; charIndex: number } | null) => void,
-  handlers: { onEnd?: () => void; onError?: () => void } = {},
+  handlers: { onEnd?: () => void; onError?: () => void; voice?: number } = {},
 ): SpeechSynthesisUtterance {
   setSpokenWord(null);
   return speak(text, targetWpm, speed, {
+    voice: handlers.voice,
     onWord: (charIndex) => setSpokenWord({ sentenceId, charIndex }),
     onEnd: () => {
       setSpokenWord(null);
@@ -100,6 +102,7 @@ export function SentenceShadowing({
   text,
   targetWpm,
   speed,
+  voice,
   looping,
   setLooping,
   sentenceId,
@@ -111,6 +114,7 @@ export function SentenceShadowing({
   text: string;
   targetWpm: number;
   speed: number;
+  voice?: number;
   looping: boolean;
   setLooping: (looping: boolean) => void;
   sentenceId: string;
@@ -158,6 +162,7 @@ export function SentenceShadowing({
     let latest: SpeechSynthesisUtterance | null = null;
     const repeat = () => {
       latest = playReference(text, targetWpm, speed, sentenceId, setSpokenWord, {
+        voice,
         onEnd: repeat,
         onError: () => {
           setLooping(false);
@@ -170,7 +175,7 @@ export function SentenceShadowing({
       stopSpeaking(latest);
       setSpokenWord(null);
     };
-  }, [looping, speed, targetWpm, text, sentenceId, setSpokenWord]);
+  }, [looping, speed, voice, targetWpm, text, sentenceId, setSpokenWord]);
 
   useEffect(() => {
     if (!pronunciationCheck) {
@@ -221,6 +226,7 @@ export function SentenceShadowing({
       <HStack gap={1} xstyle={sharedStyles.shadowingControls}>
         <Button
           label={t("Listen")}
+          children={<IconLabel icon="listen">{t("Listen")}</IconLabel>}
           variant="primary"
           data-shortcut="listen"
           isDisabled={!canSpeak || listening}
@@ -228,12 +234,14 @@ export function SentenceShadowing({
             stopMedia();
             setSpeechFailed(false);
             playReference(text, targetWpm, speed, sentenceId, setSpokenWord, {
+              voice,
               onError: () => setSpeechFailed(true),
             });
           }}
         />
         <ToggleButton
           label={t("Loop")}
+          children={<IconLabel icon="loop">{t("Loop")}</IconLabel>}
           isPressed={looping}
           isDisabled={!canSpeak || listening}
           onClick={() => {
@@ -253,10 +261,12 @@ export function SentenceShadowing({
             xstyle={recorder.state === "recording" ? styles.recordingButton : undefined}
             variant="secondary"
             children={(
-              <span className={stylex.props(styles.recordingLabel).className}>
-                <span className={stylex.props(styles.recordingLabelText).className}>{recorder.state === "recording" ? t("Stop") : t("Record")}</span>
-                <span aria-hidden="true" className={stylex.props(styles.recordingLabelText, styles.recordingLabelHidden).className}>{t("Record")}</span>
-              </span>
+              <IconLabel icon={recorder.state === "recording" ? "stop" : "record"} tone="speak">
+                <span className={stylex.props(styles.recordingLabel).className}>
+                  <span className={stylex.props(styles.recordingLabelText).className}>{recorder.state === "recording" ? t("Stop") : t("Record")}</span>
+                  <span aria-hidden="true" className={stylex.props(styles.recordingLabelText, styles.recordingLabelHidden).className}>{t("Record")}</span>
+                </span>
+              </IconLabel>
             )}
             isDisabled={!canRecord || recorder.state === "requesting"}
             isLoading={recorder.state === "requesting"}
@@ -279,6 +289,7 @@ export function SentenceShadowing({
         </div>
         <Button
           label={t("Compare")}
+          children={<IconLabel icon="compare">{t("Compare")}</IconLabel>}
           variant="ghost"
           isDisabled={!canSpeak || listening || !recorder.url}
           onClick={() => {
@@ -289,6 +300,7 @@ export function SentenceShadowing({
               audioRef.current?.play().catch(() => setPlayBlocked(true));
             };
             playReference(text, targetWpm, speed, sentenceId, setSpokenWord, {
+              voice,
               onEnd: playRecording,
               onError: playRecording,
             });
@@ -356,6 +368,7 @@ export function SentenceShadowing({
             checkId={checkId}
             targetWpm={targetWpm}
             speed={speed}
+            voice={voice}
             stopMedia={stopMedia}
           />
         )}

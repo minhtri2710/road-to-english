@@ -184,9 +184,54 @@ describe("number equivalence", () => {
     expect(allCorrect("0912", "oh nine one two")).toBe(false);
   });
 
-  it("leaves 1000 and up as digits", () => {
-    expect(diffWords("2026", "2026")).toEqual([{ kind: "correct", word: "2026", written: "2026" }]);
-    expect(allCorrect("2026", "two thousand twenty six")).toBe(false);
+  it.each([
+    ["They are 50,000 dong a kilo", "They are fifty thousand dong a kilo."],
+    ["they are 50000 dong a kilo", "They are fifty thousand dong a kilo."],
+    ["The report was based on a survey of 2,000 people", "The report was based on a survey of two thousand people."],
+    ["2026", "two thousand twenty six"],
+    ["130,000", "one hundred thirty thousand"],
+    ["999,999", "nine hundred ninety-nine thousand nine hundred ninety-nine"],
+    ["1,005 people", "one thousand five people"],
+  ])("matches the thousands in %s to %s", (digits, words) => {
+    expect(allCorrect(digits, words)).toBe(true);
+    expect(allCorrect(words, digits)).toBe(true);
+  });
+
+  it("still tells thousands apart, and keeps a comma between two numbers as a separator", () => {
+    expect(allCorrect("They are 15,000 dong a kilo", "They are fifty thousand dong a kilo.")).toBe(false);
+    expect(allCorrect("5,000", "fifty thousand")).toBe(false);
+    expect(allCorrect("1, 200", "one two hundred")).toBe(true);
+    expect(allCorrect("1,200", "one two hundred")).toBe(false);
+  });
+
+  it.each([
+    ["it costs $2", "It costs two dollars."],
+    ["$1 please", "One dollar, please."],
+    ["£1,200", "one thousand two hundred pounds"],
+    ["€20", "twenty euros"],
+    ["about 10%", "About ten percent."],
+    ["from 60 to 85%", "from sixty to eighty-five percent"],
+    ["the 1st step", "the first step"],
+    ["the 2nd street", "the second street"],
+    ["the 5th of May", "the fifth of May"],
+    ["the 12th", "the twelfth"],
+    ["the 20th", "the twentieth"],
+    ["the 31st", "the thirty-first"],
+  ])("matches the symbols in %s to %s", (digits, words) => {
+    expect(allCorrect(digits, words)).toBe(true);
+    expect(allCorrect(words, digits)).toBe(true);
+  });
+
+  it("still tells amounts, currencies and ordinals apart", () => {
+    expect(allCorrect("$5", "ten dollars")).toBe(false);
+    expect(allCorrect("$5", "five pounds")).toBe(false);
+    expect(allCorrect("the 5", "the fifth")).toBe(false);
+    expect(allCorrect("$2.50", "two dollars fifty")).toBe(false);
+  });
+
+  it("leaves a million and up as digits", () => {
+    expect(diffWords("1,000,000", "1000000")).toEqual([{ kind: "correct", word: "1000000", written: "1000000" }]);
+    expect(allCorrect("1000000", "one million")).toBe(false);
   });
 
   it("still marks a wrong number and a non-number word", () => {

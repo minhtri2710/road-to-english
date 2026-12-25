@@ -75,7 +75,7 @@ func TestOpenSchemasAreIndependent(t *testing.T) {
 	if innerSchema == outerSchema || !strings.HasPrefix(innerSchema, "rte_case_") {
 		t.Fatalf("inner schema = %q, outer = %q, want a different rte_case_ schema", innerSchema, outerSchema)
 	}
-	// The inner schema is empty: the same table name is free there.
+	// The inner schema is separate: the same table name is free there.
 	if _, err := inner.Exec(ctx, `CREATE TABLE probe (email text)`); err != nil {
 		t.Fatalf("inner create probe: %v", err)
 	}

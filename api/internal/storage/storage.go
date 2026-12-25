@@ -3,7 +3,7 @@ package storage
 import (
 	"bytes"
 	"context"
-	_ "embed"
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -12,15 +12,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
-	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/jackc/pgx/v5/pgtype"
+	"go.laravel.com/db"
 
-	"github.com/road-to-english/api/internal/auth"
+	"app/internal/auth"
 )
-
-//go:embed schema.sql
-var schemaSQL string
 
 var (
 	ErrEmailTaken     = errors.New("email already taken")
@@ -132,7 +128,7 @@ type User struct {
 }
 
 type Repository struct {
-	pool *pgxpool.Pool
+	conn *db.DB
 }
 
 // timestampGrammar is the one wire form the web also accepts: seconds, an optional 1-3 digit fraction, Z.
@@ -157,65 +153,51 @@ func formatTimestamp(value time.Time) string {
 	return value.UTC().Format(time.RFC3339Nano)
 }
 
-func Open(ctx context.Context, dsn string) (*Repository, error) {
-	pool, err := pgxpool.New(ctx, dsn)
-	if err != nil {
-		return nil, fmt.Errorf("create postgres pool: %w", err)
-	}
-
-	closePool := true
-	defer func() {
-		if closePool {
-			pool.Close()
-		}
-	}()
-
-	// Pre-launch: schema.sql is the one live contract at v1. CREATE TABLE IF NOT EXISTS will not alter an existing table; on a schema change recreate the dev DB with `docker compose -f api/compose.yaml down -v`.
-	tx, err := pool.Begin(ctx)
-	if err != nil {
-		return nil, fmt.Errorf("begin schema transaction: %w", err)
-	}
-	if _, err := tx.Exec(ctx, schemaSQL); err != nil {
-		_ = tx.Rollback(ctx)
-		return nil, fmt.Errorf("apply schema: %w", err)
-	}
-	if err := tx.Commit(ctx); err != nil {
-		return nil, fmt.Errorf("commit schema transaction: %w", err)
-	}
-
-	closePool = false
-	return &Repository{pool: pool}, nil
+func New(conn *db.DB) *Repository {
+	return &Repository{conn: conn}
 }
 
 func (r *Repository) Close() {
-	r.pool.Close()
+	_ = r.conn.Close()
 }
 
 func (r *Repository) CreateUser(ctx context.Context, email, passwordHash string) (User, error) {
+	// In a transaction, since Laravel reruns a statement outside one after a lost connection: a rerun of a committed
+	// insert would report the new user's own email as taken.
+	tx, err := r.conn.Begin(ctx)
+	if err != nil {
+		return User{}, fmt.Errorf("begin create user transaction: %w", err)
+	}
+	defer func() {
+		_ = tx.Rollback(ctx)
+	}()
+
 	var user User
-	err := r.pool.QueryRow(ctx, `
+	err = tx.QueryRowContext(ctx, `
 		INSERT INTO users (email, password_hash)
 		VALUES ($1, $2)
 		RETURNING id, email
 	`, email, passwordHash).Scan(&user.ID, &user.Email)
 	if err != nil {
-		var pgErr *pgconn.PgError
-		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+		if db.IsUniqueViolation(err) {
 			return User{}, ErrEmailTaken
 		}
 		return User{}, fmt.Errorf("create user: %w", err)
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return User{}, fmt.Errorf("commit create user: %w", err)
 	}
 	return user, nil
 }
 
 func (r *Repository) GetUserByID(ctx context.Context, userID string) (User, error) {
 	var user User
-	err := r.pool.QueryRow(ctx, `
+	err := r.conn.QueryRowContext(ctx, `
 		SELECT id, email
 		FROM users
 		WHERE id = $1
 	`, userID).Scan(&user.ID, &user.Email)
-	if errors.Is(err, pgx.ErrNoRows) {
+	if errors.Is(err, sql.ErrNoRows) {
 		return User{}, ErrUserNotFound
 	}
 	if err != nil {
@@ -227,12 +209,12 @@ func (r *Repository) GetUserByID(ctx context.Context, userID string) (User, erro
 func (r *Repository) GetUserByEmail(ctx context.Context, email string) (User, string, error) {
 	var user User
 	var passwordHash string
-	err := r.pool.QueryRow(ctx, `
+	err := r.conn.QueryRowContext(ctx, `
 		SELECT id, email, password_hash
 		FROM users
 		WHERE email = $1
 	`, email).Scan(&user.ID, &user.Email, &passwordHash)
-	if errors.Is(err, pgx.ErrNoRows) {
+	if errors.Is(err, sql.ErrNoRows) {
 		return User{}, "", ErrUserNotFound
 	}
 	if err != nil {
@@ -242,7 +224,7 @@ func (r *Repository) GetUserByEmail(ctx context.Context, email string) (User, st
 }
 
 func (r *Repository) CreateSession(ctx context.Context, userID, tokenHash string, expiresAt time.Time) error {
-	tx, err := r.pool.Begin(ctx)
+	tx, err := r.conn.Begin(ctx)
 	if err != nil {
 		return fmt.Errorf("begin create session transaction: %w", err)
 	}
@@ -250,11 +232,10 @@ func (r *Repository) CreateSession(ctx context.Context, userID, tokenHash string
 		_ = tx.Rollback(ctx)
 	}()
 
-	// ponytail: full session scan per login has no expires_at index; upgrade = add an index or periodic purge job when sessions grow.
-	if _, err := tx.Exec(ctx, `DELETE FROM sessions WHERE expires_at <= now()`); err != nil {
+	if _, err := tx.ExecContext(ctx, `DELETE FROM sessions WHERE expires_at <= now()`); err != nil {
 		return fmt.Errorf("purge expired sessions: %w", err)
 	}
-	if _, err := tx.Exec(ctx, `
+	if _, err := tx.ExecContext(ctx, `
 		INSERT INTO sessions (token_hash, user_id, expires_at)
 		VALUES ($1, $2, $3)
 	`, tokenHash, userID, expiresAt); err != nil {
@@ -279,12 +260,12 @@ const sessionExtendInterval = 24 * time.Hour
 func (r *Repository) GetSession(ctx context.Context, tokenHash string) (Session, error) {
 	var session Session
 	var createdAt, now time.Time
-	err := r.pool.QueryRow(ctx, `
+	err := r.conn.QueryRowContext(ctx, `
 		SELECT user_id, created_at, expires_at, now()
 		FROM sessions
 		WHERE token_hash = $1 AND expires_at > now()
 	`, tokenHash).Scan(&session.UserID, &createdAt, &session.ExpiresAt, &now)
-	if errors.Is(err, pgx.ErrNoRows) {
+	if errors.Is(err, sql.ErrNoRows) {
 		return Session{}, ErrSessionInvalid
 	}
 	if err != nil {
@@ -301,7 +282,7 @@ func (r *Repository) GetSession(ctx context.Context, tokenHash string) (Session,
 	if fresh.Sub(session.ExpiresAt) <= sessionExtendInterval {
 		return session, nil
 	}
-	if _, err := r.pool.Exec(ctx, `UPDATE sessions SET expires_at = $2 WHERE token_hash = $1`, tokenHash, fresh); err != nil {
+	if _, err := r.conn.ExecContext(ctx, `UPDATE sessions SET expires_at = $2 WHERE token_hash = $1`, tokenHash, fresh); err != nil {
 		return Session{}, fmt.Errorf("extend session: %w", err)
 	}
 	session.ExpiresAt = fresh
@@ -310,7 +291,7 @@ func (r *Repository) GetSession(ctx context.Context, tokenHash string) (Session,
 }
 
 func (r *Repository) DeleteSession(ctx context.Context, tokenHash string) error {
-	_, err := r.pool.Exec(ctx, `DELETE FROM sessions WHERE token_hash = $1`, tokenHash)
+	_, err := r.conn.ExecContext(ctx, `DELETE FROM sessions WHERE token_hash = $1`, tokenHash)
 	if err != nil {
 		return fmt.Errorf("delete session: %w", err)
 	}
@@ -319,7 +300,7 @@ func (r *Repository) DeleteSession(ctx context.Context, tokenHash string) error 
 
 // SyncState validates the whole input before any write, returning ErrInvalidState when it breaks the wire contract,
 // then merges it in one transaction and returns the user's full state.
-func (r *Repository) SyncState(ctx context.Context, userID string, in State) (Synced, error) {
+func (r *Repository) SyncState(ctx context.Context, userID string, in State) (synced Synced, err error) {
 	if err := in.validate(); err != nil {
 		return Synced{}, err
 	}
@@ -328,18 +309,22 @@ func (r *Repository) SyncState(ctx context.Context, userID string, in State) (Sy
 	slices.SortFunc(in.PracticeDays, func(a, b PracticeDay) int { return strings.Compare(a.Date, b.Date) })
 	slices.SortFunc(in.LessonCompletion, func(a, b LessonCompletion) int { return strings.Compare(a.LessonID, b.LessonID) })
 	slices.SortFunc(in.LearnProgress, func(a, b LearnProgress) int { return strings.Compare(a.LessonID, b.LessonID) })
-	tx, err := r.pool.Begin(ctx)
+	tx, err := r.conn.Begin(ctx)
 	if err != nil {
 		return Synced{}, fmt.Errorf("begin sync transaction: %w", err)
 	}
 	defer func() {
 		_ = tx.Rollback(ctx)
+		// Once ctx is done, database/sql may report only that the connection is bad or the transaction ended.
+		if err != nil && ctx.Err() != nil && !errors.Is(err, ctx.Err()) {
+			err = fmt.Errorf("%w: %w", ctx.Err(), err)
+		}
 	}()
 
 	if err := syncBatch(ctx, tx, userID, in); err != nil {
 		return Synced{}, err
 	}
-	if _, err := tx.Exec(ctx, `DELETE FROM cards WHERE user_id = $1 AND deleted_at < now() - make_interval(secs => $2)`, userID, TombstoneRetention.Seconds()); err != nil {
+	if _, err := tx.ExecContext(ctx, `DELETE FROM cards WHERE user_id = $1 AND deleted_at < now() - make_interval(secs => $2)`, userID, TombstoneRetention.Seconds()); err != nil {
 		return Synced{}, fmt.Errorf("purge tombstones: %w", err)
 	}
 	epoch, err := syncEpoch(ctx, tx, userID)
@@ -374,12 +359,12 @@ const TombstoneRetention = 180 * 24 * time.Hour
 
 // syncEpoch returns the user's epoch, creating it on first use. A lost row yields a new epoch, which tells each client
 // that the server's copy was lost, so it re-pushes its cards instead of deleting the ones the server no longer returns.
-func syncEpoch(ctx context.Context, tx pgx.Tx, userID string) (string, error) {
-	if _, err := tx.Exec(ctx, `INSERT INTO sync_epochs (user_id) VALUES ($1) ON CONFLICT (user_id) DO NOTHING`, userID); err != nil {
+func syncEpoch(ctx context.Context, tx *db.DB, userID string) (string, error) {
+	if _, err := tx.ExecContext(ctx, `INSERT INTO sync_epochs (user_id) VALUES ($1) ON CONFLICT (user_id) DO NOTHING`, userID); err != nil {
 		return "", fmt.Errorf("create sync epoch: %w", err)
 	}
 	var epoch string
-	if err := tx.QueryRow(ctx, `SELECT epoch::text FROM sync_epochs WHERE user_id = $1`, userID).Scan(&epoch); err != nil {
+	if err := tx.QueryRowContext(ctx, `SELECT epoch::text FROM sync_epochs WHERE user_id = $1`, userID).Scan(&epoch); err != nil {
 		return "", fmt.Errorf("read sync epoch: %w", err)
 	}
 	return epoch, nil
@@ -396,7 +381,10 @@ const incomingWins = `(EXCLUDED.updated_at > cards.updated_at
 // authoritative for anything the client did not touch.
 var syncCardSQL = strings.ReplaceAll(`
 	INSERT INTO cards (user_id, id, front, back, lesson_id, sentence_id, word, fsrs, updated_at, deleted_at)
-	VALUES ($1::uuid, $2::text, $3::text, $4::text, $5::text, $6::text, $7::text, $8::json, $9::timestamptz, $10::timestamptz)
+	SELECT $1::uuid, id, front, back, lesson_id, sentence_id, word, fsrs::json, updated_at::timestamptz, deleted_at::timestamptz
+	FROM unnest($2::text[], $3::text[], $4::text[], $5::text[], $6::text[], $7::text[], $8::text[], $9::text[], $10::text[])
+		WITH ORDINALITY AS incoming (id, front, back, lesson_id, sentence_id, word, fsrs, updated_at, deleted_at, position)
+	ORDER BY position
 	ON CONFLICT (user_id, id) DO UPDATE SET
 		front = CASE WHEN {wins} THEN EXCLUDED.front ELSE cards.front END,
 		back = CASE WHEN {wins} THEN EXCLUDED.back ELSE cards.back END,
@@ -415,64 +403,124 @@ var syncCardSQL = strings.ReplaceAll(`
 		OR ((EXCLUDED.fsrs->>'reps')::numeric > 0 AND (cards.fsrs->>'reps')::numeric = 0)
 `, "{wins}", incomingWins)
 
-// syncBatch sends every upsert of an already validated, sorted State as one batch on tx and checks each result in order.
-func syncBatch(ctx context.Context, tx pgx.Tx, userID string, in State) error {
-	batch := &pgx.Batch{}
-	for _, card := range in.Cards {
-		batch.Queue(syncCardSQL, userID, card.ID, card.Front, card.Back, card.Source.LessonID, card.Source.SentenceID, *card.Source.Word, card.Fsrs, card.UpdatedAt, card.DeletedAt.Value)
-	}
-	for _, practiceDay := range in.PracticeDays {
-		batch.Queue(`
-			INSERT INTO practice_days (user_id, date)
-			VALUES ($1, $2::date)
-			ON CONFLICT (user_id, date) DO NOTHING
-		`, userID, practiceDay.Date)
-	}
-	for _, completion := range in.LessonCompletion {
-		batch.Queue(`
-			INSERT INTO lesson_completion (user_id, lesson_id)
-			VALUES ($1, $2)
-			ON CONFLICT (user_id, lesson_id) DO NOTHING
-		`, userID, completion.LessonID)
-	}
-	// ponytail: LWW on device wall-clock updatedAt, as for cards; an equal time keeps the stored row.
-	for _, progress := range in.LearnProgress {
-		batch.Queue(`
-			INSERT INTO learn_progress (user_id, lesson_id, passed, skips_used, updated_at)
-			VALUES ($1, $2, $3, $4, $5::timestamptz)
-			ON CONFLICT (user_id, lesson_id) DO UPDATE SET
-				passed = EXCLUDED.passed,
-				skips_used = EXCLUDED.skips_used,
-				updated_at = EXCLUDED.updated_at
-			WHERE EXCLUDED.updated_at > learn_progress.updated_at
-		`, userID, progress.LessonID, progress.Passed, progress.SkipsUsed, progress.UpdatedAt)
-	}
-	results := tx.SendBatch(ctx, batch)
-	defer results.Close()
-	for _, card := range in.Cards {
-		if _, err := results.Exec(); err != nil {
-			return fmt.Errorf("sync card %q: %w", card.ID, err)
+const syncPracticeDaySQL = `
+	INSERT INTO practice_days (user_id, date)
+	SELECT $1::uuid, date::date
+	FROM unnest($2::text[]) WITH ORDINALITY AS incoming (date, position)
+	ORDER BY position
+	ON CONFLICT (user_id, date) DO NOTHING
+`
+
+const syncLessonSQL = `
+	INSERT INTO lesson_completion (user_id, lesson_id)
+	SELECT $1::uuid, lesson_id
+	FROM unnest($2::text[]) WITH ORDINALITY AS incoming (lesson_id, position)
+	ORDER BY position
+	ON CONFLICT (user_id, lesson_id) DO NOTHING
+`
+
+// ponytail: LWW on device wall-clock updatedAt, as for cards; an equal time keeps the stored row.
+// passed arrives as JSON text, since unnest would flatten an array of arrays.
+const syncLearnProgressSQL = `
+	INSERT INTO learn_progress (user_id, lesson_id, passed, skips_used, updated_at)
+	SELECT $1::uuid, lesson_id,
+		ARRAY(SELECT id FROM json_array_elements_text(passed::json) WITH ORDINALITY AS sentence (id, place) ORDER BY place),
+		skips_used, updated_at::timestamptz
+	FROM unnest($2::text[], $3::text[], $4::integer[], $5::text[])
+		WITH ORDINALITY AS incoming (lesson_id, passed, skips_used, updated_at, position)
+	ORDER BY position
+	ON CONFLICT (user_id, lesson_id) DO UPDATE SET
+		passed = EXCLUDED.passed,
+		skips_used = EXCLUDED.skips_used,
+		updated_at = EXCLUDED.updated_at
+	WHERE EXCLUDED.updated_at > learn_progress.updated_at
+`
+
+// syncBatch upserts an already validated, sorted State on tx with one statement per list.
+func syncBatch(ctx context.Context, tx *db.DB, userID string, in State) error {
+	if err := syncRows(ctx, tx, "card", syncCardSQL, in.Cards, func(card Card) string { return card.ID }, func(cards []Card) []any {
+		return []any{
+			userID,
+			column(cards, func(card Card) string { return card.ID }),
+			column(cards, func(card Card) string { return card.Front }),
+			column(cards, func(card Card) string { return card.Back }),
+			column(cards, func(card Card) string { return card.Source.LessonID }),
+			column(cards, func(card Card) string { return card.Source.SentenceID }),
+			column(cards, func(card Card) string { return *card.Source.Word }),
+			column(cards, func(card Card) string { return string(card.Fsrs) }),
+			column(cards, func(card Card) string { return card.UpdatedAt }),
+			column(cards, func(card Card) *string { return card.DeletedAt.Value }),
 		}
+	}); err != nil {
+		return err
 	}
-	for _, practiceDay := range in.PracticeDays {
-		if _, err := results.Exec(); err != nil {
-			return fmt.Errorf("sync practice day %q: %w", practiceDay.Date, err)
+	date := func(practiceDay PracticeDay) string { return practiceDay.Date }
+	if err := syncRows(ctx, tx, "practice day", syncPracticeDaySQL, in.PracticeDays, date, func(practiceDays []PracticeDay) []any {
+		return []any{userID, column(practiceDays, date)}
+	}); err != nil {
+		return err
+	}
+	lessonID := func(completion LessonCompletion) string { return completion.LessonID }
+	if err := syncRows(ctx, tx, "lesson", syncLessonSQL, in.LessonCompletion, lessonID, func(completions []LessonCompletion) []any {
+		return []any{userID, column(completions, lessonID)}
+	}); err != nil {
+		return err
+	}
+	return syncRows(ctx, tx, "learn progress", syncLearnProgressSQL, in.LearnProgress, func(progress LearnProgress) string { return progress.LessonID }, func(progress []LearnProgress) []any {
+		return []any{
+			userID,
+			column(progress, func(progress LearnProgress) string { return progress.LessonID }),
+			column(progress, func(progress LearnProgress) string {
+				passed, _ := json.Marshal(progress.Passed) // a []string always marshals
+				return string(passed)
+			}),
+			column(progress, func(progress LearnProgress) int { return progress.SkipsUsed }),
+			column(progress, func(progress LearnProgress) string { return progress.UpdatedAt }),
 		}
-	}
-	for _, completion := range in.LessonCompletion {
-		if _, err := results.Exec(); err != nil {
-			return fmt.Errorf("sync lesson %q: %w", completion.LessonID, err)
-		}
-	}
-	for _, progress := range in.LearnProgress {
-		if _, err := results.Exec(); err != nil {
-			return fmt.Errorf("sync learn progress %q: %w", progress.LessonID, err)
-		}
-	}
-	return results.Close()
+	})
 }
 
-func readState(ctx context.Context, tx pgx.Tx, userID string) (State, error) {
+func column[T, V any](rows []T, value func(T) V) []V {
+	values := make([]V, len(rows))
+	for i, row := range rows {
+		values[i] = value(row)
+	}
+	return values
+}
+
+// syncRows runs query once for all rows. When Postgres refuses it, syncRows halves the rows down to the first one
+// refused, so the error names it; the caller then rolls back.
+func syncRows[T any](ctx context.Context, tx *db.DB, kind, query string, rows []T, key func(T) string, args func([]T) []any) error {
+	if len(rows) == 0 {
+		return nil
+	}
+	run := func(rows []T) error {
+		savepoint, err := tx.Begin(ctx)
+		if err != nil {
+			return err
+		}
+		if _, err := savepoint.ExecContext(ctx, query, args(rows)...); err != nil {
+			_ = savepoint.Rollback(ctx)
+			return err
+		}
+		return savepoint.Commit(ctx)
+	}
+	err := run(rows)
+	if err == nil {
+		return nil
+	}
+	for len(rows) > 1 && ctx.Err() == nil {
+		half := len(rows) / 2
+		if run(rows[:half]) != nil {
+			rows = rows[:half]
+		} else {
+			rows = rows[half:]
+		}
+	}
+	return fmt.Errorf("sync %s %q: %w", kind, key(rows[0]), err)
+}
+
+func readState(ctx context.Context, tx *db.DB, userID string) (State, error) {
 	cards, err := readCards(ctx, tx, userID)
 	if err != nil {
 		return State{}, err
@@ -497,8 +545,8 @@ func readState(ctx context.Context, tx pgx.Tx, userID string) (State, error) {
 	}, nil
 }
 
-func readCards(ctx context.Context, tx pgx.Tx, userID string) ([]Card, error) {
-	rows, err := tx.Query(ctx, `
+func readCards(ctx context.Context, tx *db.DB, userID string) ([]Card, error) {
+	rows, err := tx.QueryContext(ctx, `
 		SELECT id, front, back, lesson_id, sentence_id, word, fsrs, updated_at, deleted_at
 		FROM cards
 		WHERE user_id = $1
@@ -521,7 +569,7 @@ func readCards(ctx context.Context, tx pgx.Tx, userID string) ([]Card, error) {
 			&card.Source.LessonID,
 			&card.Source.SentenceID,
 			&card.Source.Word,
-			&card.Fsrs,
+			(*[]byte)(&card.Fsrs),
 			&updatedAt,
 			&deletedAt,
 		); err != nil {
@@ -541,8 +589,8 @@ func readCards(ctx context.Context, tx pgx.Tx, userID string) ([]Card, error) {
 	return cards, nil
 }
 
-func readPracticeDays(ctx context.Context, tx pgx.Tx, userID string) ([]PracticeDay, error) {
-	rows, err := tx.Query(ctx, `
+func readPracticeDays(ctx context.Context, tx *db.DB, userID string) ([]PracticeDay, error) {
+	rows, err := tx.QueryContext(ctx, `
 		SELECT date
 		FROM practice_days
 		WHERE user_id = $1
@@ -551,20 +599,24 @@ func readPracticeDays(ctx context.Context, tx pgx.Tx, userID string) ([]Practice
 	if err != nil {
 		return nil, fmt.Errorf("list practice days: %w", err)
 	}
+	defer rows.Close()
 
-	practiceDays, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (PracticeDay, error) {
+	practiceDays := make([]PracticeDay, 0)
+	for rows.Next() {
 		var date time.Time
-		err := row.Scan(&date)
-		return PracticeDay{Date: date.Format("2006-01-02")}, err
-	})
-	if err != nil {
-		return nil, fmt.Errorf("scan practice days: %w", err)
+		if err := rows.Scan(&date); err != nil {
+			return nil, fmt.Errorf("scan practice day: %w", err)
+		}
+		practiceDays = append(practiceDays, PracticeDay{Date: date.Format("2006-01-02")})
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("iterate practice days: %w", err)
 	}
 	return practiceDays, nil
 }
 
-func readLessonCompletion(ctx context.Context, tx pgx.Tx, userID string) ([]LessonCompletion, error) {
-	rows, err := tx.Query(ctx, `
+func readLessonCompletion(ctx context.Context, tx *db.DB, userID string) ([]LessonCompletion, error) {
+	rows, err := tx.QueryContext(ctx, `
 		SELECT lesson_id
 		FROM lesson_completion
 		WHERE user_id = $1
@@ -573,16 +625,24 @@ func readLessonCompletion(ctx context.Context, tx pgx.Tx, userID string) ([]Less
 	if err != nil {
 		return nil, fmt.Errorf("list completed lessons: %w", err)
 	}
+	defer rows.Close()
 
-	lessonCompletion, err := pgx.CollectRows(rows, pgx.RowToStructByPos[LessonCompletion])
-	if err != nil {
-		return nil, fmt.Errorf("scan completed lessons: %w", err)
+	lessonCompletion := make([]LessonCompletion, 0)
+	for rows.Next() {
+		var completion LessonCompletion
+		if err := rows.Scan(&completion.LessonID); err != nil {
+			return nil, fmt.Errorf("scan completed lesson: %w", err)
+		}
+		lessonCompletion = append(lessonCompletion, completion)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("iterate completed lessons: %w", err)
 	}
 	return lessonCompletion, nil
 }
 
-func readLearnProgress(ctx context.Context, tx pgx.Tx, userID string) ([]LearnProgress, error) {
-	rows, err := tx.Query(ctx, `
+func readLearnProgress(ctx context.Context, tx *db.DB, userID string) ([]LearnProgress, error) {
+	rows, err := tx.QueryContext(ctx, `
 		SELECT lesson_id, passed, skips_used, updated_at
 		FROM learn_progress
 		WHERE user_id = $1
@@ -591,19 +651,24 @@ func readLearnProgress(ctx context.Context, tx pgx.Tx, userID string) ([]LearnPr
 	if err != nil {
 		return nil, fmt.Errorf("list learn progress: %w", err)
 	}
+	defer rows.Close()
 
-	learnProgress, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (LearnProgress, error) {
+	types := pgtype.NewMap()
+	learnProgress := make([]LearnProgress, 0)
+	for rows.Next() {
 		var progress LearnProgress
 		var updatedAt time.Time
-		err := row.Scan(&progress.LessonID, &progress.Passed, &progress.SkipsUsed, &updatedAt)
+		if err := rows.Scan(&progress.LessonID, types.SQLScanner(&progress.Passed), &progress.SkipsUsed, &updatedAt); err != nil {
+			return nil, fmt.Errorf("scan learn progress: %w", err)
+		}
 		if progress.Passed == nil {
 			progress.Passed = []string{}
 		}
 		progress.UpdatedAt = formatTimestamp(updatedAt)
-		return progress, err
-	})
-	if err != nil {
-		return nil, fmt.Errorf("scan learn progress: %w", err)
+		learnProgress = append(learnProgress, progress)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("iterate learn progress: %w", err)
 	}
 	return learnProgress, nil
 }

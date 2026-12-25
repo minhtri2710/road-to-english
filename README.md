@@ -2,22 +2,22 @@
 
 A web app for daily English practice, built for Vietnamese speakers.
 
-- Lesson library: 40 lessons from A1 to B2. Shadow each sentence along with its video, with optional Vietnamese translation and a pronunciation check.
-- Dictation and fill-in-the-blank quizzes, plus guided shadowing.
+- Lesson library: 48 lessons from A1 to B2, eight of them dialogues whose two speakers get different voices when the device has several. Listen to each sentence in your browser's voice and shadow it, with optional Vietnamese translation and a pronunciation check.
+- A learning path in each lesson, with steps you can open in any order: listen to the whole lesson without the text and answer one question about it, dictation, fill in the blank, shadow, recall each sentence from its Vietnamese, then speak freely about your own life. Free-speaking takes are not scored and stay in the page's memory. Your own lessons have no Vietnamese, question or prompt, so they skip recall and free speaking.
+- Practised and mastered are counted apart: a lesson is practised once you have tried every sentence, and a sentence is mastered when you recall it again on a later day. Sentences you miss in dictation or fill in the blank go to review.
 - Learn mode (Shadow Gate): in guided shadowing, each word you say is scored clear, close or missed, and the next sentence unlocks at 70 points, with three skips per lesson and keyboard shortcuts.
-- Video lessons caption the clip that played, with its Vietnamese translation.
 - A recording is drawn as a waveform and scored by its sound: your pace against the lesson's target, and long pauses mid-sentence.
 - A "How it works" page at `#/about`.
-- Import your own text as a lesson.
+- Import your own text as a lesson, or paste a YouTube link and its transcript to shadow along with the video, captioned with the clip that played. The library lessons have no video.
 - Installable as an app (web app manifest and service worker, production builds only). Once installed or visited, it opens offline, with the library lessons you have already opened.
-- Save words and sentences as cards and review them with spaced repetition.
+- Save words and sentences as cards and review them with spaced repetition. Once a library card is learned, review shows the Vietnamese and asks you for the English.
 - Everything is stored on your device. Sign in to sync with an account, or export a backup file.
 
 The project is pre-launch. Data may be reset at any time.
 
 ## Stack
 
-- `api/`: Go (`net/http`), Postgres through pgx.
+- `api/`: Go with [Laravel for Go](https://laravel.com/go/docs), Postgres.
 - `web/`: Vite, React 19, StyleX and Astryx. Device storage uses IndexedDB.
 
 ## Run with one command
@@ -32,7 +32,7 @@ Open http://localhost:5173 (the API is on port 8080). This runs a production bui
 
 ## Run locally for development
 
-Requirements: Go 1.26 or newer, Node with pnpm, and Docker.
+Requirements: Go 1.27 or newer, Node 24 or newer with pnpm, and Docker.
 
 1. Start the dev database (Postgres on port 5435, disposable data):
 
@@ -40,10 +40,11 @@ Requirements: Go 1.26 or newer, Node with pnpm, and Docker.
    docker compose -f api/compose.yaml up -d --wait
    ```
 
-2. Start the api. It reads `DATABASE_URL`, `PORT` and `CORS_ORIGIN` from the environment and does not load a `.env` file. The dev values are in `api/.env.example`:
+2. Migrate the database and start the api. It reads `DATABASE_URL`, `CORS_ORIGIN`, `SERVER_HOST`, `SERVER_PORT`, `APP_ENV`, `TRUSTED_PROXIES` and `SESSION_SECURE_COOKIE` from the environment, and from `api/.env` if that file exists. The dev values are in `api/.env.example`:
 
    ```sh
    set -a; . api/.env.example; set +a
+   go -C api run . migrate
    go -C api run .
    ```
 
@@ -57,7 +58,7 @@ Requirements: Go 1.26 or newer, Node with pnpm, and Docker.
 
    Open http://localhost:5173.
 
-After a schema change, recreate the database with `docker compose -f api/compose.yaml down -v`.
+The schema is made of the migrations in `api/database/migrations`; run `go -C api run . migrate` after a schema change.
 
 ## Checks
 

@@ -27,10 +27,10 @@ import { deferred, greetingsLesson, userLesson } from "../test/fixtures";
 const [first, second, third] = greetingsLesson.sentences;
 
 const summary = (container: HTMLElement) =>
-  Array.from(container.querySelectorAll("h2")).find((heading) => heading.textContent === "Lesson complete")?.closest("section") ?? null;
+  Array.from(container.querySelectorAll("h2")).find((heading) => heading.textContent === "Lesson practised")?.closest("section") ?? null;
 
 const completionStatus = (container: HTMLElement) =>
-  Array.from(container.querySelectorAll('[role="status"]')).filter((region) => region.textContent === "Lesson complete.");
+  Array.from(container.querySelectorAll('[role="status"]')).filter((region) => region.textContent === "Lesson practised.");
 
 async function answer(container: HTMLElement, kind: "dictation" | "blank", sentenceId: string, value = "anything") {
   await click(container, kind === "dictation" ? "Dictation" : "Fill the blank");
@@ -71,7 +71,7 @@ describe("lesson summary", () => {
     await answer(container, "blank", third.id);
 
     await waitForCondition(() => buttonsNamed(container, "Back to lessons").length === 2);
-    await waitForCondition(hasText(container, "Completed"));
+    await waitForCondition(hasText(container, "Practised"));
     expect(summary(container)?.textContent).toContain("You practised all 3 sentences.");
     await answer(container, "dictation", second.id);
     await settle();
@@ -89,7 +89,7 @@ describe("lesson summary", () => {
     await settle();
     expect(summary(container)).toBeNull();
     expect(save).not.toHaveBeenCalled();
-    expect(container.textContent).not.toContain("Completed");
+    expect(container.textContent).not.toContain("Practised");
   });
 
   it("does not count Listen or Loop as an attempt", async () => {
@@ -109,7 +109,7 @@ describe("lesson summary", () => {
     await progressStore.markLessonComplete(greetingsLesson.id);
     const save = vi.spyOn(progressStore, "markLessonComplete");
     const { container } = await openGreetings();
-    await waitForCondition(hasText(container, "Completed"));
+    await waitForCondition(hasText(container, "Practised"));
     for (const sentence of greetingsLesson.sentences) {
       await answer(container, "dictation", sentence.id);
     }
@@ -142,7 +142,7 @@ describe("lesson summary", () => {
     expect(completionStatus(container)).toHaveLength(0);
 
     await click(summary(container)!, "Try again");
-    await waitForCondition(hasText(container, "Completed"));
+    await waitForCondition(hasText(container, "Practised"));
     expect(completionStatus(container)).toHaveLength(1);
   });
 
@@ -157,14 +157,14 @@ describe("lesson summary", () => {
     expect(section.querySelector('[role="alert"]')?.textContent).toBe("Couldn't save your progress.");
     await settle();
     expect(save).toHaveBeenCalledTimes(1);
-    expect(container.textContent).not.toContain("Completed");
+    expect(container.textContent).not.toContain("Practised");
 
     await click(section, "Try again");
-    await waitForCondition(hasText(container, "Completed"));
+    await waitForCondition(hasText(container, "Practised"));
     expect(save).toHaveBeenCalledTimes(2);
     expect(container.textContent).not.toContain("Couldn't save your progress.");
     // Try again is gone, so focus moves to the summary heading.
-    expect(document.activeElement?.textContent).toBe("Lesson complete");
+    expect(document.activeElement?.textContent).toBe("Lesson practised");
     expect(await withDb((db) => db.getAllKeys("lessonCompletion"))).toEqual([greetingsLesson.id]);
   });
 
@@ -174,7 +174,7 @@ describe("lesson summary", () => {
     }
     const { container } = await openGreetings();
     for (const sentence of greetingsLesson.sentences) {
-      await answer(container, "dictation", sentence.id);
+      await answer(container, "dictation", sentence.id, sentence.text);
     }
     await waitForCondition(() => summary(container)?.textContent?.includes("Next lesson: Daily Routine") ?? false);
     const section = summary(container)!;
@@ -205,7 +205,7 @@ describe("lesson summary", () => {
     localStorage.setItem("road-to-english.levelFilter", "A2");
     const { container } = await openGreetings();
     for (const sentence of greetingsLesson.sentences) {
-      await answer(container, "dictation", sentence.id);
+      await answer(container, "dictation", sentence.id, sentence.text);
     }
     await waitForCondition(() => summary(container) !== null);
     await settle();
@@ -273,16 +273,16 @@ describe("lesson summary", () => {
     for (const sentence of greetingsLesson.sentences) {
       await answer(container, "dictation", sentence.id);
     }
-    await waitForCondition(hasText(container, "Completed"));
+    await waitForCondition(hasText(container, "Practised"));
     await click(container, "Back to lessons");
     await waitForCondition(() => {
       const row = Array.from(container.querySelectorAll("button")).find((button) => button.textContent?.includes("Greetings & Basics"));
-      return row?.textContent?.includes("Completed") ?? false;
+      return row?.textContent?.includes("Practised") ?? false;
     });
 
     await reopenGreetings(container);
     await waitForCondition(() => h1Texts(container)[0] === "Greetings & Basics");
-    expect(container.textContent).toContain("Completed");
+    expect(container.textContent).toContain("Practised");
     expect(summary(container)).toBeNull();
     await answer(container, "dictation", first.id);
     expect(summary(container)).toBeNull();
@@ -310,7 +310,8 @@ describe("missed words", () => {
   };
   const saveWord = (container: HTMLElement, word: string) => click(saveButton(container, word).closest("li")!, "Save");
   // The stored cards' content, to compare exactly with wordCard().
-  const storedCards = async () => (await getAllCards()).map(({ front, back, source }) => ({ front, back, source }));
+  // Word cards only: a missed sentence also queues its sentence card.
+  const storedCards = async () => (await getAllCards()).filter((card) => card.source.word !== "").map(({ front, back, source }) => ({ front, back, source }));
 
   it("lists dictation's missed and replaced words in first-occurrence order, once each across sentences and tries", async () => {
     const lesson = {
@@ -351,7 +352,8 @@ describe("missed words", () => {
     await click(container, "Shadow");
     for (const word of ["one-way", "twenty-five"]) {
       await click(container, word);
-      expect(buttonsNamed(container, "Saved")).toHaveLength(3);
+      // The two words in the summary, the queued sentence's card and the word panel.
+      expect(buttonsNamed(container, "Saved")).toHaveLength(4);
     }
     expect(await storedCards()).toEqual([
       wordCard(lesson.id, lesson.sentences[0], "one-way"),
@@ -445,7 +447,8 @@ describe("missed words", () => {
     expect(await storedCards()).toEqual([wordCard(greetingsLesson.id, first, "Good")]);
     await click(container, "Shadow");
     await click(container, "Good");
-    expect(buttonsNamed(container, "Saved")).toHaveLength(2);
+    // The summary's word, the word panel, and the two missed sentences' queued cards.
+    expect(buttonsNamed(container, "Saved")).toHaveLength(4);
     expect(await storedCards()).toEqual([wordCard(greetingsLesson.id, first, "Good")]);
 
     // The word panel first, then the summary.
@@ -497,5 +500,23 @@ describe("missed words", () => {
     await answer(container, "dictation", third.id, "see you");
     await waitForCondition(() => missedList(container) !== null);
     expect(missedWords(container)).toEqual(["tomorrow"]);
+  });
+
+  it("queues a missed sentence's card for review, names it in the summary, and keeps a removed card removed", async () => {
+    const removed = createCard({ front: second.text, back: second.vi, source: { lessonId: greetingsLesson.id, sentenceId: second.id, word: "" } }, new Date());
+    await putCard({ ...removed, deletedAt: new Date().toISOString() });
+    const { container } = await openGreetings();
+    await answer(container, "dictation", first.id, "good evening how are you today");
+    await answer(container, "blank", second.id, "meet");
+    await answer(container, "dictation", third.id, third.text);
+    await waitForCondition(() => summary(container)?.textContent?.includes("1 sentence you missed is now in your review") ?? false);
+    const section = summary(container)!;
+    expect(Array.from(section.querySelectorAll('[aria-labelledby="queued-sentences"] li')).map((item) => item.textContent)).toEqual([first.text]);
+    expect(section.textContent).toContain("Mastered: 0 of 3 sentences.");
+    const sentenceCards = (await getAllCards()).filter((card) => card.source.word === "");
+    expect(sentenceCards.map((card) => [card.source.sentenceId, card.deletedAt === null])).toEqual([
+      [first.id, true],
+      [second.id, false],
+    ]);
   });
 });
