@@ -42,6 +42,10 @@ export default defineConfig(({ command, mode, isPreview }) => {
 
   return {
     plugins: [react(), stylexPlugin, offlineScreens],
+    // @stylexjs/unplugin 0.19.2 loads imports inside transform, while Vite holds optimized deps until every transform
+    // ends: a request early in a cold start deadlocks. Drop this when StyleX ships the fix for
+    // https://github.com/meta/stylex/issues/1912.
+    optimizeDeps: { holdUntilCrawlEnd: false },
     test: {
       environment: "happy-dom",
       setupFiles: "./src/test/setup.ts",
