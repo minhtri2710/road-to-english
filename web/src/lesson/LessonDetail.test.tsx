@@ -1003,6 +1003,37 @@ describe("LessonDetail", () => {
       expect(await actionsToday()).toBe(2);
     });
 
+    it("does not restart Loop after a switch to Learn and back", async () => {
+      const { container, speech } = await openPractice();
+      const pick = (name: string) =>
+        clickElement(Array.from(container.querySelectorAll<HTMLElement>('[role="radio"]')).find((radio) => radio.textContent?.trim() === name), name);
+      await click(container, "One at a time");
+      await click(container, "Display");
+      await click(container, "Loop");
+      await pick("Learn");
+      const before = speech.spoken.length;
+      await pick("Free");
+      await settle();
+      expect(speech.spoken).toHaveLength(before);
+    });
+
+    it("does not restart Loop when the pronunciation check opens and closes Learn", async () => {
+      localStorage.setItem("road-to-english.learnMode", "on");
+      const { container, speech } = await openPractice();
+      await click(container, "Pronunciation check");
+      await click(container, "One at a time");
+      await click(container, "Display");
+      await click(container, "Loop");
+      await click(container, "Pronunciation check");
+      await click(container, "Enable");
+      expect(buttonsNamed(container, "Loop")).toHaveLength(0);
+      const before = speech.spoken.length;
+      await click(container, "Pronunciation check");
+      await settle();
+      expect(buttonsNamed(container, "Loop")).toHaveLength(1);
+      expect(speech.spoken).toHaveLength(before);
+    });
+
     it("runs one practice medium at a time across sentences", async () => {
       const view = await openPractice();
       const { container, speech } = view;

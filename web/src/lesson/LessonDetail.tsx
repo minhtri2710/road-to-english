@@ -359,6 +359,10 @@ export function LessonDetail({
   }, [requestedIndex, guidedIndex]);
   // Learn mode one sentence at a time: the stage and shadow bar, with the transcript beside them.
   const learnGuided = learnOn && guidedIndex !== null;
+  // Learn has no Loop, so a loop left on would start again on the way back to Free.
+  useEffect(() => {
+    if (learnGuided) setLoopingSentenceId(null);
+  }, [learnGuided]);
   // Bumped on a committed Start over so the sentence's own state resets with it.
   const [learnRun, setLearnRun] = useState(0);
   // One handler for Start over and its failed-save retry: the UI resets only once the commit lands.
