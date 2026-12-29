@@ -37,7 +37,12 @@ export function stopActiveRecording(): void {
   activeStop?.();
 }
 
-export function useRecorder(): RecorderControls {
+// onRecorded gets each clip's length in milliseconds, also when unmounting stopped it.
+export function useRecorder(onRecorded: (durationMs: number) => void): RecorderControls {
+  const onRecordedRef = useRef(onRecorded);
+  useEffect(() => {
+    onRecordedRef.current = onRecorded;
+  });
   const [state, setState] = useState<RecorderState>("idle");
   const [url, setUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -198,6 +203,8 @@ export function useRecorder(): RecorderControls {
           recorderRef.current = null;
         }
 
+        const duration = Date.now() - startedAt;
+        onRecordedRef.current(duration);
         if (!mountedRef.current) {
           return;
         }
@@ -207,7 +214,7 @@ export function useRecorder(): RecorderControls {
             new Blob(chunksRef.current, { type: recorder?.mimeType || "audio/webm" }),
           );
           replaceUrl(nextUrl);
-          setDurationMs(Date.now() - startedAt);
+          setDurationMs(duration);
           setError(null);
           updateState("ready");
         } catch {

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { Lesson } from "../api/lessons";
 import { withDb } from "../lib/db";
 import { getAllCards } from "../lib/vocabStore";
 import { listUserLessons } from "../lib/userLessons";
@@ -893,7 +894,7 @@ describe("LessonDetail", () => {
     }
 
     // Speech, recognition (with the check on) and recording, all faked.
-    async function openPractice(lesson = greetingsLesson) {
+    async function openPractice(lesson: Lesson = greetingsLesson) {
       const speech = installSpeechFakes();
       Recognition.instances = [];
       Recorder.instances = [];
@@ -940,6 +941,32 @@ describe("LessonDetail", () => {
       await waitForActions(1);
       await settle();
       expect(await actionsToday()).toBe(1);
+    });
+
+    it("counts a recording that leaving the sentence stops", async () => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      const { container } = await openPractice({ ...greetingsLesson, prompt: { text: "How are you?", vi: "Bạn khỏe không?" } });
+      // A browser fires stop in a later task, after the sentence is gone.
+      vi.stubGlobal(
+        "MediaRecorder",
+        class extends Recorder {
+          stop() {
+            this.state = "inactive";
+            setTimeout(() => super.stop(), 0);
+          }
+        },
+      );
+      await click(container, "Record");
+      vi.setSystemTime(Date.now() + 1000);
+      await click(container, "Speak");
+      await settle();
+      expect(await actionsToday()).toBe(1);
+
+      await click(container, "Record take 1");
+      vi.setSystemTime(Date.now() + 1000);
+      await click(container, "Dictation");
+      await settle();
+      expect(await actionsToday()).toBe(2);
     });
 
     it("runs one practice medium at a time across sentences", async () => {
