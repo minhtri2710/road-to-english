@@ -30,6 +30,32 @@ docker compose up --build
 
 Open http://localhost:5173 (the API is on port 8080). This runs a production build served by nginx (`web/nginx.conf`: hashed assets cached for a year, the app shell revalidated on every load, gzip and security headers), without live reload; stop it with `docker compose down`, and add `-v` to wipe its data.
 
+### Back up and restore the server
+
+Write the whole database to a file:
+
+```sh
+docker compose exec -T db pg_dump -U rte -d rte > backup.sql
+```
+
+Restore it, which replaces everything in the database:
+
+```sh
+tail -n 10 backup.sql | grep -x -e '-- PostgreSQL database dump complete' &&
+docker compose up -d --wait db &&
+docker compose cp backup.sql db:/tmp/backup.sql &&
+docker compose stop api &&
+docker compose exec -T db psql -U rte -d rte -v ON_ERROR_STOP=1 --single-transaction -c 'DROP SCHEMA public CASCADE' -c 'CREATE SCHEMA public' -f /tmp/backup.sql -c 'DELETE FROM public.sync_epochs' &&
+docker compose exec -T db rm /tmp/backup.sql &&
+docker compose up -d
+```
+
+The first line stops if the file was cut short, which psql would restore without an error; psql reads a copy inside the container for the same reason, as a broken pipe looks like the end of the file. If the restore itself fails, the database stays as it was; `docker compose up -d` starts the api again.
+
+Keep the `DELETE`, and keep the api stopped until it has run. It gives every account a new sync epoch, which tells each device that the server lost data: the device then sends all its cards again. Without it, devices delete the cards saved after the backup. The last `up` also applies the migrations the backup predates.
+
+Sign-ins go back to the backup too: a learner who signed in after it has to sign in again before their device syncs, and a sign-out made after it is undone. An account created after the backup is gone, and its devices can't sync to a new one, so those learners keep their data only on the device and in backup files.
+
 ## Run locally for development
 
 Requirements: Go 1.27 or newer, Node 24 or newer with pnpm, and Docker.
