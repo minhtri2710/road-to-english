@@ -47,7 +47,6 @@ export const app: Record<string, string> = {
     "Mật khẩu phải có ít nhất 8 ký tự (và tối đa 72 byte).",
   "Check your email address and password. {policy}": "Hãy kiểm tra địa chỉ email và mật khẩu. {policy}",
   "Sign out": "Đăng xuất",
-  Account: "Tài khoản",
   "You were signed out. Sign in again to sync.": "Bạn đã bị đăng xuất. Hãy đăng nhập lại để đồng bộ.",
   "Sign in or create an account": "Đăng nhập hoặc tạo tài khoản",
   "Sign in": "Đăng nhập",

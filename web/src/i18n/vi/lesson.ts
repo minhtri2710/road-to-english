@@ -130,10 +130,6 @@ export const lesson: Record<string, string> = {
   "Record yourself and compare.": "Ghi âm giọng mình và so sánh.",
   "Hide the text and shadow again.": "Ẩn chữ và nói đuổi lại.",
   "Go to the next sentence.": "Chuyển sang câu tiếp theo.",
-  "Say it back with the round speak button.": "Nói lại câu bằng nút nói hình tròn.",
-  "Reach {score} points to unlock the next sentence.": "Đạt {score} điểm để mở khoá câu tiếp theo.",
-  "Not there yet? Listen slowly and try again, or use a skip.":
-    "Chưa đạt? Nghe chậm rồi thử lại, hoặc dùng một lượt bỏ qua.",
   "listen": "nghe",
   "speak or record": "nói hoặc ghi âm",
   "listen slowly": "nghe chậm",
@@ -271,7 +267,6 @@ export const lesson: Record<string, string> = {
   "Another sentence can be right too. Does yours mean the same?": "Có thể có câu khác cũng đúng. Câu của bạn có cùng nghĩa không?",
   "Start by hearing the whole lesson": "Bắt đầu bằng cách nghe cả bài",
   "Continue to {step}": "Tiếp tục: {step}",
-  "Say it": "Nói",
   "Show answer": "Xem đáp án",
   "No speech detected. Try again.": "Không nghe thấy giọng nói. Hãy thử lại.",
   "Did you have it?": "Bạn có nhớ đúng không?",

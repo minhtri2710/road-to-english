@@ -3,6 +3,9 @@ import { lazy, Suspense, useRef, useState } from "react";
 import { Badge } from "@astryxdesign/core/Badge";
 import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
+import { InternationalizationProvider } from "@astryxdesign/core/i18n";
+import { LayerProvider } from "@astryxdesign/core/Layer";
+import astryxVi from "@astryxdesign/core/locales/vi-VN.generated.js";
 import { Theme } from "@astryxdesign/core/theme";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
@@ -24,7 +27,7 @@ import { useLevelFilter } from "./hooks/useLevelFilter";
 import { useStorageKept } from "./hooks/useStorageKept";
 import { useSync } from "./hooks/useSync";
 import { useVocabDeck } from "./hooks/vocab";
-import { useT } from "./i18n";
+import { useLang, useT } from "./i18n";
 import { todayKey } from "./lib/progress";
 import { capNewCards } from "./lib/vocab";
 import { projectTheme } from "./theme";
@@ -117,13 +120,22 @@ const appStyles = stylex.create({
   },
 });
 
+const astryxMessages = { "vi-VN": astryxVi };
+
 // The one Theme wraps the ErrorBoundary, so its fallback renders styled like the App.
+// Astryx's own strings follow the interface language. Without LayerProvider, toasts render in a
+// React root of their own, which the language does not reach.
 export function App() {
+  const lang = useLang();
   return (
     <Theme theme={projectTheme}>
-      <ErrorBoundary>
-        <AppViews />
-      </ErrorBoundary>
+      <InternationalizationProvider locale={lang === "vi" ? "vi-VN" : "en"} messages={astryxMessages}>
+        <LayerProvider>
+          <ErrorBoundary>
+            <AppViews />
+          </ErrorBoundary>
+        </LayerProvider>
+      </InternationalizationProvider>
     </Theme>
   );
 }
