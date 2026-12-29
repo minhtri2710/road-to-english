@@ -29,6 +29,7 @@ import type { PracticeMode } from "../lib/progress";
 import { LEARN_MODE_KEY, SKIPS_PER_LESSON } from "../lib/learnProgress";
 import { PRONUNCIATION_CHECK_KEY, readPref, writePref } from "../lib/prefs";
 import { recognitionSupported } from "../lib/recognition";
+import { hasWordsToSay } from "../lib/shadowScore";
 import { speechSupported, stopSpeaking } from "../lib/speech";
 import { loadStressDict, type StressDict } from "../lib/stress";
 import type { NewCard, VocabCard } from "../lib/vocab";
@@ -269,6 +270,12 @@ export function LessonDetail({
   // Learn progress renders only what committed: a pending read shows loading, a failed one an Alert.
   const learnState = useLearnProgress(data.id);
   const passedIds = new Set(learnState.progress?.passed ?? []);
+  // A line without words has nothing to say, so it opens with the sentence before it. Not saved.
+  for (const { id, text } of data.sentences) {
+    if (passedIds.has(id)) continue;
+    if (hasWordsToSay(text)) break;
+    passedIds.add(id);
+  }
   // An imported row can exceed the lesson's skip budget; it just can't gain more.
   const skipsLeft = Math.max(0, SKIPS_PER_LESSON - (learnState.progress?.skipsUsed ?? 0));
   const failedChange = learnState.failed;
@@ -655,7 +662,8 @@ export function LessonDetail({
                 on: learnOn,
                 setOn: setLearn,
                 skipsLeft,
-                progressCount: learnState.progress ? learnState.progress.passed.length : null,
+                progressCount: learnState.progress ? passedIds.size : null,
+                started: (learnState.progress?.passed.length ?? 0) > 0 || skipsLeft < SKIPS_PER_LESSON,
                 saving: learnState.saving,
                 retrySave:
                   failedChange && learnState.progress
