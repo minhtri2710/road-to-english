@@ -401,6 +401,7 @@ export function LessonDetail({
     recall,
     bankWords,
     savedCardIds,
+    removedCardIds: new Set(cards.filter((card) => card.deletedAt !== null).map((card) => card.id)),
     addCard,
     removeCard,
     undoRemove,
