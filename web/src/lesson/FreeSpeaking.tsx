@@ -39,9 +39,9 @@ const styles = stylex.create({
 });
 
 // One take: its own recorder, so its clip lives until the lesson view closes or the takes start over.
-function Take({ n, stopMedia, onReady }: { n: number; stopMedia: StopMedia; onReady: () => void }) {
+function Take({ n, stopMedia, onReady, onTake }: { n: number; stopMedia: StopMedia; onReady: () => void; onTake: () => void }) {
   const t = useT();
-  const recorder = useRecorder();
+  const recorder = useRecorder(onTake);
   const audioRef = useRef<HTMLAudioElement>(null);
   const recording = recorder.state === "recording";
   const label = recording ? t("Stop") : t("Record take {n}", { n });
@@ -148,10 +148,8 @@ export function FreeSpeaking({ prompt, stopMedia, onTake }: { prompt: Prompt; st
             key={`${run}:${index}`}
             n={index + 1}
             stopMedia={stopMedia}
-            onReady={() => {
-              setTaken((current) => Math.max(current, index + 1));
-              onTake();
-            }}
+            onReady={() => setTaken((current) => Math.max(current, index + 1))}
+            onTake={onTake}
           />
         ))}
       </ol>
