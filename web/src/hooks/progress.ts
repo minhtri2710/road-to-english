@@ -15,6 +15,8 @@ export function useProgress() {
     practiceDays: [], completedLessons: new Set(), dailyCount: null, xp: 0,
   }));
   const [error, setError] = useState<Error | null>(null);
+  // Kept until a save works: a reload does not bring the lost practice back.
+  const [saveError, setSaveError] = useState<Error | null>(null);
 
   const refresh = useCallback(async () => {
     try {
@@ -25,8 +27,20 @@ export function useProgress() {
     }
   }, []);
 
+  // Another tab may have practised while this one was hidden or unfocused.
   useEffect(() => {
     void refresh();
+    const onReturn = () => {
+      if (document.visibilityState === "visible") {
+        void refresh();
+      }
+    };
+    document.addEventListener("visibilitychange", onReturn);
+    window.addEventListener("focus", onReturn);
+    return () => {
+      document.removeEventListener("visibilitychange", onReturn);
+      window.removeEventListener("focus", onReturn);
+    };
   }, [refresh]);
 
   // Practice is recorded in the background; it resolves to the day's committed count, or null after a failed write,
@@ -36,9 +50,10 @@ export function useProgress() {
     try {
       committed = await savePractice(todayKey(new Date()), options);
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError : new Error(tr("Unable to save progress")));
+      setSaveError(saveError instanceof Error ? saveError : new Error(tr("Unable to save progress")));
       return null;
     }
+    setSaveError(null);
     await refresh();
     return committed;
   }, [refresh]);
@@ -67,7 +82,7 @@ export function useProgress() {
     xp: progress.xp,
     week,
     completedLessons,
-    error,
+    error: saveError ?? error,
     recordPractice,
     markLessonComplete,
     reload: refresh,
