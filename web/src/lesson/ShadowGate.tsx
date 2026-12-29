@@ -326,7 +326,9 @@ export function ShadowGate({
     hint = t("Say it again any time to practise.");
   } else if (result) {
     label = { text: t("Not yet · {score} points", { score: result.score }), style: result.score >= 50 ? "fair" : "miss" };
-    hint = t("Reach {score} to open the next sentence. Listen slowly, then try again.", { score: PASS_SCORE });
+    hint = passed
+      ? t("Say it again any time to practise.")
+      : t("Reach {score} to open the next sentence. Listen slowly, then try again.", { score: PASS_SCORE });
   } else if (passed) {
     label = { text: t("Unlocked"), style: "good" };
     hint = t("Say it again any time to practise.");
@@ -437,7 +439,7 @@ export function ShadowGate({
               <VisuallyHidden>
                 {result.passed && passed
                   ? t("Score {score}. Next sentence unlocked.", { score: result.score })
-                  : result.passed
+                  : result.passed || passed
                     ? t("Score {score}.", { score: result.score })
                     : t("Score {score}. Reach {pass} to unlock the next sentence.", { score: result.score, pass: PASS_SCORE })}
               </VisuallyHidden>

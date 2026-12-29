@@ -1034,6 +1034,30 @@ describe("LessonDetail", () => {
       expect(speech.spoken).toHaveLength(before);
     });
 
+    it("asks for no points after a lower score on an unlocked sentence", async () => {
+      const { container } = await openPractice();
+      const say = async (transcript: string) => {
+        await clickElement(container.querySelector<HTMLElement>('[aria-label="Say the sentence"]'), "Say the sentence");
+        await harnessAct(async () => {
+          Recognition.instances.at(-1)!.onresult?.({ results: [[{ transcript }]] });
+        });
+        await settle();
+      };
+      await click(container, "One at a time");
+      await click(container, "Display");
+      await clickElement(Array.from(container.querySelectorAll<HTMLElement>('[role="radio"]')).find((radio) => radio.textContent?.trim() === "Learn"), "Learn");
+      await settle();
+      await say("nothing");
+      expect(container.textContent).toContain("Reach 70 to open the next sentence.");
+      await click(container, "Try again");
+      await say(greetingsLesson.sentences[0].text);
+      expect(container.textContent).toContain("The next sentence is open.");
+      await click(container, "Try again");
+      await say("nothing");
+      expect(container.textContent).toContain("Not yet");
+      expect(container.textContent).not.toContain("Reach 70 to");
+    });
+
     it("runs one practice medium at a time across sentences", async () => {
       const view = await openPractice();
       const { container, speech } = view;
