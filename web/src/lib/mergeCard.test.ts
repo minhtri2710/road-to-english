@@ -67,8 +67,8 @@ const fixture: unknown = JSON.parse(
 if (!isRecord(fixture) || !hasOnlyKeys(fixture, ["_comment", "cases"]) || typeof fixture._comment !== "string" || fixture._comment === "" || !Array.isArray(fixture.cases)) {
   throw new Error("invalid shared merge-rule fixture envelope");
 }
-if (fixture.cases.length !== 13) {
-  throw new Error(`loaded ${fixture.cases.length} shared merge-rule rows, want 13`);
+if (fixture.cases.length !== 16) {
+  throw new Error(`loaded ${fixture.cases.length} shared merge-rule rows, want 16`);
 }
 const names = new Set<string>();
 const cases = fixture.cases.map((value, index): MergeRuleCase => {
@@ -131,8 +131,22 @@ describe("mergeCard", () => {
     expect(mergeCard(build(incoming), build(stored))).toEqual(build(want));
   });
 
+  it("gives one result for three copies merged in any order, and merging again changes nothing", () => {
+    const copies = [
+      reviewed("a", "earlier", "reviewed", "reviewLate"),
+      { ...reviewed("b", "earlier", "reviewed", "reviewEarly"), updatedAt: "2026-01-03T00:00:00.000Z" },
+      deleteCard(fresh("c", "earlier"), new Date(times.later)),
+    ];
+    const orders = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
+    for (const order of orders) {
+      const merged = order.map((index) => copies[index]!).reduce(mergeCard);
+      expect(merged).toEqual({ ...copies[2], fsrs: copies[0]!.fsrs });
+      for (const copy of copies) expect(mergeCard(merged, copy)).toEqual(merged);
+    }
+  });
+
   it("compares instants, not strings", () => {
-    const incoming = { ...deleteCard(reviewed("b", "earlier", "reviewed", "reviewEarly"), new Date(times.later)), updatedAt: "2026-01-04T00:00:00Z" };
-    expect(mergeCard(reviewed("a", "later", "reviewed", "reviewLate"), incoming)).toBe(incoming);
+    const incoming = { ...deleteCard(reviewed("b", "earlier", "reviewed", "reviewLate"), new Date(times.later)), updatedAt: "2026-01-04T00:00:00Z" };
+    expect(mergeCard(reviewed("a", "later", "reviewed", "reviewEarly"), incoming)).toBe(incoming);
   });
 });
