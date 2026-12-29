@@ -51,11 +51,11 @@
       "want": { "front": "a", "updatedAt": "later", "history": "reviewed", "lastReview": "reviewLate" }
     },
     {
-      "name": "equal tombstones: stored kept",
+      "name": "equal tombstones: stored kept, with the longer history",
       "symmetric": false,
       "stored": { "front": "a", "updatedAt": "later", "history": "reviewed", "lastReview": "reviewLate", "deletedAt": "later" },
       "incoming": { "front": "b", "updatedAt": "later", "history": "reviewedMore", "lastReview": "reviewEarly", "deletedAt": "later" },
-      "want": { "front": "a", "updatedAt": "later", "history": "reviewed", "lastReview": "reviewLate", "deletedAt": "later" }
+      "want": { "front": "a", "updatedAt": "later", "history": "reviewedMore", "lastReview": "reviewEarly", "deletedAt": "later" }
     },
     {
       "name": "newer fresh save over reviewed history keeps the history",
@@ -79,11 +79,32 @@
       "want": { "front": "a", "updatedAt": "later", "history": "reviewed", "lastReview": "reviewLate" }
     },
     {
-      "name": "reviewed beats reviewed by time",
+      "name": "newer copy with fewer reviews keeps the longer history",
       "symmetric": true,
       "stored": { "front": "a", "updatedAt": "earlier", "history": "reviewedMore", "lastReview": "reviewLate" },
       "incoming": { "front": "b", "updatedAt": "later", "history": "reviewed", "lastReview": "reviewEarly" },
-      "want": { "front": "b", "updatedAt": "later", "history": "reviewed", "lastReview": "reviewEarly" }
+      "want": { "front": "b", "updatedAt": "later", "history": "reviewedMore", "lastReview": "reviewLate" }
+    },
+    {
+      "name": "longer history wins over a later last review",
+      "symmetric": true,
+      "stored": { "front": "a", "updatedAt": "earlier", "history": "reviewedMore", "lastReview": "reviewEarly" },
+      "incoming": { "front": "b", "updatedAt": "later", "history": "reviewed", "lastReview": "reviewLate" },
+      "want": { "front": "b", "updatedAt": "later", "history": "reviewedMore", "lastReview": "reviewEarly" }
+    },
+    {
+      "name": "equally long histories: the later last review wins",
+      "symmetric": true,
+      "stored": { "front": "a", "updatedAt": "earlier", "history": "reviewed", "lastReview": "reviewLate" },
+      "incoming": { "front": "b", "updatedAt": "later", "history": "reviewed", "lastReview": "reviewEarly" },
+      "want": { "front": "b", "updatedAt": "later", "history": "reviewed", "lastReview": "reviewLate" }
+    },
+    {
+      "name": "newer tombstone with fewer reviews: removed, longer history kept",
+      "symmetric": true,
+      "stored": { "front": "a", "updatedAt": "earlier", "history": "reviewedMore", "lastReview": "reviewLate" },
+      "incoming": { "front": "b", "updatedAt": "later", "history": "reviewed", "lastReview": "reviewEarly", "deletedAt": "later" },
+      "want": { "front": "b", "updatedAt": "later", "history": "reviewedMore", "lastReview": "reviewLate", "deletedAt": "later" }
     },
     {
       "name": "tombstone with history + newer fresh save: live, history kept",

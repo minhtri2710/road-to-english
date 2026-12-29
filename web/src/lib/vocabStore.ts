@@ -47,31 +47,35 @@ export function plainCard(stored: StoredCard): VocabCard {
   return card;
 }
 
-// Writes `next` only while the stored copy is still exactly `expected`, in one transaction.
-async function replaceIfUnchanged(expected: VocabCard, next: VocabCard): Promise<boolean> {
+// Writes the next version of the stored copy only while `unchanged` holds for it, in one transaction.
+async function replaceIf(id: string, unchanged: (stored: VocabCard) => boolean, next: (stored: VocabCard) => VocabCard): Promise<boolean> {
   return withDb(async (db) => {
     const tx = db.transaction("cards", "readwrite");
-    const stored = await tx.store.get(expected.id);
-    const unchanged = stored !== undefined && sameVersion(stored, expected);
-    if (unchanged) {
-      await tx.store.put({ ...next, dirty: true });
+    const stored = await tx.store.get(id);
+    const replaced = stored !== undefined && unchanged(stored);
+    if (replaced) {
+      await tx.store.put({ ...next(stored), dirty: true });
     }
     await tx.done;
-    if (unchanged) {
+    if (replaced) {
       notifyLocalMutation();
     }
-    return unchanged;
+    return replaced;
   });
 }
 
-// Undo: restores the card only while the stored copy is still exactly this tombstone.
+// Undo: restores the card only while the stored copy is still this tombstone. A sync may have given it a longer history, which stays.
 export function restoreTombstone(tombstone: VocabCard, now: Date): Promise<boolean> {
-  return replaceIfUnchanged(tombstone, restoreCard(tombstone, now));
+  return replaceIf(
+    tombstone.id,
+    (stored) => stored.updatedAt === tombstone.updatedAt && stored.deletedAt === tombstone.deletedAt,
+    (stored) => restoreCard(stored, now),
+  );
 }
 
 // Rating: writes the review only while the stored copy is still the card that was rated.
 export function saveReview(card: VocabCard, rating: Grade, now: Date): Promise<boolean> {
-  return replaceIfUnchanged(card, reviewCard(card, rating, now));
+  return replaceIf(card.id, (stored) => sameVersion(stored, card), () => reviewCard(card, rating, now));
 }
 
 export async function getAllCards(): Promise<VocabCard[]> {

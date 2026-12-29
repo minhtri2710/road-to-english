@@ -371,15 +371,22 @@ func syncEpoch(ctx context.Context, tx *db.DB, userID string) (string, error) {
 }
 
 // ponytail: LWW on device wall-clock updatedAt, so clock skew between devices can pick the wrong write; upgrade = server-assigned per-card version.
-// History-preserving LWW, the rule web mergeCard implements: the newer updatedAt wins, and at equal time a tombstone beats a live card.
-// The winner is kept whole, except that a winner with fsrs.reps 0 takes the other copy's fsrs when that copy has reps > 0,
-// so a fresh save never wipes review history. The upsert therefore also updates when the incoming card loses but carries that history.
+// The rule web mergeCard implements: the newer updatedAt wins, and at equal time a tombstone beats a live card. The winner is kept
+// whole, except its fsrs, which comes from the copy with more reviews (reps only ever grows), or with the later last review when both
+// have as many, so a device that knows less history never wipes it. The upsert therefore also updates when the incoming card loses
+// but carries that history.
+// ponytail: reviews made apart on two devices don't add up, and the shorter history's are dropped; upgrade = sync a review log.
 const incomingWins = `(EXCLUDED.updated_at > cards.updated_at
 	OR (EXCLUDED.updated_at = cards.updated_at AND EXCLUDED.deleted_at IS NOT NULL AND cards.deleted_at IS NULL))`
 
+const (
+	incomingHistory = `((EXCLUDED.fsrs->>'reps')::numeric, COALESCE((EXCLUDED.fsrs->>'last_review')::timestamptz, '-infinity'))`
+	storedHistory   = `((cards.fsrs->>'reps')::numeric, COALESCE((cards.fsrs->>'last_review')::timestamptz, '-infinity'))`
+)
+
 // The client only sends locally changed cards, so every request card upserts: the server's row is
 // authoritative for anything the client did not touch.
-var syncCardSQL = strings.ReplaceAll(`
+var syncCardSQL = strings.NewReplacer("{wins}", incomingWins, "{incoming}", incomingHistory, "{stored}", storedHistory).Replace(`
 	INSERT INTO cards (user_id, id, front, back, lesson_id, sentence_id, word, fsrs, updated_at, deleted_at)
 	SELECT $1::uuid, id, front, back, lesson_id, sentence_id, word, fsrs::json, updated_at::timestamptz, deleted_at::timestamptz
 	FROM unnest($2::text[], $3::text[], $4::text[], $5::text[], $6::text[], $7::text[], $8::text[], $9::text[], $10::text[])
@@ -392,16 +399,15 @@ var syncCardSQL = strings.ReplaceAll(`
 		sentence_id = CASE WHEN {wins} THEN EXCLUDED.sentence_id ELSE cards.sentence_id END,
 		word = CASE WHEN {wins} THEN EXCLUDED.word ELSE cards.word END,
 		fsrs = CASE
-			WHEN (cards.fsrs->>'reps')::numeric > 0 AND (EXCLUDED.fsrs->>'reps')::numeric = 0 THEN cards.fsrs
-			WHEN (EXCLUDED.fsrs->>'reps')::numeric > 0 AND (cards.fsrs->>'reps')::numeric = 0 THEN EXCLUDED.fsrs
+			WHEN {incoming} > {stored} THEN EXCLUDED.fsrs
+			WHEN {stored} > {incoming} THEN cards.fsrs
 			WHEN {wins} THEN EXCLUDED.fsrs
 			ELSE cards.fsrs
 		END,
 		updated_at = CASE WHEN {wins} THEN EXCLUDED.updated_at ELSE cards.updated_at END,
 		deleted_at = CASE WHEN {wins} THEN EXCLUDED.deleted_at ELSE cards.deleted_at END
-	WHERE {wins}
-		OR ((EXCLUDED.fsrs->>'reps')::numeric > 0 AND (cards.fsrs->>'reps')::numeric = 0)
-`, "{wins}", incomingWins)
+	WHERE {wins} OR {incoming} > {stored}
+`)
 
 const syncPracticeDaySQL = `
 	INSERT INTO practice_days (user_id, date)

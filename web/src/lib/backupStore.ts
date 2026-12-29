@@ -86,7 +86,7 @@ export async function claimOwner(ownerId: string): Promise<boolean> {
 
 // Applies a 200 for the request that sent `sent`, in one transaction, and returns whether a follow-up sync is
 // needed: the epoch mismatched, or an unsent local Learn change collided with a server row at the same instant.
-// Same epoch: a card whose stored copy is still the version sent is settled; it is stored clean when the reply has it and
+// Same epoch: a card whose stored copy is still the version sent is settled; it is stored clean when the reply has it (unless its history is longer than the reply's) and
 // deleted when the reply does not (the server purged it or never had it). A card changed during the request stays dirty.
 // Mismatch (the server lost its copy): nothing is deleted and every card is marked dirty, so a follow-up sync re-pushes it.
 // Every write is decided before the first one is queued, so a reply the store cannot represent leaves the whole
@@ -149,7 +149,8 @@ export async function mergeInto(data: SyncReply, sent: Pick<SyncSnapshot, "cards
         // Settled cards take the server's canonical copy; an unsettled local change still merges local-first.
         const merged = remote ? (settled ? mergeCard(remote, local) : mergeCard(local, remote)) : local;
         if (remote || !settled) {
-          writes.push(cards.put({ ...merged, dirty: !settled }));
+          // A longer history than the server's stays dirty, so the next sync pushes it.
+          writes.push(cards.put({ ...merged, dirty: !settled || (remote !== undefined && merged.fsrs !== remote.fsrs) }));
         } else {
           writes.push(cards.delete(local.id));
         }

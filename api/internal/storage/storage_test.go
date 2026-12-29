@@ -34,9 +34,13 @@ func newTestRepo(t *testing.T) *Repository {
 	return repo
 }
 
-// fsrs returns a complete FSRS object the sync contract accepts.
+// fsrs returns a complete FSRS object the sync contract accepts; a reviewed one was last reviewed at due.
 func fsrs(due string, reps int) []byte {
-	return []byte(`{"due":"` + due + `","stability":0,"difficulty":0,"elapsed_days":0,"scheduled_days":0,"learning_steps":0,"reps":` + strconv.Itoa(reps) + `,"lapses":0,"state":0}`)
+	lastReview := ""
+	if reps > 0 {
+		lastReview = `,"last_review":"` + due + `"`
+	}
+	return []byte(`{"due":"` + due + `","stability":0,"difficulty":0,"elapsed_days":0,"scheduled_days":0,"learning_steps":0,"reps":` + strconv.Itoa(reps) + `,"lapses":0,"state":0` + lastReview + `}`)
 }
 
 func createTestUser(t *testing.T, repo *Repository, email string) User {
@@ -481,8 +485,8 @@ func loadMergeRuleCases(t *testing.T) []mergeRuleCaseFixture {
 	if fixture.Comment == "" {
 		t.Fatal("shared merge-rule vectors are missing their comment")
 	}
-	if len(fixture.Cases) != 13 {
-		t.Fatalf("loaded %d shared merge-rule rows, want 13", len(fixture.Cases))
+	if len(fixture.Cases) != 16 {
+		t.Fatalf("loaded %d shared merge-rule rows, want 16", len(fixture.Cases))
 	}
 	names := make(map[string]bool, len(fixture.Cases))
 	validateCard := func(row, field string, card mergeRuleCardFixture) {
@@ -578,6 +582,34 @@ func TestCardUpsertMergeRule(t *testing.T) {
 				run(t, incoming, stored, want)
 			})
 		}
+	}
+}
+
+// Three devices' copies synced in any order end in one state, and syncing them again changes nothing.
+func TestCardUpsertMergeOrder(t *testing.T) {
+	base := inWindow()
+	copyOf := func(front string, hoursAgo time.Duration, history []byte) Card {
+		card := testCard("lesson-1:sentence-1", "lesson-1", "sentence-1", front, "card", history)
+		card.UpdatedAt = base.Add(-hoursAgo * time.Hour).Format(time.RFC3339)
+		return card
+	}
+	a := copyOf("a", 72, fsrs("2026-01-03T00:00:00Z", 3))
+	b := copyOf("b", 48, fsrs("2026-01-01T00:00:00Z", 3))
+	c := copyOf("c", 24, fsrs("2026-01-01T00:00:00Z", 0))
+	c = tombstone(c, c.UpdatedAt)
+	want := c
+	want.Fsrs = a.Fsrs
+	for _, order := range [][]Card{{a, b, c}, {a, c, b}, {b, a, c}, {b, c, a}, {c, a, b}, {c, b, a}} {
+		t.Run(order[0].Front+order[1].Front+order[2].Front, func(t *testing.T) {
+			repo := newTestRepo(t)
+			user := createTestUser(t, repo, "order@example.com")
+			for i, card := range slices.Concat(order, order) {
+				got := syncState(t, repo, user.ID, oneCardState(card))
+				if i >= 2 && !reflect.DeepEqual(got.Cards, []Card{want}) {
+					t.Fatalf("cards after push %d = %#v, want %#v", i+1, got.Cards, []Card{want})
+				}
+			}
+		})
 	}
 }
 

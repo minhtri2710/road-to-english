@@ -6,7 +6,7 @@ import { claimOwner, readSyncSnapshot, exportBackupData, mergeInto, replaceAll }
 import { withDb } from "./db";
 import { applyLearnChange, onLearnProgressChanged } from "./learnProgress";
 import { markLessonComplete, recordPractice } from "./progressStore";
-import { deleteCard } from "./vocab";
+import { Rating, reviewCard, deleteCard } from "./vocab";
 import { dueCards, getAllCards, putCard } from "./vocabStore";
 import { listUserLessons, putUserLesson } from "./userLessons";
 import { card, userLesson } from "../test/fixtures";
@@ -159,6 +159,22 @@ describe("backup store", () => {
     expect(await mergeInto(reply, sent)).toBe(false);
     expect(await getAllCards()).toEqual([remote]);
     expect((await readSyncSnapshot()).cards.every((stored) => !stored.dirty)).toBe(true);
+  });
+
+  it("pushes a longer review history than the server's again", async () => {
+    let local = card("history", now);
+    for (const day of [1, 2, 3]) local = reviewCard(local, Rating.Good, new Date(now.getTime() + day * 86_400_000));
+    const reply = (remote: typeof local) => ({ cards: [remote], practiceDays: [], lessonCompletion: [], learnProgress: [], syncEpoch: SYNC_EPOCH });
+    await mergeInto(reply(local), await readSyncSnapshot());
+    expect((await readSyncSnapshot()).cards[0]?.dirty).toBe(false);
+
+    const newer = card("history", new Date(now.getTime() + 9 * 86_400_000));
+    await mergeInto(reply(newer), await readSyncSnapshot());
+    const [kept] = (await readSyncSnapshot()).cards;
+    expect(kept).toMatchObject({ updatedAt: newer.updatedAt, dirty: true, fsrs: { reps: 3 } });
+
+    await mergeInto(reply({ ...newer, fsrs: local.fsrs }), await readSyncSnapshot());
+    expect((await readSyncSnapshot()).cards[0]?.dirty).toBe(false);
   });
 
   it("merges sync state without touching user lessons", async () => {

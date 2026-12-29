@@ -60,13 +60,13 @@ describe("vocabulary store", () => {
       expect(await getAllCards()).toEqual([merged]);
     });
 
-    it("rejects restoring a tombstone whose fsrs changed", async () => {
+    it("restores a tombstone that took a longer history in a sync, and keeps that history", async () => {
       const tombstone = deleteCard(newCard("sentence-1", new Date("2026-01-04T00:00:00.000Z")), new Date("2026-01-04T01:00:00.000Z"));
       await putCard(tombstone);
       await putCard({ ...tombstone, fsrs: history().fsrs });
 
-      expect(await restoreTombstone(tombstone, new Date("2026-01-05T00:00:00.000Z"))).toBe(false);
-      expect((await getAllCards())[0]).toMatchObject({ deletedAt: tombstone.deletedAt, fsrs: { reps: 3 } });
+      expect(await restoreTombstone(tombstone, new Date("2026-01-05T00:00:00.000Z"))).toBe(true);
+      expect((await getAllCards())[0]).toMatchObject({ deletedAt: null, fsrs: { reps: 3 } });
     });
   });
 });
