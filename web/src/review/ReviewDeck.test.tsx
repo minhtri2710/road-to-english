@@ -117,6 +117,33 @@ describe("ReviewDeck", () => {
     expect(container.textContent).toContain("0 due");
   });
 
+  it("keeps the open card at midnight, when the new day's cards join the deck", async () => {
+    vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"], now: new Date(2026, 0, 5, 23, 59, 30) });
+    try {
+      for (let count = 0; count < vocab.NEW_CARDS_PER_DAY; count += 1) {
+        await recordPractice(todayKey(new Date()), { newCard: true });
+      }
+      const make = (front: string, due: number) =>
+        createCard({ front, back: `${front} back`, source: { lessonId: "l", sentenceId: front, word: "" } }, new Date(due));
+      await putCard(make("tomorrow's", Date.now() - 120_000));
+      const open = make("open", Date.now() - 60_000);
+      await putCard({ ...open, fsrs: { ...open.fsrs, state: State.Learning } });
+      const { container } = await renderApp();
+      await click(container, "Review");
+      await waitForCondition(() => buttonsNamed(container, "Show answer").length === 1);
+      await click(container, "Show answer");
+      expect(container.textContent).toContain("open back");
+      await harnessAct(async () => {
+        vi.advanceTimersByTime(60_000);
+      });
+      expect(container.textContent).toContain("open back");
+      await rate(container, "Good");
+      await waitForCondition(settledOn(container, "tomorrow's"));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("shows each grade's next interval, named after the grade word, with its key hint", async () => {
     const { container } = await openReview("one");
     expect(kbdKeys(buttonsNamed(container, "Show answer")[0])).toEqual(["SPACE"]);

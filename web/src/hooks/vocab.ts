@@ -73,6 +73,12 @@ export function useVocabDeck() {
     };
   }, [refresh]);
 
+  // An app left open keeps its countdown and due cards current, and re-renders past midnight.
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
   const due = useMemo(() => dueCards(cards, now), [cards, now]);
   // Earliest future due among live cards, when within the window.
   const nextDueTime = useMemo(() => {

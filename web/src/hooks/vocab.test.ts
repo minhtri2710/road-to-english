@@ -22,7 +22,38 @@ afterEach(() => {
   vi.mocked(getAllCards).mockReset();
 });
 
+function DueProbe() {
+  const deck = useVocabDeck();
+  return createElement("output", null, `${deck.due.length} due, next in ${deck.nextDueInMinutes}`);
+}
+
 describe("useVocabDeck", () => {
+  it("keeps its clock moving while nothing else happens", async () => {
+    vi.useFakeTimers({ now: new Date("2026-01-01T00:00:00Z") });
+    const container = document.createElement("div");
+    const root = createRoot(container);
+    try {
+      vi.mocked(getAllCards).mockResolvedValue([card("soon", new Date("2026-01-01T00:10:00Z")), card("later", new Date("2026-01-01T01:30:00Z"))]);
+      await harnessAct(async () => {
+        root.render(createElement(DueProbe));
+      });
+      expect(container.textContent).toBe("0 due, next in 10");
+      await harnessAct(async () => {
+        await vi.advanceTimersByTimeAsync(8 * 60_000);
+      });
+      expect(container.textContent).toBe("0 due, next in 2");
+      await harnessAct(async () => {
+        await vi.advanceTimersByTimeAsync(3 * 60 * 60_000);
+      });
+      expect(container.textContent).toBe("2 due, next in null");
+    } finally {
+      await harnessAct(async () => {
+        root.unmount();
+      });
+      vi.useRealTimers();
+    }
+  });
+
   it("keeps the loaded cards on screen while a later refresh runs", async () => {
     vi.mocked(getAllCards).mockResolvedValue([card("first")]);
     const container = document.createElement("div");

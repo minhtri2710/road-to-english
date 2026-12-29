@@ -242,6 +242,8 @@ function EmptyDeckArt() {
   );
 }
 
+const turnOf = (card: VocabCard) => `${card.id}@${card.updatedAt}`;
+
 export function ReviewDeck({
   due,
   hiddenNew,
@@ -277,8 +279,11 @@ export function ReviewDeck({
   const [focusTarget, setFocusTarget] = useState<"answer" | "prompt" | null>(null);
   const answerRef = useRef<HTMLElement>(null);
   const promptRef = useRef<HTMLElement>(null);
-  const card = due[0];
-  const cardTurn = card ? `${card.id}@${card.updatedAt}` : null;
+  // The card on screen stays until it is rated or changes, also when an earlier one joins the deck.
+  const [openTurn, setOpenTurn] = useState<string | null>(null);
+  const card = due.find((candidate) => turnOf(candidate) === openTurn) ?? due[0];
+  const cardTurn = card ? turnOf(card) : null;
+  useEffect(() => setOpenTurn(cardTurn), [cardTurn]);
   const showAnswer = cardTurn !== null && revealedFor === cardTurn;
   const split = card?.fsrs.state === State.Review ? splitCardBack(card) : null;
   const production = split?.vi ? split : null;
