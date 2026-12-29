@@ -555,8 +555,8 @@ export function LessonDetail({
           <VStack gap={1}>
             <div className={stylex.props(styles.player).className}>
               <div ref={video.containerRef} className={stylex.props(styles.video).className} />
-              {/* Hidden text stays hidden in the caption too, as does the lesson's text in Listen first. */}
-              {clipSentence && showTranscript && !hiddenText.has(clipSentence.id) && (mode !== "listen" || listenRevealed) && (
+              {/* Hidden text stays hidden in the caption too, as do the lesson's text in Listen first and the answer to type. */}
+              {clipSentence && showTranscript && !hiddenText.has(clipSentence.id) && (mode === "shadow" || (mode === "listen" && listenRevealed)) && (
                 <div data-testid="video-caption" className={stylex.props(styles.caption).className}>
                   <p lang="en" className={stylex.props(styles.captionEn).className}>{clipSentence.text}</p>
                   {showVietnamese && clipSentence.vi && (
