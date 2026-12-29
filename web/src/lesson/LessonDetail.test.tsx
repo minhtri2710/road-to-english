@@ -437,6 +437,18 @@ describe("LessonDetail", () => {
       expect(FakePlayer.instances).toHaveLength(1);
     });
 
+    it("never captions the answer in the dictation and fill-the-blank modes", async () => {
+      const { view } = await openVideoLesson();
+      const caption = () => view.container.querySelector('[data-testid="video-caption"]')?.textContent;
+      await click(view.container, "Play clip");
+      expect(caption()).toBe("I like green tea.");
+      for (const mode of ["Dictation", "Fill the blank"]) {
+        await click(view.container, mode);
+        await click(view.container, "Play clip");
+        expect(caption()).toBeUndefined();
+      }
+    });
+
     it("creates no player and injects no script for a plain lesson", async () => {
       const view = await renderLibrary();
       await click(view.container, "Manage");
