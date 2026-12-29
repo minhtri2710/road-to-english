@@ -3,7 +3,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isMastered, onRecallChange } from "../lib/recall";
 import {
   createCard,
-  deleteCard,
   type Grade,
   type NewCard,
   type VocabCard,
@@ -11,7 +10,7 @@ import {
 import {
   dueCards,
   getAllCards,
-  putCard,
+  removeStored,
   restoreTombstone,
   saveCard,
   saveReview,
@@ -135,8 +134,7 @@ export function useVocabDeck() {
       if (!card) {
         throw new Error(`No saved card ${id}`);
       }
-      const tombstone = deleteCard(card, new Date());
-      await putCard(tombstone);
+      const tombstone = await removeStored(card, new Date());
       await refresh();
       return tombstone;
     },
