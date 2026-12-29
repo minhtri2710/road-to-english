@@ -80,6 +80,7 @@ interface SentenceCardProps {
   recall: (sentence: Sentence, recalled: boolean) => void;
   bankWords: string[] | undefined;
   savedCardIds: Set<string>;
+  removedCardIds: Set<string>;
   addCard: (input: NewCard) => Promise<void>;
   removeCard: (id: string) => Promise<VocabCard>;
   undoRemove: (tombstone: VocabCard) => Promise<boolean>;
@@ -113,6 +114,7 @@ export function SentenceCard({
   recall,
   bankWords,
   savedCardIds,
+  removedCardIds,
   addCard,
   removeCard,
   undoRemove,
@@ -259,6 +261,7 @@ export function SentenceCard({
               speed={Number(speed)}
               voice={voice}
               pronunciationCheck={pronunciationCheck}
+              removed={removedCardIds.has(cardId(sentenceCard(data.id, sentence).source))}
               recall={(recalled) => recall(sentence, recalled)}
               stopMedia={stopMedia}
             />

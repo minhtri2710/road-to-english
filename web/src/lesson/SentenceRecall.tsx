@@ -45,6 +45,7 @@ export function SentenceRecall({
   speed,
   voice,
   pronunciationCheck,
+  removed,
   recall,
   stopMedia,
 }: {
@@ -56,6 +57,8 @@ export function SentenceRecall({
   speed: number;
   voice: number;
   pronunciationCheck: boolean;
+  // The learner removed this sentence's card, which a recall doesn't bring back.
+  removed: boolean;
   // Called once per attempt round, and not at all for a round the learner leaves unjudged.
   recall: (recalled: boolean) => void;
   stopMedia: StopMedia;
@@ -238,7 +241,11 @@ export function SentenceRecall({
                 <Status>
                   {result.recalled !== null && (
                     <Text as="p" type="supporting">
-                      {result.recalled ? t("Counted as recalled.") : t("It will come back in review.")}
+                      {result.recalled
+                        ? t("Counted as recalled.")
+                        : removed
+                          ? t("You removed this sentence from review, so it won't come back.")
+                          : t("It will come back in review.")}
                     </Text>
                   )}
                 </Status>
