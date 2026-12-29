@@ -1,5 +1,8 @@
+import { readFileSync } from "node:fs";
+
 import { describe, expect, it } from "vitest";
 
+import type { Lesson } from "../api/lessons";
 import { blankFor, blankMatches, diffWords, endingHints, hintFor, wordBank } from "./dictation";
 
 describe("normalization", () => {
@@ -155,6 +158,14 @@ describe("blankMatches", () => {
   it("accepts a typed apostrophe for an apostrophe answer", () => {
     expect(blankMatches("What's", blankFor("What's up?").answer)).toBe(true);
   });
+});
+
+it("has no check-out compound in the library, which is often written checkout", () => {
+  const lessons: Lesson[] = JSON.parse(readFileSync(`${import.meta.dirname}/../../../api/internal/library/seed.json`, "utf8"));
+  for (const { id, text } of lessons.flatMap((lesson) => lesson.sentences)) {
+    const heard = text.replace(/check-(in|out)/gi, "check$1");
+    expect(diffWords(heard, text).every((d) => d.kind === "correct"), id).toBe(true);
+  }
 });
 
 describe("number equivalence", () => {
