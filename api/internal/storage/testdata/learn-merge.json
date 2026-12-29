@@ -1,0 +1,181 @@
+{
+  "_comment": "Shared Learn progress merge vectors loaded by TestLearnProgressMerge and web/src/lib/learnProgress.test.ts. The rows merge to want in any order; a row without passedAt comes from an app that predates it.",
+  "cases": [
+    {
+      "name": "sentences passed apart on two devices add up",
+      "rows": [
+        {
+          "passed": ["s1", "s2"],
+          "skipsUsed": 1,
+          "updatedAt": "2026-09-22T10:02:00Z",
+          "passedAt": ["2026-09-22T10:01:00Z", "2026-09-22T10:02:00Z"],
+          "resetAt": null
+        },
+        {
+          "passed": ["s3"],
+          "skipsUsed": 0,
+          "updatedAt": "2026-09-22T10:04:00Z",
+          "passedAt": ["2026-09-22T10:04:00Z"],
+          "resetAt": null
+        }
+      ],
+      "want": {
+        "passed": ["s1", "s2", "s3"],
+        "skipsUsed": 1,
+        "updatedAt": "2026-09-22T10:04:00Z",
+        "passedAt": ["2026-09-22T10:01:00Z", "2026-09-22T10:02:00Z", "2026-09-22T10:04:00Z"],
+        "resetAt": null
+      }
+    },
+    {
+      "name": "a Start over clears what was passed before it, and keeps what another device passed after it",
+      "rows": [
+        {
+          "passed": ["s1", "s2"],
+          "skipsUsed": 2,
+          "updatedAt": "2026-09-22T10:02:00Z",
+          "passedAt": ["2026-09-22T10:01:00Z", "2026-09-22T10:02:00Z"],
+          "resetAt": null
+        },
+        {
+          "passed": [],
+          "skipsUsed": 0,
+          "updatedAt": "2026-09-22T10:05:00Z",
+          "passedAt": [],
+          "resetAt": "2026-09-22T10:05:00Z"
+        },
+        {
+          "passed": ["s1", "s4"],
+          "skipsUsed": 1,
+          "updatedAt": "2026-09-22T10:07:00Z",
+          "passedAt": ["2026-09-22T10:03:00Z", "2026-09-22T10:07:00Z"],
+          "resetAt": null
+        }
+      ],
+      "want": {
+        "passed": ["s4"],
+        "skipsUsed": 0,
+        "updatedAt": "2026-09-22T10:07:00Z",
+        "passedAt": ["2026-09-22T10:07:00Z"],
+        "resetAt": "2026-09-22T10:05:00Z"
+      }
+    },
+    {
+      "name": "a sentence passed again after a Start over stays",
+      "rows": [
+        {
+          "passed": ["s1"],
+          "skipsUsed": 1,
+          "updatedAt": "2026-09-22T10:03:00Z",
+          "passedAt": ["2026-09-22T10:03:00Z"],
+          "resetAt": null
+        },
+        {
+          "passed": ["s1"],
+          "skipsUsed": 0,
+          "updatedAt": "2026-09-22T10:06:00Z",
+          "passedAt": ["2026-09-22T10:06:00Z"],
+          "resetAt": "2026-09-22T10:05:00Z"
+        },
+        {
+          "passed": ["s2"],
+          "skipsUsed": 0,
+          "updatedAt": "2026-09-22T10:04:00Z",
+          "passedAt": ["2026-09-22T10:04:00Z"],
+          "resetAt": null
+        }
+      ],
+      "want": {
+        "passed": ["s1"],
+        "skipsUsed": 0,
+        "updatedAt": "2026-09-22T10:06:00Z",
+        "passedAt": ["2026-09-22T10:06:00Z"],
+        "resetAt": "2026-09-22T10:05:00Z"
+      }
+    },
+    {
+      "name": "the later of two Start overs wins",
+      "rows": [
+        {
+          "passed": ["s1"],
+          "skipsUsed": 1,
+          "updatedAt": "2026-09-22T10:04:00Z",
+          "passedAt": ["2026-09-22T10:04:00Z"],
+          "resetAt": "2026-09-22T10:03:00Z"
+        },
+        {
+          "passed": ["s2"],
+          "skipsUsed": 0,
+          "updatedAt": "2026-09-22T10:07:00Z",
+          "passedAt": ["2026-09-22T10:07:00Z"],
+          "resetAt": "2026-09-22T10:06:00Z"
+        },
+        {
+          "passed": ["s3"],
+          "skipsUsed": 3,
+          "updatedAt": "2026-09-22T10:08:00Z",
+          "passedAt": ["2026-09-22T10:08:00Z"],
+          "resetAt": "2026-09-22T10:03:00Z"
+        }
+      ],
+      "want": {
+        "passed": ["s2", "s3"],
+        "skipsUsed": 0,
+        "updatedAt": "2026-09-22T10:08:00Z",
+        "passedAt": ["2026-09-22T10:07:00Z", "2026-09-22T10:08:00Z"],
+        "resetAt": "2026-09-22T10:06:00Z"
+      }
+    },
+    {
+      "name": "an older app's rows add up, each sentence at its row's time",
+      "rows": [
+        {
+          "passed": ["s1", "s2"],
+          "skipsUsed": 1,
+          "updatedAt": "2026-09-22T10:02:00Z"
+        },
+        {
+          "passed": ["s3"],
+          "skipsUsed": 0,
+          "updatedAt": "2026-09-22T10:04:00Z"
+        }
+      ],
+      "want": {
+        "passed": ["s1", "s2", "s3"],
+        "skipsUsed": 1,
+        "updatedAt": "2026-09-22T10:04:00Z",
+        "passedAt": ["2026-09-22T10:02:00Z", "2026-09-22T10:02:00Z", "2026-09-22T10:04:00Z"],
+        "resetAt": null
+      }
+    },
+    {
+      "name": "an older app's empty row is a Start over",
+      "rows": [
+        {
+          "passed": ["s1", "s2"],
+          "skipsUsed": 1,
+          "updatedAt": "2026-09-22T10:02:00Z",
+          "passedAt": ["2026-09-22T10:01:00Z", "2026-09-22T10:02:00Z"],
+          "resetAt": null
+        },
+        {
+          "passed": [],
+          "skipsUsed": 0,
+          "updatedAt": "2026-09-22T10:05:00Z"
+        },
+        {
+          "passed": ["s3"],
+          "skipsUsed": 0,
+          "updatedAt": "2026-09-22T10:07:00Z"
+        }
+      ],
+      "want": {
+        "passed": ["s3"],
+        "skipsUsed": 0,
+        "updatedAt": "2026-09-22T10:07:00Z",
+        "passedAt": ["2026-09-22T10:07:00Z"],
+        "resetAt": "2026-09-22T10:05:00Z"
+      }
+    }
+  ]
+}

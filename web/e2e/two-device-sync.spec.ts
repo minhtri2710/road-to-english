@@ -29,6 +29,47 @@ async function cardFromSync(response: Response, id: string): Promise<SyncCard> {
   return card!;
 }
 
+test("Learn progress from two devices adds up, and Start over clears both", async ({ page, secondDevice }) => {
+  const other = secondDevice.page;
+  const email = uniqueEmail();
+  const openLearn = async (device: import("@playwright/test").Page) => {
+    await device.addInitScript(() => {
+      localStorage.setItem("road-to-english.learnMode", "on");
+      localStorage.setItem("road-to-english.pronunciationCheck", "on");
+    });
+    await openLibraryLesson(device, LESSON);
+    await device.getByRole("button", { name: "Display" }).click();
+    await device.getByRole("menuitemcheckbox", { name: "One at a time" }).click();
+    await device.keyboard.press("Escape");
+  };
+  const unlocked = (device: import("@playwright/test").Page, count: number, skips: number) =>
+    expect(device.getByText(`Unlocked ${count} of 9 sentences · ${skips} of 3 skips left.`)).toBeVisible();
+
+  // Signed out, each device unlocks on its own: the first two sentences here, only the first there, later.
+  await openLearn(page);
+  await page.getByRole("button", { name: "Skip (3 of 3 left)" }).click();
+  await page.getByRole("button", { name: "Skip (2 of 3 left)" }).click();
+  await unlocked(page, 2, 1);
+  await openLearn(other);
+  await other.getByRole("button", { name: "Skip (3 of 3 left)" }).click();
+  await unlocked(other, 1, 2);
+
+  await submitAccount(page, "Create account", email, ACCOUNT_PASSWORD);
+  await expect(page.getByText("Synced just now")).toBeVisible();
+  await submitAccount(other, "Sign in", email, ACCOUNT_PASSWORD);
+  await unlocked(other, 2, 1);
+
+  other.once("dialog", (dialog) => void dialog.accept());
+  const resetSync = nextSync(other);
+  await other.getByRole("button", { name: "Start over" }).click();
+  expect((await resetSync).status()).toBe(200);
+  await unlocked(other, 0, 3);
+  const pull = nextSync(page);
+  await openLearn(page);
+  await pull;
+  await unlocked(page, 0, 3);
+});
+
 test("cards, ratings, removals and undo sync between two devices", async ({ page, secondDevice }) => {
   const email = uniqueEmail();
   await page.goto("/");
