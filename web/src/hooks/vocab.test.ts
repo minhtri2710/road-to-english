@@ -2,8 +2,8 @@ import { createElement, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { VocabCard } from "../lib/vocab";
-import { getAllCards } from "../lib/vocabStore";
+import { Rating, type VocabCard } from "../lib/vocab";
+import { getAllCards, putCard, saveReview } from "../lib/vocabStore";
 import { useVocabDeck } from "./vocab";
 import { harnessAct } from "../test/app";
 import { card } from "../test/fixtures";
@@ -13,8 +13,11 @@ vi.mock("../lib/vocabStore", async (importOriginal) => ({
   getAllCards: vi.fn(),
 }));
 
+let current: ReturnType<typeof useVocabDeck>;
+
 function Probe() {
   const deck = useVocabDeck();
+  current = deck;
   return createElement("output", null, deck.loading ? "loading" : [...deck.savedCardIds].join(","));
 }
 
@@ -36,6 +39,23 @@ describe("useVocabDeck", () => {
       window.dispatchEvent(new Event("focus"));
     });
     expect(container.textContent).toBe("lesson-1:first");
+    await harnessAct(async () => {
+      root.unmount();
+    });
+  });
+
+  it("keeps a review saved in another tab when a card is removed from a stale deck", async () => {
+    const loaded = card("stale-tab");
+    await putCard(loaded);
+    vi.mocked(getAllCards).mockResolvedValue([loaded]);
+    const root = createRoot(document.createElement("div"));
+    await harnessAct(async () => {
+      root.render(createElement(Probe));
+    });
+    expect(await saveReview(loaded, Rating.Good, new Date("2026-01-02T00:00:00Z"))).toBe(true);
+    await harnessAct(async () => {
+      expect((await current.removeCard(loaded.id)).fsrs.reps).toBe(1);
+    });
     await harnessAct(async () => {
       root.unmount();
     });

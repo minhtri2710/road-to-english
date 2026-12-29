@@ -6,7 +6,7 @@ import { withDb } from "./db";
 import type { VocabCard } from "./vocab";
 import { deleteCard, Rating, reviewCard } from "./vocab";
 import { card as newCard } from "../test/fixtures";
-import { dueCards, getAllCards, putCard, restoreTombstone, saveCard, saveReview } from "./vocabStore";
+import { dueCards, getAllCards, putCard, removeStored, restoreTombstone, saveCard, saveReview } from "./vocabStore";
 
 const now = new Date("2026-01-01T00:00:00Z");
 const SYNC_EPOCH = "epoch-1";
@@ -31,6 +31,18 @@ describe("vocabulary store", () => {
       late.id,
       early.id,
     ]);
+  });
+
+  it("removes the stored copy, keeping a review saved after the card was loaded", async () => {
+    const loaded = newCard("sentence-1", now);
+    await putCard(loaded);
+    expect(await saveReview(loaded, Rating.Good, new Date("2026-01-02T00:00:00Z"))).toBe(true);
+
+    const tombstone = await removeStored(loaded, new Date("2026-01-03T00:00:00Z"));
+
+    expect(tombstone.fsrs.reps).toBe(1);
+    expect(tombstone.deletedAt).not.toBeNull();
+    expect(await getAllCards()).toEqual([tombstone]);
   });
 
   it("never selects a deleted card", () => {

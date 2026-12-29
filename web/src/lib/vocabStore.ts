@@ -1,4 +1,4 @@
-import { editStamp, restoreCard, reviewCard, type Grade, type VocabCard } from "./vocab";
+import { deleteCard, editStamp, restoreCard, reviewCard, type Grade, type VocabCard } from "./vocab";
 
 import { withDb, type StoredCard } from "./db";
 import { mergeCard } from "./mergeCard";
@@ -66,6 +66,19 @@ async function replaceIfUnchanged(expected: VocabCard, next: VocabCard): Promise
       notifyLocalMutation();
     }
     return unchanged;
+  });
+}
+
+// Remove: tombstones the stored copy, so a review saved after `card` was loaded is kept.
+export async function removeStored(card: VocabCard, now: Date): Promise<VocabCard> {
+  return withDb(async (db) => {
+    const tx = db.transaction("cards", "readwrite");
+    const stored = await tx.store.get(card.id);
+    const tombstone = deleteCard(stored ? plainCard(stored) : card, now);
+    await tx.store.put({ ...tombstone, dirty: true });
+    await tx.done;
+    notifyLocalMutation();
+    return tombstone;
   });
 }
 
