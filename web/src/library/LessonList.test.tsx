@@ -437,6 +437,28 @@ describe("LessonList", () => {
       expect(todayCard(container)!.textContent).toContain("Next: Greetings & Basics");
     });
 
+    it("stops offering a deleted lesson in the header", async () => {
+      const storage = Object.getOwnPropertyDescriptor(navigator, "storage");
+      Object.defineProperty(navigator, "storage", { configurable: true, value: { persist: async () => true } });
+      try {
+        await putUserLesson(userLesson);
+        vi.stubGlobal("confirm", () => true);
+        const { container } = await renderApp();
+        await waitForCondition(hasText(container, userLesson.title));
+        await openAndLeave(container, userLesson.title);
+        await waitForCondition(() => buttonsNamed(container, "Continue practising").length === 1);
+        await click(container, "Delete");
+        await waitForCondition(hasText(container, "No lessons of your own yet"));
+        expect(buttonsNamed(container, "Continue practising")).toHaveLength(0);
+      } finally {
+        if (storage) {
+          Object.defineProperty(navigator, "storage", storage);
+        } else {
+          delete (navigator as unknown as Record<string, unknown>).storage;
+        }
+      }
+    });
+
     it("prefers a new lesson to repeating a practised but unmastered lesson", async () => {
       await progressStore.markLessonComplete("greetings-basics");
       localStorage.setItem("road-to-english.lastLesson", "#/lesson/greetings-basics");
