@@ -168,11 +168,11 @@ describe("backup store", () => {
     expect(await listUserLessons()).toEqual([userLesson]);
   });
 
-  it("merges Learn progress from a sync reply: the newer copy of each lesson wins", async () => {
+  it("merges Learn progress from a sync reply: both copies of a lesson add up, and a newer Start over clears", async () => {
     await withDb(async (db) => {
       await db.put("learnProgress", { lessonId: "kept", passed: ["s1"], skipsUsed: 0, updatedAt: "2026-09-22T12:00:00.000Z" });
       await db.put("learnProgress", { lessonId: "replaced", passed: ["s1"], skipsUsed: 0, updatedAt: "2026-09-22T10:00:00.000Z" });
-      // Same instant as the reply's row but a different payload: the server copy wins.
+      // Same instant as the reply's row but a different payload: both stay.
       await db.put("learnProgress", { lessonId: "tie", passed: ["local"], skipsUsed: 0, updatedAt: "2026-09-22T11:00:00.000Z" });
       // Same instant and the same payload: applying the reply again is a no-op.
       await db.put("learnProgress", { lessonId: "same", passed: ["s1"], skipsUsed: 0, updatedAt: "2026-09-22T11:00:00.000Z" });
@@ -201,7 +201,7 @@ describe("backup store", () => {
       new: ["s9"],
       replaced: [],
       same: ["s1"],
-      tie: ["remote"],
+      tie: ["local", "remote"],
     });
     expect(changed).toBe(1);
     // Replaying the identical reply puts nothing new and notifies no one.
@@ -211,48 +211,18 @@ describe("backup store", () => {
     stop();
   });
 
-  it("keeps an unsent local change that collides at the reply's instant and resends it once", async () => {
+  it("adds up a local pass the request did not carry with the reply, at the same instant", async () => {
     const t0 = "2026-09-22T10:00:00.000Z";
     const t1 = "2026-09-22T10:00:01.000Z";
     await withDb((db) => db.put("learnProgress", { lessonId: "l1", passed: ["s1"], skipsUsed: 0, updatedAt: t0 }));
-    // The request carried this row; the local pass below happened after it left.
     const sent = await readSyncSnapshot();
     await applyLearnChange("l1", { kind: "pass", sentenceId: "s2" }, new Date(t1));
 
-    const remote = { lessonId: "l1", passed: ["s9"], skipsUsed: 0, updatedAt: t1 };
-    const reply = { cards: [], practiceDays: [], lessonCompletion: [], learnProgress: [remote], syncEpoch: "epoch" };
-    expect(await mergeInto(reply, sent)).toBe(true);
-    // The unsent pass survived, restamped one tick over the collision, for the follow-up sync to push.
-    const kept = {
-      lessonId: "l1",
-      passed: ["s1", "s2"],
-      skipsUsed: 0,
-      updatedAt: "2026-09-22T10:00:01.001Z",
-    };
-    expect(await withDb((db) => db.get("learnProgress", "l1"))).toEqual(kept);
-
-    // The follow-up pushes the restamped row; the ack settles it, with no second repush loop.
-    const followUp = await readSyncSnapshot();
-    const ack = { ...reply, learnProgress: [kept] };
-    expect(await mergeInto(ack, followUp)).toBe(false);
-    expect(await withDb((db) => db.get("learnProgress", "l1"))).toEqual(kept);
-  });
-
-  it("rejects an unrepresentable Learn tie without applying any part of the reply", async () => {
-    const sent = await readSyncSnapshot();
-    const updatedAt = "9999-12-31T23:59:59.999Z";
-    const local = { lessonId: "at-limit", passed: ["mine"], skipsUsed: 0, updatedAt };
-    await withDb((db) => db.put("learnProgress", local));
-    const reply = {
-      syncEpoch: "must-not-land",
-      cards: [card("must-not-land", now)],
-      practiceDays: [{ date: "2026-01-05" }],
-      lessonCompletion: [{ lessonId: "must-not-land" }],
-      learnProgress: [{ ...local, passed: ["other"] }],
-    };
-    await expect(mergeInto(reply, sent)).rejects.toThrow("Learn progress timestamp out of range.");
-    expect(await readSyncSnapshot()).toEqual({ cards: [], practiceDays: [], lessonCompletion: [], learnProgress: [local] });
-    expect(await withDb((db) => db.get("meta", "syncEpoch"))).toBeUndefined();
+    const remote = { lessonId: "l1", passed: ["s9"], passedAt: [t1], skipsUsed: 0, resetAt: null, updatedAt: t1 };
+    await mergeInto({ cards: [], practiceDays: [], lessonCompletion: [], learnProgress: [remote], syncEpoch: "epoch" }, sent);
+    expect(await withDb((db) => db.get("learnProgress", "l1"))).toEqual({
+      lessonId: "l1", passed: ["s1", "s2", "s9"], passedAt: [t0, t1, t1], skipsUsed: 0, resetAt: null, updatedAt: t1,
+    });
   });
 
   it("puts Learn progress in the backup and replaces it on import", async () => {

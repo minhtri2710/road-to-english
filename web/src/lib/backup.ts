@@ -220,11 +220,16 @@ function isValidLearnProgress(value: unknown): value is StoredLearnProgress {
     !Number.isInteger(value.skipsUsed) ||
     (value.skipsUsed as number) < 0 ||
     (value.skipsUsed as number) > MAX_SKIPS_USED ||
-    !isValidTimestamp(value.updatedAt)
+    !isValidTimestamp(value.updatedAt) ||
+    (value.resetAt !== undefined && value.resetAt !== null && !isValidTimestamp(value.resetAt))
   ) {
     return false;
   }
   const passed = value.passed as unknown[];
+  const passedAt = value.passedAt;
+  if (passedAt !== undefined && !(Array.isArray(passedAt) && passedAt.length === passed.length && passedAt.every(isValidTimestamp))) {
+    return false;
+  }
   return passed.every((id) => isNonEmptyText(id) && isKeySize(id)) && new Set(passed).size === passed.length;
 }
 
@@ -253,7 +258,13 @@ export function reviveSyncState(value: unknown): SyncState {
     })),
     practiceDays: value.practiceDays,
     lessonCompletion: value.lessonCompletion,
-    learnProgress: value.learnProgress.map(({ lessonId, passed, skipsUsed, updatedAt }) => ({ lessonId, passed, skipsUsed, updatedAt })),
+    learnProgress: value.learnProgress.map(({ lessonId, passed, skipsUsed, updatedAt, passedAt, resetAt }) => ({
+      lessonId,
+      passed,
+      skipsUsed,
+      updatedAt,
+      ...(passedAt && { passedAt, resetAt: resetAt ?? null }),
+    })),
   };
 }
 

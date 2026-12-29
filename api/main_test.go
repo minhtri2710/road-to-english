@@ -534,7 +534,7 @@ func signupForSync(t *testing.T, api *testAPI, email string) syncUser {
 	return syncUser{id: created.ID, cookie: responseCookie(t, signup)}
 }
 
-const validSyncState = `{"cards":[{"id":"lesson-1:sentence-1","front":"front","back":"back","source":{"lessonId":"lesson-1","sentenceId":"sentence-1","word":""},"updatedAt":"2026-09-22T10:00:00Z","deletedAt":null,"fsrs":{"due":"2026-09-22T10:00:00.000Z","stability":0,"difficulty":0,"elapsed_days":0,"scheduled_days":0,"learning_steps":0,"lapses":0,"state":0,"last_review":"2026-09-21T10:00:00.000Z","reps":1}}],"practiceDays":[{"date":"2026-09-22"}],"lessonCompletion":[{"lessonId":"lesson-1"}],"learnProgress":[{"lessonId":"lesson-1","passed":["sentence-1"],"skipsUsed":1,"updatedAt":"2026-09-22T10:00:00Z"}]}`
+const validSyncState = `{"cards":[{"id":"lesson-1:sentence-1","front":"front","back":"back","source":{"lessonId":"lesson-1","sentenceId":"sentence-1","word":""},"updatedAt":"2026-09-22T10:00:00Z","deletedAt":null,"fsrs":{"due":"2026-09-22T10:00:00.000Z","stability":0,"difficulty":0,"elapsed_days":0,"scheduled_days":0,"learning_steps":0,"lapses":0,"state":0,"last_review":"2026-09-21T10:00:00.000Z","reps":1}}],"practiceDays":[{"date":"2026-09-22"}],"lessonCompletion":[{"lessonId":"lesson-1"}],"learnProgress":[{"lessonId":"lesson-1","passed":["sentence-1"],"skipsUsed":1,"updatedAt":"2026-09-22T10:00:00Z","passedAt":["2026-09-22T09:00:00Z"],"resetAt":null}]}`
 
 func TestSyncRequiresSession(t *testing.T) {
 	api := newTestAPI(t)
@@ -626,6 +626,26 @@ func TestSyncMergesAndReturnsFullState(t *testing.T) {
 	}
 	if _, firstEpoch := stateJSON(t, first.Body.Bytes()); firstEpoch != secondEpoch {
 		t.Fatalf("syncEpoch = %s then %s, want equal", firstEpoch, secondEpoch)
+	}
+}
+
+// An app that predates passedAt sends rows without it; its progress still adds up with the server's.
+func TestSyncAcceptsLearnProgressWithoutTimes(t *testing.T) {
+	api := newTestAPI(t)
+	user := signupForSync(t, api, "older-app@example.com")
+	push := func(progress string) string {
+		response := syncWithCookie(api.handler, `{"cards":[],"practiceDays":[],"lessonCompletion":[],"learnProgress":[`+progress+`]}`, user)
+		if response.Code != http.StatusOK {
+			t.Fatalf("sync status = %d, body = %s", response.Code, response.Body.String())
+		}
+		state, _ := stateJSON(t, response.Body.Bytes())
+		return state
+	}
+	push(`{"lessonId":"l","passed":["s1"],"passedAt":["2026-09-22T09:00:00Z"],"skipsUsed":0,"resetAt":null,"updatedAt":"2026-09-22T09:00:00Z"}`)
+	got := push(`{"lessonId":"l","passed":["s2"],"skipsUsed":1,"updatedAt":"2026-09-22T10:00:00Z"}`)
+	want := compactJSON(t, []byte(`{"cards":[],"practiceDays":[],"lessonCompletion":[],"learnProgress":[{"lessonId":"l","passed":["s1","s2"],"skipsUsed":1,"updatedAt":"2026-09-22T10:00:00Z","passedAt":["2026-09-22T09:00:00Z","2026-09-22T10:00:00Z"],"resetAt":null}]}`))
+	if got != want {
+		t.Fatalf("state = %s, want %s", got, want)
 	}
 }
 

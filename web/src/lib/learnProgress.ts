@@ -5,7 +5,7 @@ import { notifyLocalMutation } from "./syncEvents";
 export const LEARN_MODE_KEY = "road-to-english.learnMode";
 
 // A lesson's Shadow Gate progress: the sentences passed or skipped, and the skips used. Synced and backed up
-// per lesson, where the newer updatedAt wins, so a Start over carries to other devices too.
+// per lesson, where copies from two devices add up (mergeLearn) and a Start over carries to other devices too.
 export interface LearnProgress {
   passed: string[];
   skipsUsed: number;
@@ -47,16 +47,15 @@ export async function applyLearnChange(
     const tx = db.transaction("learnProgress", "readwrite");
     const changeRow = async () => {
       const existing = await tx.objectStore("learnProgress").get(lessonId);
-      const current: LearnProgress = existing
-        ? { passed: existing.passed, skipsUsed: existing.skipsUsed }
-        : EMPTY_LEARN_PROGRESS;
+      const current = existing ? canonicalLearn(existing) : { ...EMPTY_LEARN_PROGRESS, passedAt: [], resetAt: null };
       if (
         change.kind !== "reset" &&
         (current.passed.includes(change.sentenceId) ||
           (change.kind === "skip" && current.skipsUsed >= SKIPS_PER_LESSON))
       ) {
-        return { progress: current, changed: false };
+        return { progress: { passed: current.passed, skipsUsed: current.skipsUsed }, changed: false };
       }
+      const updatedAt = learnStamp(now, existing?.updatedAt);
       const next =
         change.kind === "reset"
           ? EMPTY_LEARN_PROGRESS
@@ -67,7 +66,10 @@ export async function applyLearnChange(
       await tx.objectStore("learnProgress").put({
         lessonId,
         ...next,
-        updatedAt: learnStamp(now, existing?.updatedAt),
+        ...(change.kind === "reset"
+          ? { passedAt: [], resetAt: updatedAt }
+          : { passedAt: [...current.passedAt, updatedAt], resetAt: current.resetAt }),
+        updatedAt,
       });
       return { progress: next, changed: true };
     };
@@ -77,19 +79,45 @@ export async function applyLearnChange(
   });
 }
 
-// Whether two Learn progress rows carry the same payload.
-export function sameLearnContent(a: LearnProgress, b: LearnProgress): boolean {
-  return a.skipsUsed === b.skipsUsed && a.passed.length === b.passed.length && a.passed.every((id, i) => id === b.passed[i]);
+type DatedLearnProgress = Required<StoredLearnProgress>;
+
+const time = (value: string | null) => (value === null ? -Infinity : Date.parse(value));
+
+// A row in one form: times as toISOString writes them, sentences by the time they passed. A row without passedAt comes from an
+// app that predates it: its sentences passed at updatedAt, and an empty one is a Start over, the only change that stored one.
+export function canonicalLearn(row: StoredLearnProgress): DatedLearnProgress {
+  const { lessonId, passed, passedAt, skipsUsed } = row;
+  const iso = (value: string) => new Date(value).toISOString();
+  const updatedAt = iso(row.updatedAt);
+  const resetAt = row.resetAt ? iso(row.resetAt) : !passedAt && passed.length === 0 ? updatedAt : null;
+  const dated = passed
+    .map((id, i) => ({ id, at: passedAt ? iso(passedAt[i]!) : updatedAt }))
+    .sort((a, b) => time(a.at) - time(b.at) || (a.id < b.id ? -1 : 1));
+  return { lessonId, passed: dated.map(({ id }) => id), passedAt: dated.map(({ at }) => at), skipsUsed, resetAt, updatedAt };
 }
 
-// Whether a sync reply's copy replaces the local one: newer wins, an equal time wins only when the payload differs.
-export function shouldApplyLearnReply(
-  local: StoredLearnProgress | undefined,
-  remote: StoredLearnProgress,
-): boolean {
-  if (!local) return true;
-  const delta = Date.parse(remote.updatedAt) - Date.parse(local.updatedAt);
-  return delta > 0 || (delta === 0 && !sameLearnContent(local, remote));
+// Merges two copies of a lesson's progress, the rule the api learn_progress upsert implements: a sentence passed on either device
+// after the latest Start over stays passed, and the skips are the most used on one device since that Start over. The result does not
+// depend on the order devices sync in, and merging a copy again changes nothing.
+// ponytail: times are device wall clocks, as for cards, so clock skew can put a pass on the wrong side of a Start over.
+export function mergeLearn(a: StoredLearnProgress, b: StoredLearnProgress): DatedLearnProgress {
+  const [left, right] = [canonicalLearn(a), canonicalLearn(b)];
+  const [older, newer] = time(left.resetAt) <= time(right.resetAt) ? [left, right] : [right, left];
+  const passedAt = new Map<string, string>();
+  for (const row of [left, right]) {
+    row.passed.forEach((id, i) => {
+      const at = row.passedAt[i]!;
+      if (time(at) > time(newer.resetAt) && time(at) > time(passedAt.get(id) ?? null)) passedAt.set(id, at);
+    });
+  }
+  return canonicalLearn({
+    lessonId: left.lessonId,
+    passed: [...passedAt.keys()],
+    passedAt: [...passedAt.values()],
+    skipsUsed: older.resetAt === newer.resetAt ? Math.max(older.skipsUsed, newer.skipsUsed) : newer.skipsUsed,
+    resetAt: newer.resetAt,
+    updatedAt: time(left.updatedAt) >= time(right.updatedAt) ? left.updatedAt : right.updatedAt,
+  });
 }
 
 // Lets an open lesson reread its progress after a sync or a backup import changed it.
