@@ -1058,6 +1058,34 @@ describe("LessonDetail", () => {
       expect(container.textContent).not.toContain("Reach 70 to");
     });
 
+    it("unlocks lines without words in Learn once the sentences before them are, and never by a skip", async () => {
+      const [first, second] = greetingsLesson.sentences;
+      const { container } = await openPractice({
+        ...greetingsLesson,
+        sentences: [{ ...first, id: "s1", text: "♪♪" }, { ...first, id: "s2" }, { ...first, id: "s3", text: "..." }, { ...second, id: "s4" }],
+      });
+      await click(container, "One at a time");
+      await click(container, "Display");
+      await clickElement(Array.from(container.querySelectorAll<HTMLElement>('[role="radio"]')).find((radio) => radio.textContent?.trim() === "Learn"), "Learn");
+      await settle();
+      expect(container.textContent).toContain("Unlocked 1 of 4 sentences · 3 of 3 skips left.");
+      expect(buttonsNamed(container, "Start over")).toHaveLength(0);
+      await click(container, "Next");
+      expect(isDisabled(buttonsNamed(container, "Next")[0])).toBe(true);
+
+      await clickElement(container.querySelector<HTMLElement>('[aria-label="Say the sentence"]'), "Say the sentence");
+      await harnessAct(async () => {
+        Recognition.instances.at(-1)!.onresult?.({ results: [[{ transcript: first.text }]] });
+      });
+      await settle();
+      expect(container.textContent).toContain("Unlocked 3 of 4 sentences · 3 of 3 skips left.");
+      expect(buttonsNamed(container, "Start over")).toHaveLength(1);
+      await click(container, "Next");
+      await click(container, "Next");
+      expect(container.querySelector("h2[tabindex='-1']")?.textContent).toBe("Sentence 4 of 4");
+      expect((await withDb((db) => db.getAll("learnProgress"))).map((row) => row.passed)).toEqual([["s2"]]);
+    });
+
     it("runs one practice medium at a time across sentences", async () => {
       const view = await openPractice();
       const { container, speech } = view;

@@ -89,6 +89,8 @@ export interface GateState {
   skipsLeft: number;
   // Sentences passed or skipped in this lesson so far, kept on this device; null while the stored row loads.
   progressCount: number | null;
+  // Whether Start over has anything to reset.
+  started: boolean;
   saving: boolean;
   // Non-null when the last save failed: retries that change.
   retrySave: (() => void) | null;
@@ -183,8 +185,7 @@ export function GuidedShadowing({
                 {gate.saving && (
                   <Text type="supporting">{t("Saving Learn progress…")}</Text>
                 )}
-                {gate.progressCount !== null && !gate.saving && !gate.retrySave &&
-                  (gate.progressCount > 0 || gate.skipsLeft < SKIPS_PER_LESSON) && (
+                {gate.started && !gate.saving && !gate.retrySave && (
                   <Button
                     label={t("Start over")}
                     variant="ghost"

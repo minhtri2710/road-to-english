@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { PASS_SCORE, scoreShadow, similarity, wordLevel } from "./shadowScore";
+import { hasWordsToSay, PASS_SCORE, scoreShadow, similarity, wordLevel } from "./shadowScore";
 
 describe("similarity", () => {
   it("is 1 for the same letters and 0 for nothing in common", () => {
@@ -20,6 +20,11 @@ describe("wordLevel", () => {
     expect(wordLevel(50)).toBe("fair");
     expect(wordLevel(49)).toBe("miss");
   });
+});
+
+it("finds no words to say in a line of symbols", () => {
+  expect(["♪♪", "...", "[ - ]", "🙂"].map(hasWordsToSay)).toEqual([false, false, false, false]);
+  expect(["Hi!", "♪ la ♪", "$5", "50%"].map(hasWordsToSay)).toEqual([true, true, true, true]);
 });
 
 describe("scoreShadow", () => {
