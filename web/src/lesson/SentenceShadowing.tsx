@@ -149,11 +149,12 @@ export function SentenceShadowing({
     return registerRecordingAudio(audio);
   }, [recorder.url]);
 
+  // Runs per recording, not per render, so a clip from yesterday doesn't count as practice today.
   useEffect(() => {
     if (recorder.state === "ready" && (recorder.durationMs ?? 0) >= MIN_RECORDING_MS) {
       practice("recording");
     }
-  }, [practice, recorder.state, recorder.durationMs]);
+  }, [recorder.state, recorder.durationMs]);
 
   useEffect(() => {
     if (!looping) {
