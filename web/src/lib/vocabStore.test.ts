@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { reviveSyncState } from "./backup";
 import { mergeInto, replaceAll } from "./backupStore";
 import { withDb } from "./db";
 import type { VocabCard } from "./vocab";
@@ -94,6 +95,24 @@ describe("dirty flag on local writes", () => {
     await synced(tombstone);
     expect(await restoreTombstone(tombstone, new Date("2026-01-03T00:00:00Z"))).toBe(true);
     expect(await stored()).toEqual([expect.objectContaining({ deletedAt: null, dirty: true })]);
+  });
+
+  // The api drops trailing zeros from a fraction: .120Z comes back as .12Z.
+  it("restores a tombstone stored with the same instants written without trailing zeros", async () => {
+    const tombstone = deleteCard(newCard("sentence-1", now), new Date("2026-01-03T00:00:00.120Z"));
+    await putCard({ ...tombstone, updatedAt: "2026-01-03T00:00:00.12Z", deletedAt: "2026-01-03T00:00:00.12Z" });
+
+    expect(await restoreTombstone(tombstone, new Date("2026-01-04T00:00:00Z"))).toBe(true);
+  });
+
+  it("restores a tombstone after a sync reply that writes its time without trailing zeros", async () => {
+    const tombstone = deleteCard(newCard("sentence-1", now), new Date("2026-01-02T00:00:00.120Z"));
+    await putCard(tombstone);
+    const [sent] = await stored();
+    const reply = JSON.parse(JSON.stringify({ cards: [tombstone], practiceDays: [], lessonCompletion: [], learnProgress: [] }).replaceAll(".120Z", ".12Z"));
+    await mergeInto({ ...reviveSyncState(reply), syncEpoch: SYNC_EPOCH }, { cards: [sent!], learnProgress: [] });
+    expect((await getAllCards())[0]).toEqual(tombstone);
+    expect(await restoreTombstone(tombstone, new Date("2026-01-03T00:00:00Z"))).toBe(true);
   });
 
   it("saves a removed card again when this device's clock is behind the removal", async () => {

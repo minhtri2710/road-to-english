@@ -236,8 +236,9 @@ export function reviveSyncState(value: unknown): SyncState {
       front: card.front,
       back: card.back,
       source: card.source,
-      updatedAt: card.updatedAt,
-      deletedAt: card.deletedAt,
+      // In toISOString form: the api drops trailing zeros (.12Z), and the review screen keys the open answer by this string.
+      updatedAt: reviveTimestamp(card.updatedAt).toISOString(),
+      deletedAt: card.deletedAt === null ? null : reviveTimestamp(card.deletedAt).toISOString(),
       fsrs: {
         ...card.fsrs,
         due: reviveTimestamp(card.fsrs.due),

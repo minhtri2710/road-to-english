@@ -35,9 +35,14 @@ function sameFsrs(left: VocabCard, right: VocabCard): boolean {
   );
 }
 
+// Compares instants, not strings: the api writes the same time as .12Z that this app writes as .120Z.
+function sameInstant(left: string | null, right: string | null): boolean {
+  return left === null || right === null ? left === right : Date.parse(left) === Date.parse(right);
+}
+
 // Two copies of a card are the same version.
 export function sameVersion(left: VocabCard, right: VocabCard): boolean {
-  return left.updatedAt === right.updatedAt && left.deletedAt === right.deletedAt && sameFsrs(left, right);
+  return sameInstant(left.updatedAt, right.updatedAt) && sameInstant(left.deletedAt, right.deletedAt) && sameFsrs(left, right);
 }
 
 // The card the UI and the backup file see: the stored card without its sync flag.
