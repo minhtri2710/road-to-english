@@ -942,6 +942,28 @@ describe("LessonDetail", () => {
       expect(await actionsToday()).toBe(1);
     });
 
+    it("counts a retry on the next day in a lesson left open overnight, and nothing without one", async () => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date(2026, 0, 5, 21, 0));
+      const { container } = await openPractice();
+      const days = () => withDb((db) => db.getAllKeys("practiceDays"));
+      await click(container, "Record");
+      vi.setSystemTime(Date.now() + 1000);
+      await click(container, "Stop");
+      await waitForActions(1);
+      vi.setSystemTime(new Date(2026, 0, 6, 8, 0));
+      await click(container, "Display");
+      await click(container, "Display");
+      await settle();
+      expect(await days()).toEqual(["2026-01-05"]);
+
+      await click(container, "Record");
+      vi.setSystemTime(Date.now() + 1000);
+      await click(container, "Stop");
+      await settle();
+      expect(await days()).toEqual(["2026-01-05", "2026-01-06"]);
+    });
+
     it("runs one practice medium at a time across sentences", async () => {
       const view = await openPractice();
       const { container, speech } = view;
