@@ -54,6 +54,11 @@ export function wordLevel(score: number): WordLevel {
   return "miss";
 }
 
+// False for a line of symbols only ("♪♪"), which nothing said can score.
+export function hasWordsToSay(text: string): boolean {
+  return diffWords("", text).length > 0;
+}
+
 // Scores what the recognizer heard against the sentence, word by word: a matched word scores 100,
 // a replaced word scores its spelling similarity (a near miss lands in "fair"), a missed word 0.
 // Extra words lower nothing, as recognizers often add fillers. The sentence score is the mean.

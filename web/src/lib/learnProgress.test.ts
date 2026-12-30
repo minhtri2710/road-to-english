@@ -1,14 +1,45 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-import { withDb } from "./db";
+import { withDb, type StoredLearnProgress } from "./db";
 import {
   applyLearnChange,
   onLearnProgressChanged,
   notifyLearnProgressChanged,
   readLearnProgress,
-  shouldApplyLearnReply,
+  mergeLearn,
   SKIPS_PER_LESSON,
 } from "./learnProgress";
+
+type Row = Omit<StoredLearnProgress, "lessonId">;
+const { cases } = JSON.parse(
+  readFileSync(`${import.meta.dirname}/../../../api/internal/storage/testdata/learn-merge.json`, "utf8"),
+) as { cases: { name: string; rows: Row[]; want: Row }[] };
+
+function permutations<T>(items: T[]): T[][] {
+  return items.length < 2
+    ? [items]
+    : items.flatMap((item, i) => permutations(items.filter((_, j) => j !== i)).map((rest) => [item, ...rest]));
+}
+
+function instants(row: StoredLearnProgress) {
+  return {
+    passed: Object.fromEntries(row.passed.map((id, i) => [id, Date.parse(row.passedAt![i]!)])),
+    skipsUsed: row.skipsUsed,
+    updatedAt: Date.parse(row.updatedAt),
+    resetAt: row.resetAt ? Date.parse(row.resetAt) : null,
+  };
+}
+
+describe("mergeLearn", () => {
+  it.each(cases)("in any order, and again: $name", ({ rows, want }) => {
+    for (const order of permutations(rows.map((row) => ({ lessonId: "l1", ...row })))) {
+      const merged = order.reduce(mergeLearn);
+      expect(instants(merged)).toEqual(instants({ lessonId: "l1", ...want }));
+      for (const row of order) expect(mergeLearn(merged, row)).toEqual(merged);
+    }
+  });
+});
 
 describe("learn progress", () => {
   it("round-trips a lesson's passed sentences and skips, stamped with the write time", async () => {
@@ -24,10 +55,24 @@ describe("learn progress", () => {
     });
   });
 
-  it("keeps empty progress, so a Start over can sync", async () => {
-    await applyLearnChange("l1", { kind: "pass", sentenceId: "s1" });
-    await applyLearnChange("l1", { kind: "reset" });
-    expect(await withDb((db) => db.get("learnProgress", "l1"))).toMatchObject({ passed: [], skipsUsed: 0 });
+  it("keeps empty progress and its time, so a Start over can sync", async () => {
+    await applyLearnChange("l1", { kind: "pass", sentenceId: "s1" }, new Date("2026-09-22T10:00:00Z"));
+    await applyLearnChange("l1", { kind: "reset" }, new Date("2026-09-22T11:00:00Z"));
+    const resetAt = "2026-09-22T11:00:00.000Z";
+    expect(await withDb((db) => db.get("learnProgress", "l1"))).toMatchObject({ passed: [], passedAt: [], skipsUsed: 0, resetAt });
+    await applyLearnChange("l1", { kind: "pass", sentenceId: "s2" }, new Date("2026-09-22T12:00:00Z"));
+    expect(await withDb((db) => db.get("learnProgress", "l1"))).toMatchObject({
+      passed: ["s2"], passedAt: ["2026-09-22T12:00:00.000Z"], resetAt,
+    });
+  });
+
+  it("dates the sentences of a row stored before passedAt when it changes", async () => {
+    await withDb((db) => db.put("learnProgress", { lessonId: "l1", passed: ["s1"], skipsUsed: 1, updatedAt: "2026-09-22T10:00:00.000Z" }));
+    await applyLearnChange("l1", { kind: "pass", sentenceId: "s2" }, new Date("2026-09-22T11:00:00Z"));
+    expect(await withDb((db) => db.get("learnProgress", "l1"))).toEqual({
+      lessonId: "l1", passed: ["s1", "s2"], passedAt: ["2026-09-22T10:00:00.000Z", "2026-09-22T11:00:00.000Z"],
+      skipsUsed: 1, resetAt: null, updatedAt: "2026-09-22T11:00:00.000Z",
+    });
   });
 
   it("commits overlapping changes atomically: a same-sentence race costs one skip", async () => {
@@ -64,20 +109,6 @@ describe("learn progress", () => {
     expect(await withDb((db) => db.get("learnProgress", "l1"))).toMatchObject({
       updatedAt: "2026-09-22T10:00:00.002Z",
     });
-  });
-
-  it("prefers the newer reply, and the reply at an equal time only when it differs", () => {
-    const at = (updatedAt: string, rest: object = {}) => ({ lessonId: "l1", passed: [], skipsUsed: 0, updatedAt, ...rest });
-    expect(shouldApplyLearnReply(undefined, at("2026-09-22T10:00:00Z"))).toBe(true);
-    expect(shouldApplyLearnReply(at("2026-09-22T10:00:00Z"), at("2026-09-22T11:00:00Z"))).toBe(true);
-    expect(shouldApplyLearnReply(at("2026-09-22T11:00:00Z"), at("2026-09-22T10:00:00Z"))).toBe(false);
-    // Equivalent payload at the same instant is not applied again, even across timestamp spellings.
-    expect(shouldApplyLearnReply(at("2026-09-22T10:00:00.000Z"), at("2026-09-22T10:00:00Z"))).toBe(false);
-    expect(shouldApplyLearnReply(at("2026-09-22T10:00:00Z"), at("2026-09-22T10:00:00Z", { skipsUsed: 1 }))).toBe(true);
-    expect(shouldApplyLearnReply(at("2026-09-22T10:00:00Z", { passed: ["s1"] }), at("2026-09-22T10:00:00Z"))).toBe(true);
-    expect(
-      shouldApplyLearnReply(at("2026-09-22T10:00:00Z", { passed: ["s1", "s2"] }), at("2026-09-22T10:00:00Z", { passed: ["s2", "s1"] })),
-    ).toBe(true);
   });
 
   it("tells listeners when progress changed elsewhere", () => {

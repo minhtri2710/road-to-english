@@ -15,7 +15,7 @@ interface AppDatabase extends DBSchema {
   // Local-only: not synced, not in backup.
   dailyCounts: { key: string; value: DailyCount };
   // Not synced; carried only by the backup file.
-  userLessons: { key: string; value: Lesson };  // Synced and in backup: each lesson's Learn mode progress, newest updatedAt wins.
+  userLessons: { key: string; value: Lesson };  // Synced and in backup: each lesson's Learn mode progress, merged by mergeLearn.
   learnProgress: { key: string; value: StoredLearnProgress };
 }
 
@@ -24,6 +24,9 @@ export interface StoredLearnProgress {
   passed: string[];
   skipsUsed: number;
   updatedAt: string;
+  // When each passed sentence passed, in the order of `passed`, and the last Start over. Missing in rows written before these fields.
+  passedAt?: string[];
+  resetAt?: string | null;
 }
 
 export interface DailyCount {

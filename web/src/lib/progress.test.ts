@@ -50,6 +50,8 @@ describe("progress logic", () => {
       freezes: 0,
     },
     { name: "a held freeze covers yesterday", days: run(1, 7), today: day(9), streak: 7, freezes: 0 },
+    { name: "a day after today is ignored", days: [...run(1, 10), day(11), "2027-01-10"], today: day(10), streak: 10, freezes: 1 },
+    { name: "a day after today does not start a streak", days: [day(11)], today: day(10), streak: 0, freezes: 0 },
     { name: "no freeze leaves the day before yesterday dead", days: run(1, 6), today: day(8), streak: 0, freezes: 0 },
   ])("$name", ({ days, today, streak, freezes }) => {
     expect(streakState(days, today)).toEqual({ streak, freezes });

@@ -1,10 +1,5 @@
 import { withDb, type StoredLearnProgress } from "./db";
-import {
-  learnStamp,
-  notifyLearnProgressChanged,
-  sameLearnContent,
-  shouldApplyLearnReply,
-} from "./learnProgress";
+import { canonicalLearn, mergeLearn, notifyLearnProgressChanged } from "./learnProgress";
 import { mergeCard } from "./mergeCard";
 import { notifyLocalMutation } from "./syncEvents";
 import { plainCard, sameVersion } from "./vocabStore";
@@ -85,8 +80,8 @@ export async function claimOwner(ownerId: string): Promise<boolean> {
 }
 
 // Applies a 200 for the request that sent `sent`, in one transaction, and returns whether a follow-up sync is
-// needed: the epoch mismatched, or an unsent local Learn change collided with a server row at the same instant.
-// Same epoch: a card whose stored copy is still the version sent is settled; it is stored clean when the reply has it and
+// needed: the epoch mismatched.
+// Same epoch: a card whose stored copy is still the version sent is settled; it is stored clean when the reply has it (unless its history is longer than the reply's) and
 // deleted when the reply does not (the server purged it or never had it). A card changed during the request stays dirty.
 // Mismatch (the server lost its copy): nothing is deleted and every card is marked dirty, so a follow-up sync re-pushes it.
 // Every write is decided before the first one is queued, so a reply the store cannot represent leaves the whole
@@ -106,34 +101,13 @@ export async function mergeInto(data: SyncReply, sent: Pick<SyncSnapshot, "cards
         meta.get("syncEpoch"),
         progressStore.getAll(),
       ]);
-      // Each lesson's newer Learn progress wins; a local copy the reply does not have is pushed by the next sync.
+      // Both copies of a lesson's Learn progress add up; what the reply does not have is pushed by the next sync.
       const localProgress = new Map(progressRows.map((progress) => [progress.lessonId, progress]));
-      const sentLearn = new Map(sent.learnProgress.map((progress) => [progress.lessonId, progress]));
       const learnWrites: StoredLearnProgress[] = [];
-      let progressChanged = false;
-      let repush = false;
       for (const remote of data.learnProgress) {
         const local = localProgress.get(remote.lessonId);
-        if (
-          local &&
-          Date.parse(remote.updatedAt) === Date.parse(local.updatedAt) &&
-          !sameLearnContent(local, remote)
-        ) {
-          const prior = sentLearn.get(remote.lessonId);
-          const changedAfterSend =
-            !prior || Date.parse(prior.updatedAt) !== Date.parse(local.updatedAt) || !sameLearnContent(prior, local);
-          if (changedAfterSend) {
-            // A local change the request did not carry collides at the reply's instant: restamp it one tick
-            // later and let the next sync push it instead of silently losing it to the server copy.
-            learnWrites.push({ ...local, updatedAt: learnStamp(new Date(local.updatedAt), local.updatedAt) });
-            repush = true;
-            continue;
-          }
-        }
-        if (shouldApplyLearnReply(local, remote)) {
-          learnWrites.push(remote);
-          progressChanged = true;
-        }
+        const merged = local ? mergeLearn(local, remote) : remote;
+        if (!local || JSON.stringify(merged) !== JSON.stringify(canonicalLearn(local))) learnWrites.push(merged);
       }
 
       const storedEpoch = epochRecord && "epoch" in epochRecord ? epochRecord.epoch : undefined;
@@ -149,7 +123,8 @@ export async function mergeInto(data: SyncReply, sent: Pick<SyncSnapshot, "cards
         // Settled cards take the server's canonical copy; an unsettled local change still merges local-first.
         const merged = remote ? (settled ? mergeCard(remote, local) : mergeCard(local, remote)) : local;
         if (remote || !settled) {
-          writes.push(cards.put({ ...merged, dirty: !settled }));
+          // A longer history than the server's stays dirty, so the next sync pushes it.
+          writes.push(cards.put({ ...merged, dirty: !settled || (remote !== undefined && merged.fsrs !== remote.fsrs) }));
         } else {
           writes.push(cards.delete(local.id));
         }
@@ -166,7 +141,7 @@ export async function mergeInto(data: SyncReply, sent: Pick<SyncSnapshot, "cards
       );
       learnWrites.forEach((progress) => writes.push(progressStore.put(progress)));
       await Promise.all(writes);
-      return { needsSync: mismatch || repush, progressChanged };
+      return { needsSync: mismatch, progressChanged: learnWrites.length > 0 };
     };
     const [result] = await Promise.all([apply(), tx.done]);
     if (result.progressChanged) notifyLearnProgressChanged();

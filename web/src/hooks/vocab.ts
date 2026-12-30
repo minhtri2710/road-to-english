@@ -3,7 +3,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isMastered, onRecallChange } from "../lib/recall";
 import {
   createCard,
-  deleteCard,
   type Grade,
   type NewCard,
   type VocabCard,
@@ -11,7 +10,7 @@ import {
 import {
   dueCards,
   getAllCards,
-  putCard,
+  removeStored,
   restoreTombstone,
   saveCard,
   saveReview,
@@ -72,6 +71,12 @@ export function useVocabDeck() {
       window.removeEventListener("focus", onFocus);
     };
   }, [refresh]);
+
+  // An app left open keeps its countdown and due cards current, and re-renders past midnight.
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const due = useMemo(() => dueCards(cards, now), [cards, now]);
   // Earliest future due among live cards, when within the window.
@@ -135,8 +140,7 @@ export function useVocabDeck() {
       if (!card) {
         throw new Error(`No saved card ${id}`);
       }
-      const tombstone = deleteCard(card, new Date());
-      await putCard(tombstone);
+      const tombstone = await removeStored(card, new Date());
       await refresh();
       return tombstone;
     },

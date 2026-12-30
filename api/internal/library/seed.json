@@ -428,7 +428,7 @@
       { "id": "at-the-hotel-3", "text": "How many nights are you staying?", "vi": "Bạn ở bao nhiêu đêm?" },
       { "id": "at-the-hotel-4", "text": "We are staying for three nights.", "vi": "Chúng tôi ở ba đêm.", "notes": "\"three\": tongue between your teeth, then /r/" },
       { "id": "at-the-hotel-5", "text": "Is breakfast included?", "vi": "Có bao gồm bữa sáng không?", "notes": "say the final /d/ in \"included\"" },
-      { "id": "at-the-hotel-6", "text": "What time is check-out?", "vi": "Mấy giờ phải trả phòng?" },
+      { "id": "at-the-hotel-6", "text": "What time do I have to check out?", "vi": "Mấy giờ phải trả phòng?" },
       { "id": "at-the-hotel-7", "text": "The air conditioner in my room doesn't work.", "vi": "Điều hòa trong phòng tôi không hoạt động." },
       { "id": "at-the-hotel-8", "text": "Could I have an extra towel?", "vi": "Cho tôi thêm một cái khăn tắm được không?", "notes": "link \"an extra\": \"a-nextra\"" },
       { "id": "at-the-hotel-9", "text": "Can you call a taxi for me?", "vi": "Bạn gọi giúp tôi một chiếc taxi được không?" }

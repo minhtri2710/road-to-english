@@ -64,8 +64,7 @@ export function createSyncScheduler(
       if (!active) {
         return null;
       }
-      // One follow-up run re-pushes what the reply could not settle: a mismatched epoch marked every card
-      // dirty, and an unsent local Learn change that collided at the reply's instant was restamped for resend.
+      // One follow-up run re-pushes what the reply could not settle: a mismatched epoch marked every card dirty.
       if (await mergeInto(remote, snapshot)) {
         dirty = true;
       }

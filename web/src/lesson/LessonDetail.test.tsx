@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { Lesson } from "../api/lessons";
 import { withDb } from "../lib/db";
 import { getAllCards } from "../lib/vocabStore";
 import { listUserLessons } from "../lib/userLessons";
@@ -435,6 +436,18 @@ describe("LessonDetail", () => {
         expect(player.calls).toEqual([["setPlaybackRate", 1], ["seekTo", 0, true], ["playVideo"]]);
       }
       expect(FakePlayer.instances).toHaveLength(1);
+    });
+
+    it("never captions the answer in the dictation and fill-the-blank modes", async () => {
+      const { view } = await openVideoLesson();
+      const caption = () => view.container.querySelector('[data-testid="video-caption"]')?.textContent;
+      await click(view.container, "Play clip");
+      expect(caption()).toBe("I like green tea.");
+      for (const mode of ["Dictation", "Fill the blank"]) {
+        await click(view.container, mode);
+        await click(view.container, "Play clip");
+        expect(caption()).toBeUndefined();
+      }
     });
 
     it("creates no player and injects no script for a plain lesson", async () => {
@@ -893,7 +906,7 @@ describe("LessonDetail", () => {
     }
 
     // Speech, recognition (with the check on) and recording, all faked.
-    async function openPractice(lesson = greetingsLesson) {
+    async function openPractice(lesson: Lesson = greetingsLesson) {
       const speech = installSpeechFakes();
       Recognition.instances = [];
       Recorder.instances = [];
@@ -940,6 +953,137 @@ describe("LessonDetail", () => {
       await waitForActions(1);
       await settle();
       expect(await actionsToday()).toBe(1);
+    });
+
+    it("counts a retry on the next day in a lesson left open overnight, and nothing without one", async () => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date(2026, 0, 5, 21, 0));
+      const { container } = await openPractice();
+      const days = () => withDb((db) => db.getAllKeys("practiceDays"));
+      await click(container, "Record");
+      vi.setSystemTime(Date.now() + 1000);
+      await click(container, "Stop");
+      await waitForActions(1);
+      vi.setSystemTime(new Date(2026, 0, 6, 8, 0));
+      await click(container, "Display");
+      await click(container, "Display");
+      await settle();
+      expect(await days()).toEqual(["2026-01-05"]);
+
+      await click(container, "Record");
+      vi.setSystemTime(Date.now() + 1000);
+      await click(container, "Stop");
+      await settle();
+      expect(await days()).toEqual(["2026-01-05", "2026-01-06"]);
+    });
+
+    it("counts a recording that leaving the sentence stops", async () => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      const { container } = await openPractice({ ...greetingsLesson, prompt: { text: "How are you?", vi: "Bạn khỏe không?" } });
+      // A browser fires stop in a later task, after the sentence is gone.
+      vi.stubGlobal(
+        "MediaRecorder",
+        class extends Recorder {
+          stop() {
+            this.state = "inactive";
+            setTimeout(() => super.stop(), 0);
+          }
+        },
+      );
+      await click(container, "Record");
+      vi.setSystemTime(Date.now() + 1000);
+      await click(container, "Speak");
+      await settle();
+      expect(await actionsToday()).toBe(1);
+
+      await click(container, "Record take 1");
+      vi.setSystemTime(Date.now() + 1000);
+      await click(container, "Dictation");
+      await settle();
+      expect(await actionsToday()).toBe(2);
+    });
+
+    it("does not restart Loop after a switch to Learn and back", async () => {
+      const { container, speech } = await openPractice();
+      const pick = (name: string) =>
+        clickElement(Array.from(container.querySelectorAll<HTMLElement>('[role="radio"]')).find((radio) => radio.textContent?.trim() === name), name);
+      await click(container, "One at a time");
+      await click(container, "Display");
+      await click(container, "Loop");
+      await pick("Learn");
+      const before = speech.spoken.length;
+      await pick("Free");
+      await settle();
+      expect(speech.spoken).toHaveLength(before);
+    });
+
+    it("does not restart Loop when the pronunciation check opens and closes Learn", async () => {
+      localStorage.setItem("road-to-english.learnMode", "on");
+      const { container, speech } = await openPractice();
+      await click(container, "Pronunciation check");
+      await click(container, "One at a time");
+      await click(container, "Display");
+      await click(container, "Loop");
+      await click(container, "Pronunciation check");
+      await click(container, "Enable");
+      expect(buttonsNamed(container, "Loop")).toHaveLength(0);
+      const before = speech.spoken.length;
+      await click(container, "Pronunciation check");
+      await settle();
+      expect(buttonsNamed(container, "Loop")).toHaveLength(1);
+      expect(speech.spoken).toHaveLength(before);
+    });
+
+    it("asks for no points after a lower score on an unlocked sentence", async () => {
+      const { container } = await openPractice();
+      const say = async (transcript: string) => {
+        await clickElement(container.querySelector<HTMLElement>('[aria-label="Say the sentence"]'), "Say the sentence");
+        await harnessAct(async () => {
+          Recognition.instances.at(-1)!.onresult?.({ results: [[{ transcript }]] });
+        });
+        await settle();
+      };
+      await click(container, "One at a time");
+      await click(container, "Display");
+      await clickElement(Array.from(container.querySelectorAll<HTMLElement>('[role="radio"]')).find((radio) => radio.textContent?.trim() === "Learn"), "Learn");
+      await settle();
+      await say("nothing");
+      expect(container.textContent).toContain("Reach 70 to open the next sentence.");
+      await click(container, "Try again");
+      await say(greetingsLesson.sentences[0].text);
+      expect(container.textContent).toContain("The next sentence is open.");
+      await click(container, "Try again");
+      await say("nothing");
+      expect(container.textContent).toContain("Not yet");
+      expect(container.textContent).not.toContain("Reach 70 to");
+    });
+
+    it("unlocks lines without words in Learn once the sentences before them are, and never by a skip", async () => {
+      const [first, second] = greetingsLesson.sentences;
+      const { container } = await openPractice({
+        ...greetingsLesson,
+        sentences: [{ ...first, id: "s1", text: "♪♪" }, { ...first, id: "s2" }, { ...first, id: "s3", text: "..." }, { ...second, id: "s4" }],
+      });
+      await click(container, "One at a time");
+      await click(container, "Display");
+      await clickElement(Array.from(container.querySelectorAll<HTMLElement>('[role="radio"]')).find((radio) => radio.textContent?.trim() === "Learn"), "Learn");
+      await settle();
+      expect(container.textContent).toContain("Unlocked 1 of 4 sentences · 3 of 3 skips left.");
+      expect(buttonsNamed(container, "Start over")).toHaveLength(0);
+      await click(container, "Next");
+      expect(isDisabled(buttonsNamed(container, "Next")[0])).toBe(true);
+
+      await clickElement(container.querySelector<HTMLElement>('[aria-label="Say the sentence"]'), "Say the sentence");
+      await harnessAct(async () => {
+        Recognition.instances.at(-1)!.onresult?.({ results: [[{ transcript: first.text }]] });
+      });
+      await settle();
+      expect(container.textContent).toContain("Unlocked 3 of 4 sentences · 3 of 3 skips left.");
+      expect(buttonsNamed(container, "Start over")).toHaveLength(1);
+      await click(container, "Next");
+      await click(container, "Next");
+      expect(container.querySelector("h2[tabindex='-1']")?.textContent).toBe("Sentence 4 of 4");
+      expect((await withDb((db) => db.getAll("learnProgress"))).map((row) => row.passed)).toEqual([["s2"]]);
     });
 
     it("runs one practice medium at a time across sentences", async () => {

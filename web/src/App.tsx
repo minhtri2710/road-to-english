@@ -197,7 +197,9 @@ function AppViews() {
     await Promise.all([deck.reload(), progress.reload(), reloadUserLessons()]);
   };
 
-  const lastLesson = useLastLesson(route.view === "lesson" || (route.view === "my" && userLesson) ? route : null);
+  const lastOpened = useLastLesson(route.view === "lesson" || (route.view === "my" && userLesson) ? route : null);
+  const lastDeleted = lastOpened?.view === "my" && Array.isArray(userLessons) && !userLessons.some(({ id }) => id === lastOpened.id);
+  const lastLesson = lastDeleted ? null : lastOpened;
   const appView = view === "lesson" || view === "my" ? null : view;
 
   const detailProps = {

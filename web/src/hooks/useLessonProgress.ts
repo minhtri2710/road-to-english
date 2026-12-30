@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import type { Lesson } from "../api/lessons";
-import type { PracticeMode } from "../lib/progress";
+import { todayKey, type PracticeMode } from "../lib/progress";
 import { queueMissed, recordRecall } from "../lib/recall";
 import { sentenceCard, wordCard, type NewCard } from "../lib/vocab";
 import { cardWord, isCardWord } from "../lib/words";
@@ -15,15 +15,18 @@ export function useLessonProgress(
   recordPractice: (options: { newCard: boolean }) => Promise<void>,
   markLessonComplete: (lessonId: string) => Promise<void>,
 ) {
-  // Each sentence and mode counts once per lesson visit; retries are not counted. The free answer
+  // Each sentence and mode counts once per day of a lesson visit; other retries are not counted. The free answer
   // belongs to the lesson, under an empty sentence id.
   const practiced = useRef(new Set<string>());
+  const counted = useRef(new Set<string>());
   const [, setPracticedCount] = useState(0);
   const hasPracticed = (sentenceId: string, mode: PracticeMode) => practiced.current.has(`${sentenceId}:${mode}`);
   const count = (key: string) => {
-    if (practiced.current.has(key)) {
+    const today = `${todayKey(new Date())} ${key}`;
+    if (counted.current.has(today)) {
       return;
     }
+    counted.current.add(today);
     practiced.current.add(key);
     setPracticedCount(practiced.current.size);
     void recordPractice({ newCard: false });

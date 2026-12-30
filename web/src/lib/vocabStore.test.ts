@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 
+import { reviveSyncState } from "./backup";
 import { mergeInto, replaceAll } from "./backupStore";
 import { withDb } from "./db";
 import type { VocabCard } from "./vocab";
 import { deleteCard, Rating, reviewCard } from "./vocab";
 import { card as newCard } from "../test/fixtures";
-import { dueCards, getAllCards, putCard, restoreTombstone, saveCard, saveReview } from "./vocabStore";
+import { dueCards, getAllCards, putCard, removeStored, restoreTombstone, saveCard, saveReview } from "./vocabStore";
 
 const now = new Date("2026-01-01T00:00:00Z");
 const SYNC_EPOCH = "epoch-1";
@@ -30,6 +31,18 @@ describe("vocabulary store", () => {
       late.id,
       early.id,
     ]);
+  });
+
+  it("removes the stored copy, keeping a review saved after the card was loaded", async () => {
+    const loaded = newCard("sentence-1", now);
+    await putCard(loaded);
+    expect(await saveReview(loaded, Rating.Good, new Date("2026-01-02T00:00:00Z"))).toBe(true);
+
+    const tombstone = await removeStored(loaded, new Date("2026-01-03T00:00:00Z"));
+
+    expect(tombstone.fsrs.reps).toBe(1);
+    expect(tombstone.deletedAt).not.toBeNull();
+    expect(await getAllCards()).toEqual([tombstone]);
   });
 
   it("never selects a deleted card", () => {
@@ -60,13 +73,13 @@ describe("vocabulary store", () => {
       expect(await getAllCards()).toEqual([merged]);
     });
 
-    it("rejects restoring a tombstone whose fsrs changed", async () => {
+    it("restores a tombstone that took a longer history in a sync, and keeps that history", async () => {
       const tombstone = deleteCard(newCard("sentence-1", new Date("2026-01-04T00:00:00.000Z")), new Date("2026-01-04T01:00:00.000Z"));
       await putCard(tombstone);
       await putCard({ ...tombstone, fsrs: history().fsrs });
 
-      expect(await restoreTombstone(tombstone, new Date("2026-01-05T00:00:00.000Z"))).toBe(false);
-      expect((await getAllCards())[0]).toMatchObject({ deletedAt: tombstone.deletedAt, fsrs: { reps: 3 } });
+      expect(await restoreTombstone(tombstone, new Date("2026-01-05T00:00:00.000Z"))).toBe(true);
+      expect((await getAllCards())[0]).toMatchObject({ deletedAt: null, fsrs: { reps: 3 } });
     });
   });
 });
@@ -94,6 +107,24 @@ describe("dirty flag on local writes", () => {
     await synced(tombstone);
     expect(await restoreTombstone(tombstone, new Date("2026-01-03T00:00:00Z"))).toBe(true);
     expect(await stored()).toEqual([expect.objectContaining({ deletedAt: null, dirty: true })]);
+  });
+
+  // The api drops trailing zeros from a fraction: .120Z comes back as .12Z.
+  it("restores a tombstone stored with the same instants written without trailing zeros", async () => {
+    const tombstone = deleteCard(newCard("sentence-1", now), new Date("2026-01-03T00:00:00.120Z"));
+    await putCard({ ...tombstone, updatedAt: "2026-01-03T00:00:00.12Z", deletedAt: "2026-01-03T00:00:00.12Z" });
+
+    expect(await restoreTombstone(tombstone, new Date("2026-01-04T00:00:00Z"))).toBe(true);
+  });
+
+  it("restores a tombstone after a sync reply that writes its time without trailing zeros", async () => {
+    const tombstone = deleteCard(newCard("sentence-1", now), new Date("2026-01-02T00:00:00.120Z"));
+    await putCard(tombstone);
+    const [sent] = await stored();
+    const reply = JSON.parse(JSON.stringify({ cards: [tombstone], practiceDays: [], lessonCompletion: [], learnProgress: [] }).replaceAll(".120Z", ".12Z"));
+    await mergeInto({ ...reviveSyncState(reply), syncEpoch: SYNC_EPOCH }, { cards: [sent!], learnProgress: [] });
+    expect((await getAllCards())[0]).toEqual(tombstone);
+    expect(await restoreTombstone(tombstone, new Date("2026-01-03T00:00:00Z"))).toBe(true);
   });
 
   it("saves a removed card again when this device's clock is behind the removal", async () => {

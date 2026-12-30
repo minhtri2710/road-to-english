@@ -274,6 +274,7 @@ export const lesson: Record<string, string> = {
   "Not yet": "Chưa",
   "Counted as recalled.": "Đã tính là nhớ được.",
   "It will come back in review.": "Câu này sẽ quay lại trong phần ôn tập.",
+  "You removed this sentence from review, so it won't come back.": "Bạn đã bỏ câu này khỏi phần ôn tập nên câu sẽ không quay lại.",
   "Record take {n}": "Ghi âm lần {n}",
   "Take {n}": "Lần {n}",
   "This take is recorded": "Lần này đã ghi âm xong",

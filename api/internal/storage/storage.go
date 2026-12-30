@@ -107,6 +107,24 @@ type LearnProgress struct {
 	Passed    []string `json:"passed"`
 	SkipsUsed int      `json:"skipsUsed"`
 	UpdatedAt string   `json:"updatedAt"`
+	// When each passed sentence passed, in the order of Passed, and the last Start over. A client that predates them sends neither.
+	PassedAt []string `json:"passedAt"`
+	ResetAt  *string  `json:"resetAt"`
+	// undated marks a row that came without PassedAt.
+	undated bool
+}
+
+// dated fills in what a client that predates PassedAt left out, as web canonicalLearn does: its sentences passed at UpdatedAt, and an
+// empty row is a Start over, the only change that stored one.
+func (p LearnProgress) dated() LearnProgress {
+	if p.PassedAt == nil {
+		p.undated = true
+		p.PassedAt = slices.Repeat([]string{p.UpdatedAt}, len(p.Passed))
+		if len(p.Passed) == 0 && p.ResetAt == nil {
+			p.ResetAt = &p.UpdatedAt
+		}
+	}
+	return p
 }
 
 type State struct {
@@ -371,15 +389,22 @@ func syncEpoch(ctx context.Context, tx *db.DB, userID string) (string, error) {
 }
 
 // ponytail: LWW on device wall-clock updatedAt, so clock skew between devices can pick the wrong write; upgrade = server-assigned per-card version.
-// History-preserving LWW, the rule web mergeCard implements: the newer updatedAt wins, and at equal time a tombstone beats a live card.
-// The winner is kept whole, except that a winner with fsrs.reps 0 takes the other copy's fsrs when that copy has reps > 0,
-// so a fresh save never wipes review history. The upsert therefore also updates when the incoming card loses but carries that history.
+// The rule web mergeCard implements: the newer updatedAt wins, and at equal time a tombstone beats a live card. The winner is kept
+// whole, except its fsrs, which comes from the copy with more reviews (reps only ever grows), or with the later last review when both
+// have as many, so a device that knows less history never wipes it. The upsert therefore also updates when the incoming card loses
+// but carries that history.
+// ponytail: reviews made apart on two devices don't add up, and the shorter history's are dropped; upgrade = sync a review log.
 const incomingWins = `(EXCLUDED.updated_at > cards.updated_at
 	OR (EXCLUDED.updated_at = cards.updated_at AND EXCLUDED.deleted_at IS NOT NULL AND cards.deleted_at IS NULL))`
 
+const (
+	incomingHistory = `((EXCLUDED.fsrs->>'reps')::numeric, COALESCE((EXCLUDED.fsrs->>'last_review')::timestamptz, '-infinity'))`
+	storedHistory   = `((cards.fsrs->>'reps')::numeric, COALESCE((cards.fsrs->>'last_review')::timestamptz, '-infinity'))`
+)
+
 // The client only sends locally changed cards, so every request card upserts: the server's row is
 // authoritative for anything the client did not touch.
-var syncCardSQL = strings.ReplaceAll(`
+var syncCardSQL = strings.NewReplacer("{wins}", incomingWins, "{incoming}", incomingHistory, "{stored}", storedHistory).Replace(`
 	INSERT INTO cards (user_id, id, front, back, lesson_id, sentence_id, word, fsrs, updated_at, deleted_at)
 	SELECT $1::uuid, id, front, back, lesson_id, sentence_id, word, fsrs::json, updated_at::timestamptz, deleted_at::timestamptz
 	FROM unnest($2::text[], $3::text[], $4::text[], $5::text[], $6::text[], $7::text[], $8::text[], $9::text[], $10::text[])
@@ -392,16 +417,15 @@ var syncCardSQL = strings.ReplaceAll(`
 		sentence_id = CASE WHEN {wins} THEN EXCLUDED.sentence_id ELSE cards.sentence_id END,
 		word = CASE WHEN {wins} THEN EXCLUDED.word ELSE cards.word END,
 		fsrs = CASE
-			WHEN (cards.fsrs->>'reps')::numeric > 0 AND (EXCLUDED.fsrs->>'reps')::numeric = 0 THEN cards.fsrs
-			WHEN (EXCLUDED.fsrs->>'reps')::numeric > 0 AND (cards.fsrs->>'reps')::numeric = 0 THEN EXCLUDED.fsrs
+			WHEN {incoming} > {stored} THEN EXCLUDED.fsrs
+			WHEN {stored} > {incoming} THEN cards.fsrs
 			WHEN {wins} THEN EXCLUDED.fsrs
 			ELSE cards.fsrs
 		END,
 		updated_at = CASE WHEN {wins} THEN EXCLUDED.updated_at ELSE cards.updated_at END,
 		deleted_at = CASE WHEN {wins} THEN EXCLUDED.deleted_at ELSE cards.deleted_at END
-	WHERE {wins}
-		OR ((EXCLUDED.fsrs->>'reps')::numeric > 0 AND (cards.fsrs->>'reps')::numeric = 0)
-`, "{wins}", incomingWins)
+	WHERE {wins} OR {incoming} > {stored}
+`)
 
 const syncPracticeDaySQL = `
 	INSERT INTO practice_days (user_id, date)
@@ -419,22 +443,51 @@ const syncLessonSQL = `
 	ON CONFLICT (user_id, lesson_id) DO NOTHING
 `
 
-// ponytail: LWW on device wall-clock updatedAt, as for cards; an equal time keeps the stored row.
-// passed arrives as JSON text, since unnest would flatten an array of arrays.
-const syncLearnProgressSQL = `
-	INSERT INTO learn_progress (user_id, lesson_id, passed, skips_used, updated_at)
+// mergedPassed yields the sentences of both copies passed after the latest Start over, each at its latest time.
+const mergedPassed = `FROM (
+			SELECT id, max(at) AS at
+			FROM (
+				SELECT * FROM unnest(learn_progress.passed, learn_progress.passed_at)
+				UNION ALL
+				SELECT * FROM unnest(EXCLUDED.passed, EXCLUDED.passed_at)
+			) AS copies (id, at)
+			GROUP BY id
+		) AS merged
+		WHERE at > COALESCE(GREATEST(learn_progress.reset_at, EXCLUDED.reset_at), '-infinity')`
+
+// The rule web mergeLearn implements: a sentence passed on either device after the latest Start over stays passed, and the skips are
+// the most used on one device since that Start over. The result does not depend on the order devices sync in.
+// ponytail: times are device wall clocks, as for cards, so clock skew can put a pass on the wrong side of a Start over.
+// Only here, an undated row takes the stored Start over it is newer than, as it can't say which one it follows and its skips would
+// never count; so with such rows, the skips can depend on that order.
+// passed and passed_at arrive as JSON text, since unnest would flatten an array of arrays.
+var syncLearnProgressSQL = strings.ReplaceAll(`
+	INSERT INTO learn_progress (user_id, lesson_id, passed, skips_used, updated_at, passed_at, reset_at)
 	SELECT $1::uuid, lesson_id,
 		ARRAY(SELECT id FROM json_array_elements_text(passed::json) WITH ORDINALITY AS sentence (id, place) ORDER BY place),
-		skips_used, updated_at::timestamptz
-	FROM unnest($2::text[], $3::text[], $4::integer[], $5::text[])
-		WITH ORDINALITY AS incoming (lesson_id, passed, skips_used, updated_at, position)
+		skips_used, updated_at::timestamptz,
+		ARRAY(SELECT at::timestamptz FROM json_array_elements_text(passed_at::json) WITH ORDINALITY AS sentence (at, place) ORDER BY place),
+		COALESCE(reset_at::timestamptz, (
+			SELECT stored.reset_at FROM learn_progress AS stored
+			WHERE incoming.undated AND stored.user_id = $1::uuid AND stored.lesson_id = incoming.lesson_id
+				AND stored.reset_at < incoming.updated_at::timestamptz
+		))
+	FROM unnest($2::text[], $3::text[], $4::integer[], $5::text[], $6::text[], $7::text[], $8::boolean[])
+		WITH ORDINALITY AS incoming (lesson_id, passed, skips_used, updated_at, passed_at, reset_at, undated, position)
 	ORDER BY position
 	ON CONFLICT (user_id, lesson_id) DO UPDATE SET
-		passed = EXCLUDED.passed,
-		skips_used = EXCLUDED.skips_used,
-		updated_at = EXCLUDED.updated_at
-	WHERE EXCLUDED.updated_at > learn_progress.updated_at
-`
+		passed = ARRAY(SELECT id {merged} ORDER BY at, id),
+		passed_at = ARRAY(SELECT at {merged} ORDER BY at, id),
+		skips_used = CASE
+			WHEN EXCLUDED.reset_at IS NOT DISTINCT FROM learn_progress.reset_at THEN GREATEST(EXCLUDED.skips_used, learn_progress.skips_used)
+			WHEN COALESCE(EXCLUDED.reset_at, '-infinity') > COALESCE(learn_progress.reset_at, '-infinity') THEN EXCLUDED.skips_used
+			ELSE learn_progress.skips_used
+		END,
+		reset_at = GREATEST(EXCLUDED.reset_at, learn_progress.reset_at),
+		updated_at = GREATEST(EXCLUDED.updated_at, learn_progress.updated_at)
+	WHERE (EXCLUDED.passed, EXCLUDED.passed_at, EXCLUDED.skips_used, EXCLUDED.reset_at, EXCLUDED.updated_at)
+		IS DISTINCT FROM (learn_progress.passed, learn_progress.passed_at, learn_progress.skips_used, learn_progress.reset_at, learn_progress.updated_at)
+`, "{merged}", mergedPassed)
 
 // syncBatch upserts an already validated, sorted State on tx with one statement per list.
 func syncBatch(ctx context.Context, tx *db.DB, userID string, in State) error {
@@ -466,7 +519,8 @@ func syncBatch(ctx context.Context, tx *db.DB, userID string, in State) error {
 	}); err != nil {
 		return err
 	}
-	return syncRows(ctx, tx, "learn progress", syncLearnProgressSQL, in.LearnProgress, func(progress LearnProgress) string { return progress.LessonID }, func(progress []LearnProgress) []any {
+	learnProgress := column(in.LearnProgress, LearnProgress.dated)
+	return syncRows(ctx, tx, "learn progress", syncLearnProgressSQL, learnProgress, func(progress LearnProgress) string { return progress.LessonID }, func(progress []LearnProgress) []any {
 		return []any{
 			userID,
 			column(progress, func(progress LearnProgress) string { return progress.LessonID }),
@@ -476,6 +530,12 @@ func syncBatch(ctx context.Context, tx *db.DB, userID string, in State) error {
 			}),
 			column(progress, func(progress LearnProgress) int { return progress.SkipsUsed }),
 			column(progress, func(progress LearnProgress) string { return progress.UpdatedAt }),
+			column(progress, func(progress LearnProgress) string {
+				passedAt, _ := json.Marshal(progress.PassedAt)
+				return string(passedAt)
+			}),
+			column(progress, func(progress LearnProgress) *string { return progress.ResetAt }),
+			column(progress, func(progress LearnProgress) bool { return progress.undated }),
 		}
 	})
 }
@@ -643,7 +703,7 @@ func readLessonCompletion(ctx context.Context, tx *db.DB, userID string) ([]Less
 
 func readLearnProgress(ctx context.Context, tx *db.DB, userID string) ([]LearnProgress, error) {
 	rows, err := tx.QueryContext(ctx, `
-		SELECT lesson_id, passed, skips_used, updated_at
+		SELECT lesson_id, passed, skips_used, updated_at, passed_at, reset_at
 		FROM learn_progress
 		WHERE user_id = $1
 		ORDER BY lesson_id
@@ -658,13 +718,20 @@ func readLearnProgress(ctx context.Context, tx *db.DB, userID string) ([]LearnPr
 	for rows.Next() {
 		var progress LearnProgress
 		var updatedAt time.Time
-		if err := rows.Scan(&progress.LessonID, types.SQLScanner(&progress.Passed), &progress.SkipsUsed, &updatedAt); err != nil {
+		var passedAt []time.Time
+		var resetAt *time.Time
+		if err := rows.Scan(&progress.LessonID, types.SQLScanner(&progress.Passed), &progress.SkipsUsed, &updatedAt, types.SQLScanner(&passedAt), &resetAt); err != nil {
 			return nil, fmt.Errorf("scan learn progress: %w", err)
 		}
 		if progress.Passed == nil {
 			progress.Passed = []string{}
 		}
 		progress.UpdatedAt = formatTimestamp(updatedAt)
+		progress.PassedAt = column(passedAt, formatTimestamp)
+		if resetAt != nil {
+			value := formatTimestamp(*resetAt)
+			progress.ResetAt = &value
+		}
 		learnProgress = append(learnProgress, progress)
 	}
 	if err := rows.Err(); err != nil {

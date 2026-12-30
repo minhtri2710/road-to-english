@@ -124,7 +124,11 @@ export function SentenceShadowing({
   stopMedia: StopMedia;
 }) {
   const t = useT();
-  const recorder = useRecorder();
+  const recorder = useRecorder((durationMs) => {
+    if (durationMs >= MIN_RECORDING_MS) {
+      practice("recording");
+    }
+  });
   const audioRef = useRef<HTMLAudioElement>(null);
   const [playBlocked, setPlayBlocked] = useState(false);
   const [speechFailed, setSpeechFailed] = useState(false);
@@ -148,12 +152,6 @@ export function SentenceShadowing({
     }
     return registerRecordingAudio(audio);
   }, [recorder.url]);
-
-  useEffect(() => {
-    if (recorder.state === "ready" && (recorder.durationMs ?? 0) >= MIN_RECORDING_MS) {
-      practice("recording");
-    }
-  }, [practice, recorder.state, recorder.durationMs]);
 
   useEffect(() => {
     if (!looping) {

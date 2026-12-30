@@ -83,6 +83,19 @@ func (s State) validate() error {
 		if _, err := parseTimestamp(progress.UpdatedAt); err != nil {
 			return ErrInvalidState
 		}
+		if progress.PassedAt != nil && len(progress.PassedAt) != len(progress.Passed) {
+			return ErrInvalidState
+		}
+		for _, passedAt := range progress.PassedAt {
+			if _, err := parseTimestamp(passedAt); err != nil {
+				return ErrInvalidState
+			}
+		}
+		if progress.ResetAt != nil {
+			if _, err := parseTimestamp(*progress.ResetAt); err != nil {
+				return ErrInvalidState
+			}
+		}
 	}
 	return nil
 }

@@ -124,7 +124,8 @@ describe("useSync", () => {
     vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
     const view = await renderApp({ route: (path) => (path === "/me" ? userResponse() : undefined) });
     await waitForCondition(() => syncLine(view.container) !== undefined);
-    expect(vi.getTimerCount()).toBe(1);
+    // The sync line's timer and the review deck's.
+    expect(vi.getTimerCount()).toBe(2);
     await harnessAct(async () => {
       vi.advanceTimersByTime(60_000);
     });
@@ -134,7 +135,7 @@ describe("useSync", () => {
       window.dispatchEvent(new Event("focus"));
     });
     await waitForCondition(() => syncLine(view.container)?.textContent === "Synced just now");
-    expect(vi.getTimerCount()).toBe(1);
+    expect(vi.getTimerCount()).toBe(2);
 
     await close(view);
     expect(vi.getTimerCount()).toBe(0);

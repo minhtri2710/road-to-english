@@ -194,6 +194,8 @@ describe("lesson path", () => {
 
     await click(container, "Show answer");
     await click(container, "Not yet", 1);
+    expect(container.textContent).not.toContain("It will come back in review.");
+    expect(container.textContent).toContain("You removed this sentence from review, so it won't come back.");
     await waitForActions(2);
     const tombstone = (await sentenceCards()).find((card) => card.source.sentenceId === second.id)!;
     expect(tombstone.deletedAt).not.toBeNull();

@@ -34,9 +34,13 @@ func newTestRepo(t *testing.T) *Repository {
 	return repo
 }
 
-// fsrs returns a complete FSRS object the sync contract accepts.
+// fsrs returns a complete FSRS object the sync contract accepts; a reviewed one was last reviewed at due.
 func fsrs(due string, reps int) []byte {
-	return []byte(`{"due":"` + due + `","stability":0,"difficulty":0,"elapsed_days":0,"scheduled_days":0,"learning_steps":0,"reps":` + strconv.Itoa(reps) + `,"lapses":0,"state":0}`)
+	lastReview := ""
+	if reps > 0 {
+		lastReview = `,"last_review":"` + due + `"`
+	}
+	return []byte(`{"due":"` + due + `","stability":0,"difficulty":0,"elapsed_days":0,"scheduled_days":0,"learning_steps":0,"reps":` + strconv.Itoa(reps) + `,"lapses":0,"state":0` + lastReview + `}`)
 }
 
 func createTestUser(t *testing.T, repo *Repository, email string) User {
@@ -147,6 +151,9 @@ func TestSyncStateRejectsEachInvalidClassWithoutWriting(t *testing.T) {
 		"learn progress negative skips":   func(s *State) { s.LearnProgress[0].SkipsUsed = -1 },
 		"learn progress too many skips":   func(s *State) { s.LearnProgress[0].SkipsUsed = MaxSkipsUsed + 1 },
 		"learn progress updatedAt":        func(s *State) { s.LearnProgress[0].UpdatedAt = "yesterday" },
+		"learn progress passedAt length":  func(s *State) { s.LearnProgress[0].PassedAt = []string{} },
+		"learn progress passedAt":         func(s *State) { s.LearnProgress[0].PassedAt = []string{"yesterday"} },
+		"learn progress resetAt":          func(s *State) { s.LearnProgress[0].ResetAt = &s.LearnProgress[0].LessonID },
 		"duplicate learn progress":        func(s *State) { s.LearnProgress = append(s.LearnProgress, s.LearnProgress[0]) },
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -481,8 +488,8 @@ func loadMergeRuleCases(t *testing.T) []mergeRuleCaseFixture {
 	if fixture.Comment == "" {
 		t.Fatal("shared merge-rule vectors are missing their comment")
 	}
-	if len(fixture.Cases) != 13 {
-		t.Fatalf("loaded %d shared merge-rule rows, want 13", len(fixture.Cases))
+	if len(fixture.Cases) != 16 {
+		t.Fatalf("loaded %d shared merge-rule rows, want 16", len(fixture.Cases))
 	}
 	names := make(map[string]bool, len(fixture.Cases))
 	validateCard := func(row, field string, card mergeRuleCardFixture) {
@@ -581,6 +588,34 @@ func TestCardUpsertMergeRule(t *testing.T) {
 	}
 }
 
+// Three devices' copies synced in any order end in one state, and syncing them again changes nothing.
+func TestCardUpsertMergeOrder(t *testing.T) {
+	base := inWindow()
+	copyOf := func(front string, hoursAgo time.Duration, history []byte) Card {
+		card := testCard("lesson-1:sentence-1", "lesson-1", "sentence-1", front, "card", history)
+		card.UpdatedAt = base.Add(-hoursAgo * time.Hour).Format(time.RFC3339)
+		return card
+	}
+	a := copyOf("a", 72, fsrs("2026-01-03T00:00:00Z", 3))
+	b := copyOf("b", 48, fsrs("2026-01-01T00:00:00Z", 3))
+	c := copyOf("c", 24, fsrs("2026-01-01T00:00:00Z", 0))
+	c = tombstone(c, c.UpdatedAt)
+	want := c
+	want.Fsrs = a.Fsrs
+	for _, order := range [][]Card{{a, b, c}, {a, c, b}, {b, a, c}, {b, c, a}, {c, a, b}, {c, b, a}} {
+		t.Run(order[0].Front+order[1].Front+order[2].Front, func(t *testing.T) {
+			repo := newTestRepo(t)
+			user := createTestUser(t, repo, "order@example.com")
+			for i, card := range slices.Concat(order, order) {
+				got := syncState(t, repo, user.ID, oneCardState(card))
+				if i >= 2 && !reflect.DeepEqual(got.Cards, []Card{want}) {
+					t.Fatalf("cards after push %d = %#v, want %#v", i+1, got.Cards, []Card{want})
+				}
+			}
+		})
+	}
+}
+
 func TestPracticeDaysAndLessonCompletionUnion(t *testing.T) {
 	repo := newTestRepo(t)
 	user := createTestUser(t, repo, "union@example.com")
@@ -614,32 +649,89 @@ func TestPracticeDaysAndLessonCompletionUnion(t *testing.T) {
 	}
 }
 
-// Each lesson's Learn progress is last-writer-wins on updatedAt: a newer push replaces it, even with less progress
-// (a Start over), and an older or equal one leaves it.
-func TestLearnProgressNewerUpdatedAtWins(t *testing.T) {
+// The shared vectors: rows synced in any order end in one state, and syncing them again changes nothing.
+func TestLearnProgressMerge(t *testing.T) {
+	raw, err := os.ReadFile("testdata/learn-merge.json")
+	if err != nil {
+		t.Fatalf("read shared learn-merge vectors: %v", err)
+	}
+	var fixture struct {
+		Cases []struct {
+			Name string
+			Rows []LearnProgress
+			Want LearnProgress
+		}
+	}
+	if err := json.Unmarshal(raw, &fixture); err != nil || len(fixture.Cases) == 0 {
+		t.Fatalf("decode shared learn-merge vectors: %d cases, %v", len(fixture.Cases), err)
+	}
+	// By sentence, since the order of passed carries no meaning.
+	bySentence := func(t *testing.T, progress LearnProgress) map[string]string {
+		t.Helper()
+		if len(progress.PassedAt) != len(progress.Passed) {
+			t.Fatalf("passedAt = %v, want one for each of %v", progress.PassedAt, progress.Passed)
+		}
+		times := map[string]string{}
+		for i, id := range progress.Passed {
+			times[id] = progress.PassedAt[i]
+		}
+		return times
+	}
+	for _, row := range fixture.Cases {
+		t.Run(row.Name, func(t *testing.T) {
+			repo := newTestRepo(t)
+			for n, order := range permutations(row.Rows) {
+				user := createTestUser(t, repo, strconv.Itoa(n)+"@example.com")
+				for i, progress := range slices.Concat(order, order) {
+					state := emptyState()
+					progress.LessonID = "lesson-1"
+					state.LearnProgress = []LearnProgress{progress}
+					got := syncState(t, repo, user.ID, state).LearnProgress[0]
+					if i < len(order)-1 {
+						continue
+					}
+					want := row.Want
+					if !reflect.DeepEqual(bySentence(t, got), bySentence(t, want)) || got.SkipsUsed != want.SkipsUsed || got.UpdatedAt != want.UpdatedAt || !reflect.DeepEqual(got.ResetAt, want.ResetAt) {
+						t.Fatalf("order %d after push %d = %+v, want %+v", n, i+1, got, want)
+					}
+				}
+			}
+		})
+	}
+}
+
+// An app that predates resetAt still counts its skips after a Start over: its row changed after that Start over.
+func TestLearnProgressOlderAppKeepsSkipsAfterStartOver(t *testing.T) {
 	repo := newTestRepo(t)
-	user := createTestUser(t, repo, "learn-lww@example.com")
-	push := func(progress LearnProgress) []LearnProgress {
+	user := createTestUser(t, repo, "older-skips@example.com")
+	push := func(progress LearnProgress) LearnProgress {
+		t.Helper()
 		state := emptyState()
+		progress.LessonID = "lesson-1"
 		state.LearnProgress = []LearnProgress{progress}
-		return syncState(t, repo, user.ID, state).LearnProgress
+		return syncState(t, repo, user.ID, state).LearnProgress[0]
 	}
-	started := LearnProgress{LessonID: "lesson-1", Passed: []string{"s1", "s2"}, SkipsUsed: 1, UpdatedAt: "2026-09-22T10:00:00Z"}
-	if got := push(started); !reflect.DeepEqual(got, []LearnProgress{started}) {
-		t.Fatalf("first push = %#v, want %#v", got, []LearnProgress{started})
+	push(LearnProgress{Passed: []string{"s1", "s2"}, SkipsUsed: 2, UpdatedAt: "2026-09-22T10:00:00Z"})
+	push(LearnProgress{Passed: []string{}, UpdatedAt: "2026-09-22T11:00:00Z"})
+	if got := push(LearnProgress{Passed: []string{"s1"}, SkipsUsed: 1, UpdatedAt: "2026-09-22T12:00:00Z"}); got.SkipsUsed != 1 || !slices.Equal(got.Passed, []string{"s1"}) {
+		t.Fatalf("after a skip = %+v, want s1 and 1 skip", got)
 	}
-	stale := LearnProgress{LessonID: "lesson-1", Passed: []string{"s1"}, SkipsUsed: 0, UpdatedAt: "2026-09-22T09:00:00Z"}
-	if got := push(stale); !reflect.DeepEqual(got, []LearnProgress{started}) {
-		t.Fatalf("older push = %#v, want the stored %#v", got, []LearnProgress{started})
+	if got := push(LearnProgress{Passed: []string{"s1", "s2"}, SkipsUsed: 2, UpdatedAt: "2026-09-22T10:00:00Z"}); got.SkipsUsed != 1 || !slices.Equal(got.Passed, []string{"s1"}) {
+		t.Fatalf("after a row from before the Start over = %+v, want no change", got)
 	}
-	tie := LearnProgress{LessonID: "lesson-1", Passed: []string{}, SkipsUsed: 0, UpdatedAt: started.UpdatedAt}
-	if got := push(tie); !reflect.DeepEqual(got, []LearnProgress{started}) {
-		t.Fatalf("equal-time push = %#v, want the stored %#v", got, []LearnProgress{started})
+}
+
+func permutations[T any](items []T) [][]T {
+	if len(items) < 2 {
+		return [][]T{items}
 	}
-	startOver := LearnProgress{LessonID: "lesson-1", Passed: []string{}, SkipsUsed: 0, UpdatedAt: "2026-09-23T10:00:00Z"}
-	if got := push(startOver); !reflect.DeepEqual(got, []LearnProgress{startOver}) {
-		t.Fatalf("newer Start over = %#v, want %#v", got, []LearnProgress{startOver})
+	var all [][]T
+	for i, item := range items {
+		for _, rest := range permutations(slices.Concat(items[:i], items[i+1:])) {
+			all = append(all, append([]T{item}, rest...))
+		}
 	}
+	return all
 }
 
 func TestUserStateIsolatedByUser(t *testing.T) {
@@ -650,7 +742,7 @@ func TestUserStateIsolatedByUser(t *testing.T) {
 		Cards:            []Card{testCard("lesson-1:sentence-1", "lesson-1", "sentence-1", "A", "card", fsrs("2026-01-01T00:00:00Z", 0))},
 		PracticeDays:     []PracticeDay{{Date: "2026-09-22"}},
 		LessonCompletion: []LessonCompletion{{LessonID: "lesson-a"}},
-		LearnProgress:    []LearnProgress{{LessonID: "lesson-a", Passed: []string{"sentence-1"}, SkipsUsed: 0, UpdatedAt: "2026-09-22T10:00:00Z"}},
+		LearnProgress:    []LearnProgress{{LessonID: "lesson-a", Passed: []string{"sentence-1"}, SkipsUsed: 0, UpdatedAt: "2026-09-22T10:00:00Z", PassedAt: []string{"2026-09-22T09:00:00Z"}}},
 	}
 	stateB := State{
 		Cards:            []Card{testCard("lesson-2:sentence-2", "lesson-2", "sentence-2", "B", "card", fsrs("2026-01-01T00:00:00Z", 0))},
@@ -1017,7 +1109,8 @@ func TestSyncStateStoresEveryRowExactly(t *testing.T) {
 		in.Cards = append(in.Cards, card)
 		in.PracticeDays = append(in.PracticeDays, PracticeDay{Date: "2026-01-0" + strconv.Itoa(i+1)})
 		in.LessonCompletion = append(in.LessonCompletion, LessonCompletion{LessonID: sentenceID})
-		in.LearnProgress = append(in.LearnProgress, LearnProgress{LessonID: sentenceID, Passed: []string{"z" + text, text, "a"}[:i%4], SkipsUsed: i, UpdatedAt: "2026-01-01T00:00:00.12" + strconv.Itoa(i+1) + "Z"})
+		updatedAt := "2026-01-01T00:00:00.12" + strconv.Itoa(i+1) + "Z"
+		in.LearnProgress = append(in.LearnProgress, LearnProgress{LessonID: sentenceID, Passed: []string{"z" + text, text, "a"}[:i%4], SkipsUsed: i, UpdatedAt: updatedAt, PassedAt: []string{updatedAt, "2026-01-01T00:00:00Z", updatedAt}[:i%4], ResetAt: []*string{nil, &updatedAt}[i%2]})
 	}
 
 	syncState(t, repo, user.ID, in)

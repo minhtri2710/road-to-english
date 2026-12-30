@@ -29,6 +29,7 @@ import type { PracticeMode } from "../lib/progress";
 import { LEARN_MODE_KEY, SKIPS_PER_LESSON } from "../lib/learnProgress";
 import { PRONUNCIATION_CHECK_KEY, readPref, writePref } from "../lib/prefs";
 import { recognitionSupported } from "../lib/recognition";
+import { hasWordsToSay } from "../lib/shadowScore";
 import { speechSupported, stopSpeaking } from "../lib/speech";
 import { loadStressDict, type StressDict } from "../lib/stress";
 import type { NewCard, VocabCard } from "../lib/vocab";
@@ -269,6 +270,12 @@ export function LessonDetail({
   // Learn progress renders only what committed: a pending read shows loading, a failed one an Alert.
   const learnState = useLearnProgress(data.id);
   const passedIds = new Set(learnState.progress?.passed ?? []);
+  // A line without words has nothing to say, so it opens with the sentence before it. Not saved.
+  for (const { id, text } of data.sentences) {
+    if (passedIds.has(id)) continue;
+    if (hasWordsToSay(text)) break;
+    passedIds.add(id);
+  }
   // An imported row can exceed the lesson's skip budget; it just can't gain more.
   const skipsLeft = Math.max(0, SKIPS_PER_LESSON - (learnState.progress?.skipsUsed ?? 0));
   const failedChange = learnState.failed;
@@ -359,6 +366,10 @@ export function LessonDetail({
   }, [requestedIndex, guidedIndex]);
   // Learn mode one sentence at a time: the stage and shadow bar, with the transcript beside them.
   const learnGuided = learnOn && guidedIndex !== null;
+  // Learn has no Loop, so a loop left on would start again on the way back to Free.
+  useEffect(() => {
+    if (learnGuided) setLoopingSentenceId(null);
+  }, [learnGuided]);
   // Bumped on a committed Start over so the sentence's own state resets with it.
   const [learnRun, setLearnRun] = useState(0);
   // One handler for Start over and its failed-save retry: the UI resets only once the commit lands.
@@ -401,6 +412,7 @@ export function LessonDetail({
     recall,
     bankWords,
     savedCardIds,
+    removedCardIds: new Set(cards.filter((card) => card.deletedAt !== null).map((card) => card.id)),
     addCard,
     removeCard,
     undoRemove,
@@ -555,8 +567,8 @@ export function LessonDetail({
           <VStack gap={1}>
             <div className={stylex.props(styles.player).className}>
               <div ref={video.containerRef} className={stylex.props(styles.video).className} />
-              {/* Hidden text stays hidden in the caption too, as does the lesson's text in Listen first. */}
-              {clipSentence && showTranscript && !hiddenText.has(clipSentence.id) && (mode !== "listen" || listenRevealed) && (
+              {/* Hidden text stays hidden in the caption too, as do the lesson's text in Listen first and the answer to type. */}
+              {clipSentence && showTranscript && !hiddenText.has(clipSentence.id) && (mode === "shadow" || (mode === "listen" && listenRevealed)) && (
                 <div data-testid="video-caption" className={stylex.props(styles.caption).className}>
                   <p lang="en" className={stylex.props(styles.captionEn).className}>{clipSentence.text}</p>
                   {showVietnamese && clipSentence.vi && (
@@ -655,7 +667,8 @@ export function LessonDetail({
                 on: learnOn,
                 setOn: setLearn,
                 skipsLeft,
-                progressCount: learnState.progress ? learnState.progress.passed.length : null,
+                progressCount: learnState.progress ? passedIds.size : null,
+                started: (learnState.progress?.passed.length ?? 0) > 0 || skipsLeft < SKIPS_PER_LESSON,
                 saving: learnState.saving,
                 retrySave:
                   failedChange && learnState.progress

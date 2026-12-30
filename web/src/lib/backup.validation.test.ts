@@ -216,6 +216,8 @@ describe("sync state validation", () => {
   it("keeps valid Learn progress and rejects a broken entry", () => {
     const progress = { lessonId: "lesson-1", passed: ["s1", "s2"], skipsUsed: 1, updatedAt: "2026-09-22T10:00:00Z" };
     expect(reviveSyncState({ ...state(), learnProgress: [progress] }).learnProgress).toEqual([progress]);
+    const dated = { ...progress, passedAt: ["2026-09-22T09:00:00Z", "2026-09-22T10:00:00Z"], resetAt: "2026-09-22T08:00:00Z" };
+    expect(reviveSyncState({ ...state(), learnProgress: [dated] }).learnProgress).toEqual([dated]);
     for (const broken of [
       { ...progress, lessonId: "" },
       { ...progress, passed: ["s1", "s1"] },
@@ -223,6 +225,9 @@ describe("sync state validation", () => {
       { ...progress, skipsUsed: -1 },
       { ...progress, skipsUsed: 1.5 },
       { ...progress, updatedAt: "yesterday" },
+      { ...dated, passedAt: ["2026-09-22T09:00:00Z"] },
+      { ...dated, passedAt: ["2026-09-22T09:00:00Z", "yesterday"] },
+      { ...dated, resetAt: "yesterday" },
     ]) {
       expect(() => reviveSyncState({ ...state(), learnProgress: [broken] }), JSON.stringify(broken)).toThrow(
         "Invalid Learn progress at index 0.",

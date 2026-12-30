@@ -52,9 +52,10 @@ export function weekView(days: string[], today: string): { key: string; label: s
 export const MAX_FREEZES = 2;
 
 // Walks sorted unique days: every 7th consecutive day earns a freeze (max 2 held);
-// a single missed day spends one freeze and keeps the streak.
+// a single missed day spends one freeze and keeps the streak. A day after today, synced from a device
+// whose date is ahead, is ignored.
 export function streakState(days: string[], today: string): { streak: number; freezes: number } {
-  const sorted = [...new Set(days)].sort();
+  const sorted = [...new Set(days)].filter((day) => day <= today).sort();
   let running = 0;
   let freezes = 0;
   let last: string | undefined;
