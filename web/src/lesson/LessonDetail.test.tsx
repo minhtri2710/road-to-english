@@ -1086,6 +1086,20 @@ describe("LessonDetail", () => {
       expect((await withDb((db) => db.getAll("learnProgress"))).map((row) => row.passed)).toEqual([["s2"]]);
     });
 
+    it("asks for no speech on a Learn line without words", async () => {
+      const [first] = greetingsLesson.sentences;
+      const { container } = await openPractice({ ...greetingsLesson, sentences: [{ ...first, id: "s1", text: "♪♪" }, { ...first, id: "s2" }] });
+      await click(container, "One at a time");
+      await click(container, "Display");
+      await clickElement(Array.from(container.querySelectorAll<HTMLElement>('[role="radio"]')).find((radio) => radio.textContent?.trim() === "Learn"), "Learn");
+      await settle();
+      expect(container.querySelector<HTMLButtonElement>('[aria-label="Say the sentence"]')!.disabled).toBe(true);
+      expect(container.textContent).toContain("This line has no words to say.");
+      await click(container, "Next");
+      expect(container.querySelector<HTMLButtonElement>('[aria-label="Say the sentence"]')!.disabled).toBe(false);
+      expect(container.textContent).not.toContain("This line has no words to say.");
+    });
+
     it("runs one practice medium at a time across sentences", async () => {
       const view = await openPractice();
       const { container, speech } = view;
