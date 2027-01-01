@@ -824,13 +824,13 @@ describe("ReviewDeck", () => {
       await click(container, "Say it");
       await hear("I can swim");
       expect(container.querySelector('[data-motion="answer-nudge"]')).not.toBeNull();
-      expect(container.textContent).toContain('"can\'t" is missing, which changes the meaning of the sentence.');
+      expect(container.textContent).toContain('The negative word "can\'t" is missing.');
 
       await click(container, "Try again");
       await click(container, "Say it");
       await hear("I can't never swim");
       expect(container.querySelector('[data-motion="answer-nudge"]')).not.toBeNull();
-      expect(container.textContent).toContain('"never" is extra, which changes the meaning of the sentence.');
+      expect(container.textContent).toContain('The negative word "never" is extra.');
     });
 
     it("shows a recognition failure and Try again clears it", async () => {

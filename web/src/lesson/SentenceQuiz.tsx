@@ -120,14 +120,14 @@ function CorrectMark() {
   );
 }
 
-// Names each negative word that was missing or extra, as it turns the sentence's meaning around.
+// Names each negative word that was missing or extra.
 export function NegationNotes({ slips }: { slips: NegationSlip[] }) {
   const t = useT();
   return slips.map(({ kind, word }, index) => (
     <Text as="p" key={index}>
       {kind === "missing"
-        ? t('"{word}" is missing, which changes the meaning of the sentence.', { word })
-        : t('"{word}" is extra, which changes the meaning of the sentence.', { word })}
+        ? t('The negative word "{word}" is missing.', { word })
+        : t('The negative word "{word}" is extra.', { word })}
     </Text>
   ));
 }

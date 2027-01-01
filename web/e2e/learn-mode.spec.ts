@@ -208,7 +208,7 @@ test.describe("Learn mode", () => {
     await gate(page).getByRole("button", { name: "Say the sentence" }).click();
     await expect(gate(page).getByText("Not yet · 69 points")).toBeVisible();
     await expect(gate(page).getByText("not (extra)")).toBeVisible();
-    await expect(page.getByTestId("feedback-card")).toContainText('"not" is extra, which changes the meaning of the sentence.');
+    await expect(page.getByTestId("feedback-card")).toContainText('The negative word "not" is extra.');
     await expect(next(page)).toBeDisabled();
     expect(await axe(page)).toEqual([]);
 

@@ -399,6 +399,7 @@ export function FeedbackCard({ result, children }: { result: ShadowScore; childr
     <div className={stylex.props(styles.feedback).className} data-testid="feedback-card">
       <div className={stylex.props(styles.feedbackText).className}>
         <NegationNotes slips={result.negationSlips} />
+        {result.negationSlips.length > 0 && <Text as="p">{t("That changes the meaning, so the sentence does not pass yet.")}</Text>}
         {worst && (
           <Text as="p">
             {worst.heard
