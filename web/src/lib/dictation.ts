@@ -1,4 +1,4 @@
-import { sameSpoken } from "./spokenForms";
+import { sameSpoken, type SpokenWord } from "./spokenForms";
 import { cardWord, isCardWord, replaceWords, splitWords, trimToWord, wordRuns } from "./words";
 
 function normalize(s: string): string {
@@ -83,13 +83,20 @@ function referenceWords(reference: string): { token: string; word: string; writt
 }
 
 // The text's tokens with their apostrophes ("we're"), which tell a contraction from a word spelled
-// like it ("were"). One form per token.
-function spokenForms(text: string): string[] {
-  return text.split(/\s+/).flatMap((chunk) => {
+// like it ("were"), and with the punctuation between them. One word per token.
+function spokenWords(text: string): SpokenWord[] {
+  const spoken: SpokenWord[] = [];
+  for (const chunk of text.split(/\s+/).filter(Boolean)) {
     const parts = tokens(chunk);
     const forms = chunk.toLowerCase().normalize("NFC").replace(/’/g, "'").match(/[\p{L}\p{N}][\p{L}\p{M}\p{N}']*/gu) ?? [];
-    return parts.map((token, index) => (forms.length === parts.length && cardWord(forms[index]) === token ? forms[index].replace(/'+$/, "") : token));
-  });
+    const last = spoken.at(-1);
+    if (last && /^[^\p{L}\p{N}]/u.test(chunk)) last.breaks = true;
+    parts.forEach((token, index) => {
+      const form = forms.length === parts.length && cardWord(forms[index]) === token ? forms[index].replace(/'+$/, "") : token;
+      spoken.push({ form, breaks: index < parts.length - 1 || /[^\p{L}\p{M}\p{N}]$/u.test(chunk) });
+    });
+  }
+  return spoken;
 }
 
 // Typed text against the reference: every word has to be written as the lesson writes it.
@@ -100,8 +107,8 @@ export function diffWords(typed: string, reference: string): WordDiff[] {
 // What the recognizer heard against the reference: another written form of the same spoken words
 // ("I'm" for "I am", "ok" for "okay") is correct too, and shows the lesson's own words.
 export function diffSpoken(heard: string, reference: string): WordDiff[] {
-  const ref = spokenForms(reference);
-  const got = spokenForms(heard);
+  const ref = spokenWords(reference);
+  const got = spokenWords(heard);
   return align(tokens(heard), referenceWords(reference), (i, j) => sameSpoken(ref, i, got, j));
 }
 
