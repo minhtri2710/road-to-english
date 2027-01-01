@@ -44,6 +44,8 @@ const ENDINGS = new Map([
 // Words whose "'s" is never a possessive, and whose "'d" is never "did".
 const QUESTION_WORDS = words("what where who how when");
 const S_HOSTS = new Set([...words("it he she that there here"), ...QUESTION_WORDS]);
+// What follows "is" and not "does" in a question ("Where's he from?", and not "What's he want?").
+const AFTER_IS_IT = words("a about an at called for from here in made my now on so the there this today tonight up with your");
 const D_HOSTS = words("i you he she it we they that there who");
 
 // Adverbs that stand between "'s" or "'d" and the word that settles it, beside those in -ly.
@@ -51,7 +53,7 @@ const ADVERBS = words("all almost already also always both even ever finally jus
 
 // Verbs as "would" and "going to" take them, all different from their participle.
 const BARE = words(
-  "accept add agree appreciate ask be bring buy call change check choose cook do drink drive eat enjoy expect explain feel find fly get give go hate have help hope invite join keep know learn leave like live look love make meet mind move need open order pay pick play prefer rather recommend say see send share show sing sit sleep speak spend stand start stay stop study suggest swim take talk teach tell think travel try use visit wait walk want wear win wish work write",
+  "accept add agree appreciate ask be bring buy call change check choose cook do drink drive eat enjoy expect explain feel find get give go hate have help hope invite join keep know learn leave like live look love make meet mind move need open order pay pick play prefer rather recommend say see send share show sing sit sleep speak spend stand start stay stop study suggest swim take talk teach tell think travel try use visit wait walk want wear win wish work write",
 );
 // Participles that a subject takes with "has" or "had" alone, or that are no adjective before a noun.
 const PARTICIPLES = words("been got had gone done seen taken given eaten told said thought brought bought heard met made written");
@@ -59,17 +61,17 @@ const PERFECT = words("been got had");
 // The other irregular participles. They can follow "is" too ("it's lost") or describe a noun
 // ("broken windows").
 const UNSURE = words(
-  "arisen awoken beaten become begun bent bet bid bitten bled blown bound bred broadcast broken built burnt burst cast caught chosen clung come cost crept cut dealt drawn dreamt driven drunk dug dwelt fallen fed felt fled flown forbidden forecast forgiven forgotten fought found frozen gotten ground grown held hidden hit hung hurt kept knelt knit known laid lain leant leapt learnt led left lent let lit lost meant mistaken misunderstood mown outgrown overcome overslept overtaken paid proven put quit read rebuilt rewritten ridden risen run rung sat sent set sewn shaken shed shone shot shown shrunk shut slain slept slid slit smelt sold sought sown sped spelt spent spilt spit split spoilt spoken spread sprung spun stolen stood struck strung stuck stung stunk sung sunk sunburnt swept swollen sworn swum swung taught thrown thrust torn trodden undergone understood undertaken undone upset wept withdrawn woken won worn wound woven wrung",
+  "arisen awoken beat beaten become begun bent bet bid bitten bled blown bound bred broadcast broken built burnt burst cast caught chosen clung come cost crept cut dealt drawn dreamt driven drunk dug dwelt fallen fed felt fled flown forbidden forecast forgiven forgotten fought found frozen gotten ground grown held hidden hit hung hurt kept knelt knit known laid lain leant leapt learnt led left lent let lit lost meant mistaken misunderstood mown outgrown overcome overslept overtaken paid proven put quit read rebuilt repaid rewritten ridden risen run rung sat sent set sewn shaken shed shone shot shown shrunk shut slain slept slid slit smelt sold sought sown sped spelt spent spilt spit split spoilt spoken spread sprung spun stolen stood struck strung stuck stung stunk sung sunk sunburnt swept swollen sworn swum swung taught thrown thrust torn trodden undergone understood undertaken undone upset wept withdrawn woken won worn wound woven wrung",
 );
 // Those written like their verb, so "'d" before them can be "would" too ("I'd put it here").
 const LIKE_BARE = words(
-  "become bet bid broadcast burst cast come cost cut forecast hit hurt knit let overcome put quit read run set shed shut slit split spread thrust upset",
+  "beat become bet bid broadcast burst cast come cost cut forecast hit hurt knit let overcome put quit read run set shed shut slit split spread thrust upset",
 );
 // Words in -ed that are no participle, or an adjective after "is".
-const ED_OTHERS = words("bed feed hundred indeed need red sacred seed shed speed weed worried tired excited interested");
+const ED_OTHERS = words("bed bleed exceed feed hundred indeed need proceed red sacred seed shed speed succeed weed worried tired excited interested");
 // Participles that often describe what someone has ("she has limited time").
 const DESCRIBING = words(
-  "added advanced baked bent boiled broken burnt canned colored coloured cut damaged detailed dried experienced fallen fried frozen gifted grilled hidden increased iced known left limited mashed mixed painted pointed proven reduced related repeated roasted set shared skilled smoked spoken stolen striped swollen talented torn unexpected unlimited unused used worn",
+  "added advanced baked bent boiled broken burnt canned colored coloured cut damaged detailed dried dyed experienced fallen fried frozen gifted grilled hidden increased iced known left limited mashed mixed painted pointed proven reduced related repeated roasted scrambled set shared skilled smoked spoken stolen striped swollen talented torn unexpected unlimited unused used worn",
 );
 // What follows a participle of "has" and no participle that describes a noun.
 const AFTER_PARTICIPLE = words(
@@ -89,13 +91,14 @@ function clauseAfter(ref: SpokenWord[], index: number): string[] {
 const maybeParticiple = (form: string) => PARTICIPLES.has(form) || UNSURE.has(form) || (form.endsWith("ed") && !ED_OTHERS.has(form));
 
 // Whether the reference's contraction, with this host and the words after it, can only mean `full`.
-function means(host: string, full: string, [next = "", then = ""]: string[]): boolean {
+function means(host: string, full: string, [next = "", then = "", last = ""]: string[]): boolean {
   switch (full) {
     case "is":
       if (!S_HOSTS.has(host) || maybeParticiple(next)) return false;
       if (!QUESTION_WORDS.has(host) || !["he", "she", "it", "this", "that"].includes(next)) return true;
-      // "What's he want?" is "does" and "Where's he gone?" is "has".
-      return ["like", "called"].includes(then) || !(BARE.has(then) || maybeParticiple(then) || ["cost", "matter", "mean"].includes(then));
+      if (then === "like") return last !== "to";
+      if (host === "who" && (next === "this" || next === "that") && !BARE.has(then) && !maybeParticiple(then)) return true;
+      return then === "" || then.endsWith("ing") || AFTER_IS_IT.has(then);
     case "has":
       return S_HOSTS.has(host) && PERFECT.has(next);
     case "would":
