@@ -1,3 +1,4 @@
+import { sameSpoken } from "./spokenForms";
 import { cardWord, isCardWord, replaceWords, splitWords, trimToWord, wordRuns } from "./words";
 
 function normalize(s: string): string {
@@ -81,12 +82,38 @@ function referenceWords(reference: string): { token: string; word: string; writt
   });
 }
 
-// Word-level edit distance (Levenshtein over normalize() tokens), walked
-// forward from a suffix table. Ties prefer match, then substitution.
+// The text's tokens with their apostrophes ("we're"), which tell a contraction from a word spelled
+// like it ("were"). One form per token.
+function spokenForms(text: string): string[] {
+  return text.split(/\s+/).flatMap((chunk) => {
+    const parts = tokens(chunk);
+    const forms = chunk.toLowerCase().normalize("NFC").replace(/’/g, "'").match(/[\p{L}\p{N}][\p{L}\p{M}\p{N}']*/gu) ?? [];
+    return parts.map((token, index) => (forms.length === parts.length && cardWord(forms[index]) === token ? forms[index].replace(/'+$/, "") : token));
+  });
+}
+
+// Typed text against the reference: every word has to be written as the lesson writes it.
 export function diffWords(typed: string, reference: string): WordDiff[] {
-  const words = referenceWords(reference);
+  return align(tokens(typed), referenceWords(reference), () => null);
+}
+
+// What the recognizer heard against the reference: another written form of the same spoken words
+// ("I'm" for "I am", "ok" for "okay") is correct too, and shows the lesson's own words.
+export function diffSpoken(heard: string, reference: string): WordDiff[] {
+  const ref = spokenForms(reference);
+  const got = spokenForms(heard);
+  return align(tokens(heard), referenceWords(reference), (i, j) => sameSpoken(ref, i, got, j));
+}
+
+// Word-level edit distance (Levenshtein over normalize() tokens), walked forward from a suffix
+// table. Ties prefer match, then substitution. `group` gives how many reference and typed tokens
+// from i and j on match together without being equal.
+function align(
+  got: string[],
+  words: { token: string; word: string; written: string }[],
+  group: (i: number, j: number) => [ref: number, got: number] | null,
+): WordDiff[] {
   const ref = words.map((entry) => entry.token);
-  const got = tokens(typed);
   const cost = Array.from({ length: ref.length + 1 }, () =>
     new Array<number>(got.length + 1).fill(0),
   );
@@ -94,12 +121,15 @@ export function diffWords(typed: string, reference: string): WordDiff[] {
     for (let j = got.length; j >= 0; j--) {
       if (i === ref.length) cost[i][j] = got.length - j;
       else if (j === got.length) cost[i][j] = ref.length - i;
-      else
+      else {
+        const grouped = group(i, j);
         cost[i][j] = Math.min(
           cost[i + 1][j + 1] + (ref[i] === got[j] ? 0 : 1),
           cost[i + 1][j] + 1,
           cost[i][j + 1] + 1,
+          grouped ? cost[i + grouped[0]][j + grouped[1]] : Infinity,
         );
+      }
     }
   }
 
@@ -108,6 +138,13 @@ export function diffWords(typed: string, reference: string): WordDiff[] {
   let j = 0;
   while (i < ref.length || j < got.length) {
     if (i < ref.length && j < got.length) {
+      const grouped = group(i, j);
+      if (grouped && cost[i][j] === cost[i + grouped[0]][j + grouped[1]]) {
+        for (const { word, written } of words.slice(i, i + grouped[0])) diff.push({ kind: "correct", word, written });
+        i += grouped[0];
+        j += grouped[1];
+        continue;
+      }
       const same = ref[i] === got[j];
       if (cost[i][j] === cost[i + 1][j + 1] + (same ? 0 : 1)) {
         diff.push(

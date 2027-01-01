@@ -1,4 +1,4 @@
-import { diffWords } from "./dictation";
+import { diffSpoken } from "./dictation";
 
 // A sentence passes Shadow Gate at this score, which unlocks the next sentence.
 export const PASS_SCORE = 70;
@@ -56,15 +56,15 @@ export function wordLevel(score: number): WordLevel {
 
 // False for a line of symbols only ("♪♪"), which nothing said can score.
 export function hasWordsToSay(text: string): boolean {
-  return diffWords("", text).length > 0;
+  return diffSpoken("", text).length > 0;
 }
 
 // Scores what the recognizer heard against the sentence, word by word: a matched word scores 100,
-// a replaced word scores its spelling similarity (a near miss lands in "fair"), a missed word 0.
-// Extra words lower nothing, as recognizers often add fillers. The sentence score is the mean.
+// also in another written form ("I'm" for "I am"), a replaced word scores its spelling similarity (a
+// near miss lands in "fair"), a missed word 0. Extra words lower nothing, as recognizers often add fillers. The sentence score is the mean.
 export function scoreShadow(transcript: string, reference: string): ShadowScore {
   const words: ScoredWord[] = [];
-  for (const entry of diffWords(transcript, reference)) {
+  for (const entry of diffSpoken(transcript, reference)) {
     if (entry.kind === "correct") {
       words.push({ word: entry.word, level: "good", score: 100 });
     } else if (entry.kind === "replaced") {

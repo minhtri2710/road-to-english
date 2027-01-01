@@ -11,7 +11,7 @@ import { Status } from "../components/feedback";
 import { IconLabel } from "../components/icons";
 import { sharedStyles } from "../components/styles";
 import type { PracticeMode } from "../lib/progress";
-import { blankFor, blankMatches, diffWords, endingHints, hintFor, wordBank, type WordDiff } from "../lib/dictation";
+import { blankFor, blankMatches, diffSpoken, diffWords, endingHints, hintFor, wordBank, type WordDiff } from "../lib/dictation";
 import { hasWordsToSay } from "../lib/shadowScore";
 import { speak, speechSupported } from "../lib/speech";
 import { tr, useT } from "../i18n";
@@ -142,7 +142,7 @@ export function WordDiffResult({
   stopMedia: () => void;
 }) {
   const t = useT();
-  const diff = diffWords(answer, text);
+  const diff = (verb === "said" ? diffSpoken : diffWords)(answer, text);
   const total = diff.filter((entry) => entry.kind !== "extra").length;
   const matched = diff.filter((entry) => entry.kind === "correct").length;
   const endings = endingHints(diff);

@@ -10,7 +10,7 @@ import { Status } from "../components/feedback";
 import { IconLabel } from "../components/icons";
 import { sharedStyles } from "../components/styles";
 import type { StopMedia } from "../hooks/usePracticeMedia";
-import { diffWords } from "../lib/dictation";
+import { diffSpoken, diffWords } from "../lib/dictation";
 import { recognizeOnce } from "../lib/recognition";
 import { speak, speechSupported } from "../lib/speech";
 import { AnswerForm, WordDiffResult } from "./SentenceQuiz";
@@ -34,6 +34,10 @@ const styles = stylex.create({
 // One attempt round. An exact match counts at once; several English sentences can be right for one
 // Vietnamese prompt, so the learner judges any other answer, and a revealed one. Null until judged.
 type Result = { kind: "said" | "typed"; answer: string; recalled: boolean | null } | { kind: "revealed"; recalled: boolean | null };
+
+function matches(kind: "said" | "typed", answer: string, text: string): boolean {
+  return (kind === "said" ? diffSpoken : diffWords)(answer, text).every((entry) => entry.kind === "correct");
+}
 
 // Recall: only the Vietnamese shows, and the learner produces the English.
 export function SentenceRecall({
@@ -93,7 +97,7 @@ export function SentenceRecall({
     setResult(next);
   };
   const judge = (kind: "said" | "typed", answer: string) => {
-    const matched = diffWords(answer, text).every((entry) => entry.kind === "correct");
+    const matched = matches(kind, answer, text);
     show({ kind, answer, recalled: matched ? true : null });
     if (matched) recall(true);
   };
@@ -132,7 +136,7 @@ export function SentenceRecall({
     requestAnimationFrame(() => inputRef.current?.focus());
   };
 
-  const matched = result !== null && result.kind !== "revealed" && diffWords(result.answer, text).every((entry) => entry.kind === "correct");
+  const matched = result !== null && result.kind !== "revealed" && matches(result.kind, result.answer, text);
   const question = result?.kind === "revealed" ? t("Did you have it?") : t("Another sentence can be right too. Does yours mean the same?");
 
   return (
