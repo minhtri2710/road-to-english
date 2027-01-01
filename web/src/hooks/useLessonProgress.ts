@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Lesson } from "../api/lessons";
 import { todayKey, type PracticeMode } from "../lib/progress";
 import { queueMissed, recordRecall } from "../lib/recall";
+import { hasWordsToSay } from "../lib/shadowScore";
 import { sentenceCard, wordCard, type NewCard } from "../lib/vocab";
 import { cardWord, isCardWord } from "../lib/words";
 
@@ -31,9 +32,13 @@ export function useLessonProgress(
     setPracticedCount(practiced.current.size);
     void recordPractice({ newCard: false });
   };
-  // Sentences attempted in any mode this visit; attempting every one completes the lesson.
+  // A line without words ("♪♪") has nothing to answer, so no step and no completion waits for it.
+  const practisable = data.sentences.filter((sentence) => hasWordsToSay(sentence.text));
+  const everySentence = (...modes: PracticeMode[]) =>
+    practisable.length > 0 && practisable.every((sentence) => modes.some((mode) => hasPracticed(sentence.id, mode)));
+  // Sentences attempted in any mode this visit; attempting every one with words completes the lesson.
   const [attempted, setAttempted] = useState<ReadonlySet<string>>(new Set());
-  const allAttempted = data.sentences.every((sentence) => attempted.has(sentence.id));
+  const allAttempted = practisable.length > 0 && practisable.every((sentence) => attempted.has(sentence.id));
   const practice = (sentenceId: string, mode: PracticeMode) => {
     setAttempted((current) => (current.has(sentenceId) ? current : new Set(current).add(sentenceId)));
     count(`${sentenceId}:${mode}`);
@@ -111,6 +116,8 @@ export function useLessonProgress(
   }, [allAttempted, completed]);
 
   return {
+    practisable,
+    everySentence,
     hasPracticed,
     allAttempted,
     practice,

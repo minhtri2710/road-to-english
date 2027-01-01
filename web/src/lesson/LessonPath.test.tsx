@@ -290,6 +290,21 @@ describe("lesson path", () => {
     expect(doneSteps(container)).toEqual(["Dictation"]);
   });
 
+  it("finishes a step and the lesson without the lines that have no words", async () => {
+    installSpeechFakes();
+    const { container } = await openLesson({
+      ...greetingsLesson,
+      sentences: [{ ...first, id: "s1", text: "♪♪" }, { ...first, id: "s2", text: "Good morning." }],
+    });
+    await click(container, "Fill the blank");
+    expect(container.textContent).not.toContain("Lesson practised");
+    await submitInput(container.querySelector<HTMLInputElement>("#blank-s2")!, "morning");
+    expect(doneSteps(container)).toEqual(["Fill the blank"]);
+    expect(container.textContent).toContain("Lesson practised");
+    await waitForCondition(() => container.textContent!.includes("Practised"));
+    expect([...(await progressStore.readProgressSnapshot("2026-01-01")).completedLessons]).toEqual([greetingsLesson.id]);
+  });
+
   it("suggests Listen first in a lesson not yet practised, one press away", async () => {
     installSpeechFakes();
     const { container } = await openLesson(dialogue);
