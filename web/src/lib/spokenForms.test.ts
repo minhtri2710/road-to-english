@@ -51,6 +51,14 @@ const SETTLED: [heard: string, reference: string][] = [
   ["I'd finished", "I had finished."],
   ["he's broken the window", "He has broken the window."],
   ["no it is not", "No, it's not."],
+  ["what is it like", "What's it like?"],
+  ["who is that girl", "Who's that girl?"],
+  ["what is this called", "What's this called?"],
+  ["she's visited Hanoi", "She has visited Hanoi."],
+  ["he's learned English", "He has learned English."],
+  ["I had finished my homework", "I'd finished my homework."],
+  ["she had lost her keys", "She'd lost her keys."],
+  ["I would work here", "I'd work here."],
 ];
 
 describe("speech", () => {
@@ -95,6 +103,10 @@ describe("speech", () => {
     ["an unclear irregular participle", "it is cost me a lot", "It's cost me a lot."],
     ["an unclear participle after an adverb", "he is completely finished", "He's completely finished."],
     ["is for does", "what is he want", "What's he want?"],
+    ["is for does, with cost", "what is it cost", "What's it cost?"],
+    ["a question with has", "where is he gone", "Where's he gone?"],
+    ["a place after going to", "I'm gonna work now", "I'm going to work now."],
+    ["has for owning a noun in -ed", "he's speed", "He has speed."],
     ["has for owning, before a participle", "she's limited time", "She has limited time."],
     ["has for owning something broken", "it's broken windows", "It has broken windows."],
     ["can for can't", "I can swim", "I can't swim."],
