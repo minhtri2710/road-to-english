@@ -119,6 +119,8 @@ async function networkFirst(request, cacheName, fallbackKey) {
     if (cached) return cached;
     throw error;
   }
+  // A server or proxy that answers but is failing is as good as offline.
+  if (response.status >= 500) return (await cache.match(fallbackKey ?? request, MATCH).catch(() => undefined)) ?? response;
   if (storable(response)) await putSafe(cache, fallbackKey ?? request, response.clone());
   return response;
 }

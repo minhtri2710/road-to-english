@@ -178,6 +178,7 @@ export const lesson: Record<string, string> = {
     "Đạt {score} điểm để mở câu tiếp theo. Nghe chậm rồi thử lại.",
   "Unlocked": "Đã mở khoá",
   "Say it again any time to practise.": "Bạn có thể nói lại bất cứ lúc nào để luyện thêm.",
+  "This line has no words to say.": "Dòng này không có từ nào để nói.",
   "Your turn": "Đến lượt bạn",
   "Say the sentence. Reach {score} points to open the next one.":
     "Nói câu này. Đạt {score} điểm để mở câu tiếp theo.",

@@ -140,6 +140,26 @@ describe("useAuth", () => {
     expect(fetchMe).toHaveBeenCalledTimes(1);
   });
 
+  it("clears the error of a /me that failed during a sign-in once the sign-in succeeds", async () => {
+    const me = deferred<AuthUser | null>();
+    vi.mocked(fetchMe).mockReturnValueOnce(me.promise);
+    await mount();
+    const request = deferred<AuthUser>();
+    vi.mocked(signIn).mockReturnValueOnce(request.promise);
+    let signedIn!: Promise<void>;
+    await harnessAct(async () => {
+      signedIn = state.signIn(user.email, "correct password");
+    });
+    await harnessAct(async () => me.reject(new TypeError("Failed to fetch")));
+    await harnessAct(async () => {
+      request.resolve(user);
+      await signedIn;
+    });
+
+    expect(state.user).toEqual(user);
+    expect(state.error).toBeNull();
+  });
+
   it("clears the current error on request", async () => {
     vi.mocked(fetchMe).mockResolvedValue(null);
     await mount();

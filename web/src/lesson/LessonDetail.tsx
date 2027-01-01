@@ -313,10 +313,8 @@ export function LessonDetail({
       displayButtonRef.current?.focus();
     }
   }, [disclosureOpen]);
-  const { hasPracticed, allAttempted, practice, practiceFree, missed, miss, missedSentences, recall, reviewSaveFailed, saveFailed, saveCompletion } =
+  const { practisable, everySentence, hasPracticed, allAttempted, practice, practiceFree, missed, miss, missedSentences, recall, reviewSaveFailed, saveFailed, saveCompletion } =
     useLessonProgress(data, completed, recordPractice, markLessonComplete);
-  const everySentence = (...modes: PracticeMode[]) =>
-    data.sentences.every((sentence) => modes.some((practiceMode) => hasPracticed(sentence.id, practiceMode)));
   // Recall needs the Vietnamese and Speak the lesson's prompt; a lesson the learner imported has neither.
   const steps: { value: Step; label: string; done: boolean }[] = [
     { value: "listen", label: t("Listen first"), done: heard },
@@ -784,7 +782,7 @@ export function LessonDetail({
         {allAttempted && (
           <LessonSummary
             lessonId={data.id}
-            sentences={data.sentences}
+            sentences={practisable}
             missedSentences={missedSentences}
             cards={cards}
             saveFailed={saveFailed}

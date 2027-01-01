@@ -23,6 +23,8 @@ async function serveBuiltApp(testInfo: TestInfo) {
     build: { outDir, emptyOutDir: false },
   });
   const hits = new Map<string, number>();
+  // Lesson routes answer with this status while it is set, as a proxy does when the API behind it is down.
+  const lessons: { failWith: number | null } = { failWith: null };
   const server = await preview({
     logLevel: "error",
     build: { outDir },
@@ -41,7 +43,10 @@ async function serveBuiltApp(testInfo: TestInfo) {
               });
               res.end(body);
             };
-            if (url.pathname === "/fixture") {
+            if (lessons.failWith !== null && url.pathname.startsWith("/lessons")) {
+              res.writeHead(lessons.failWith);
+              res.end();
+            } else if (url.pathname === "/fixture") {
               send("<!doctype html><title>fixture</title>", "text/html");
             } else if (url.pathname === "/icons/apple-touch-icon.png") {
               // An allowlisted route whose response forbids storage: must stay out of every cache.
@@ -74,7 +79,7 @@ async function serveBuiltApp(testInfo: TestInfo) {
   });
   const address = server.httpServer.address();
   if (!address || typeof address === "string") throw new Error("preview server has no port");
-  return { base: `http://127.0.0.1:${address.port}`, hits, close: () => server.close() };
+  return { base: `http://127.0.0.1:${address.port}`, hits, lessons, close: () => server.close() };
 }
 
 test("caches only its own routes and keeps another app's caches on the same origin through an offline reload", async ({
@@ -160,6 +165,25 @@ test("caches only its own routes and keeps another app's caches on the same orig
     expect(await otherScopeValue()).toBe("legacy");
   } finally {
     await context.setOffline(false);
+    await close();
+  }
+});
+
+test("opens a lesson read before while the server answers with an error", async ({ page }, testInfo) => {
+  const { base, lessons, close } = await serveBuiltApp(testInfo);
+  try {
+    await page.addInitScript(() => localStorage.setItem("road-to-english.welcomed", "done"));
+    await page.goto(`${base}/`);
+    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+    await page.getByRole("button", { name: "Offline practice" }).click();
+    await expect(page.getByText(LESSON.sentences[0].text)).toBeVisible();
+
+    lessons.failWith = 502;
+    await page.reload();
+    await expect(page.getByText(LESSON.sentences[0].text)).toBeVisible();
+    // A lesson with no saved copy still reports the server's error.
+    expect(await page.evaluate(async () => (await fetch("/lessons/never-opened")).status)).toBe(502);
+  } finally {
     await close();
   }
 });

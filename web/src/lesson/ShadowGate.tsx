@@ -12,7 +12,7 @@ import { IconLabel } from "../components/icons";
 import { sharedStyles } from "../components/styles";
 import type { StopMedia } from "../hooks/usePracticeMedia";
 import { recognizeOnce } from "../lib/recognition";
-import { PASS_SCORE, scoreShadow, wordLevel, type ShadowScore, type WordLevel } from "../lib/shadowScore";
+import { hasWordsToSay, PASS_SCORE, scoreShadow, wordLevel, type ShadowScore, type WordLevel } from "../lib/shadowScore";
 import { speak, speechSupported } from "../lib/speech";
 import { useLang, useT } from "../i18n";
 import { FeedbackCard, ScoreStrip, TypeInstead } from "./LearnView";
@@ -272,6 +272,7 @@ export function ShadowGate({
   const recognitionRef = useRef<ReturnType<typeof recognizeOnce> | null>(null);
   const sayItRef = useRef<HTMLButtonElement>(null);
   const canSpeak = speechSupported();
+  const sayable = hasWordsToSay(text);
 
   useEffect(
     () => () => {
@@ -314,7 +315,10 @@ export function ShadowGate({
   const result = check.status === "heard" ? check.result : null;
   let label: { text: string; style: keyof typeof levelLabel };
   let hint: string;
-  if (listening) {
+  if (!sayable) {
+    label = { text: t("Unlocked"), style: "good" };
+    hint = t("This line has no words to say.");
+  } else if (listening) {
     label = { text: t("Listening…"), style: "speak" };
     hint = t("Say the sentence now.");
   } else if (result && result.passed && passed) {
@@ -355,7 +359,7 @@ export function ShadowGate({
               type="button"
               aria-label={listening ? t("Listening") : t("Say the sentence")}
               data-shortcut="speak"
-              disabled={listening || busy}
+              disabled={listening || busy || !sayable}
               className={stylex.props(styles.sayIt).className}
               onClick={sayIt}
             >
