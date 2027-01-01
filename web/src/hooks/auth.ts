@@ -96,6 +96,8 @@ export function useAuth(): AuthState {
       const nextUser = await request(email, password);
       generation.current++;
       setUser(nextUser);
+      // A /me that failed while this request was pending left its error.
+      setError(null);
       meNetworkFailed.current = false;
       setExpired(false);
     } catch (requestError: unknown) {
