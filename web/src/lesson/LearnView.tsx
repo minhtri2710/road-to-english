@@ -15,6 +15,7 @@ import { lookupWord } from "../lib/dictionary";
 import { hasLessonArt, LessonArt } from "../library/LessonArt";
 import { PASS_SCORE, wordLevel, type ShadowScore, type WordLevel } from "../lib/shadowScore";
 import { splitWords } from "../lib/words";
+import { NegationNotes } from "./SentenceQuiz";
 
 const MONO = 'var(--rte-font-mono)';
 
@@ -389,27 +390,30 @@ export function ScoreStrip({ text, result }: { text: string; result: ShadowScore
 // The words that did not pass, worst first, with what was heard and, on request, their pronunciation.
 export function FeedbackCard({ result, children }: { result: ShadowScore; children: ReactNode }) {
   const t = useT();
-  const unclear = result.words.filter((word) => word.level !== "good").sort((a, b) => a.score - b.score);
+  const unclear = result.words.filter((word) => word.level !== "good" && !word.extra).sort((a, b) => a.score - b.score);
   const worst = unclear[0];
   const [ipa, setIpa] = useState<{ word: string; text: string } | null>(null);
   const [looking, setLooking] = useState(false);
-  if (!worst) return null;
+  if (!worst && result.negationSlips.length === 0) return null;
   return (
     <div className={stylex.props(styles.feedback).className} data-testid="feedback-card">
       <div className={stylex.props(styles.feedbackText).className}>
-        <Text as="p">
-          {worst.heard
-            ? t('"{word}" was not clear: the browser heard "{heard}".', { word: worst.word, heard: worst.heard })
-            : t('"{word}" was missed.', { word: worst.word })}
-          {unclear.length === 2 && ` ${t("1 more word to work on.")}`}
-          {unclear.length > 2 && ` ${t("{count} more words to work on.", { count: unclear.length - 1 })}`}
-        </Text>
+        <NegationNotes slips={result.negationSlips} />
+        {worst && (
+          <Text as="p">
+            {worst.heard
+              ? t('"{word}" was not clear: the browser heard "{heard}".', { word: worst.word, heard: worst.heard })
+              : t('"{word}" was missed.', { word: worst.word })}
+            {unclear.length === 2 && ` ${t("1 more word to work on.")}`}
+            {unclear.length > 2 && ` ${t("{count} more words to work on.", { count: unclear.length - 1 })}`}
+          </Text>
+        )}
         <Status>
-          {ipa?.word === worst.word && <span className={stylex.props(styles.ipa).className}>{ipa.text}</span>}
+          {worst && ipa?.word === worst.word && <span className={stylex.props(styles.ipa).className}>{ipa.text}</span>}
         </Status>
       </div>
       <HStack gap={1} wrap="wrap">
-        {ipa?.word !== worst.word && (
+        {worst && ipa?.word !== worst.word && (
           <Button
             label={t("Show how to say it")}
             variant="secondary"

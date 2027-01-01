@@ -229,6 +229,8 @@ export const lesson: Record<string, string> = {
   "Sentence stage": "Khung câu",
   "\"{word}\" was not clear: the browser heard \"{heard}\".": "Từ \"{word}\" chưa rõ: trình duyệt nghe thành \"{heard}\".",
   "\"{word}\" was missed.": "Bạn đã bỏ sót từ \"{word}\".",
+  '"{word}" is missing, which changes the meaning of the sentence.': 'Thiếu từ phủ định "{word}", câu bị đổi nghĩa.',
+  '"{word}" is extra, which changes the meaning of the sentence.': 'Thừa từ phủ định "{word}", câu bị đổi nghĩa.',
   "1 more word to work on.": "Còn 1 từ nữa cần luyện.",
   "{count} more words to work on.": "Còn {count} từ nữa cần luyện.",
   "Show how to say it": "Xem cách phát âm",
