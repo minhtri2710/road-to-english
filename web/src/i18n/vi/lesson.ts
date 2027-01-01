@@ -231,7 +231,7 @@ export const lesson: Record<string, string> = {
   "\"{word}\" was missed.": "Bạn đã bỏ sót từ \"{word}\".",
   'The negative word "{word}" is missing.': 'Thiếu từ phủ định "{word}".',
   'The negative word "{word}" is extra.': 'Thừa từ phủ định "{word}".',
-  "That changes the meaning, so the sentence does not pass yet.": "Câu bị đổi nghĩa nên chưa được tính là đạt.",
+  "That changes the meaning, so this try does not pass.": "Câu bị đổi nghĩa nên lần này chưa đạt.",
   "1 more word to work on.": "Còn 1 từ nữa cần luyện.",
   "{count} more words to work on.": "Còn {count} từ nữa cần luyện.",
   "Show how to say it": "Xem cách phát âm",

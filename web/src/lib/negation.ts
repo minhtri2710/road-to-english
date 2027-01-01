@@ -2,8 +2,8 @@ import { diffSpoken, type WordDiff } from "./dictation";
 import { cardWord } from "./words";
 
 const NEGATIVE_WORDS = [
-  ..."not cannot never no none nothing nobody nowhere neither nor without hardly barely scarcely rarely seldom nobody's nothing's can't won't shan't ain't".split(" "),
-  ..."do does did is are was were have has had could would should must might ought need".split(" ").flatMap((verb) => [`${verb}n't`, `${verb}n't've`]),
+  ..."not cannot never no none nothing nobody nowhere neither nor without hardly barely scarcely rarely seldom nobody's nothing's ain't".split(" "),
+  ..."do does did is are was were have has had could would should must might ought need ca wo sha".split(" ").flatMap((verb) => [`${verb}n't`, `${verb}n't've`]),
 ];
 // By diff token, which has no apostrophe ("cant"), to the word as it is written ("can't").
 const NEGATIVES = new Map(NEGATIVE_WORDS.map((word) => [cardWord(word), word]));
@@ -32,7 +32,8 @@ export function negationSlips(diff: WordDiff[], heard: string, reference: string
 // "I can't um I can't swim" -> "I can't swim": words said again at once, with no more than a filler
 // between, as any other word there can carry the meaning ("I do not do that").
 function withoutRepeats(heard: string): string {
-  return heard.replace(/[.,!?;…]+(?=\s|$)/g, "").replace(/(?<!\S)(\S+(?:\s+\S+)*?)(?:\s+(?:(?:um|uh|er|erm)\s+)?\1)+(?!\S)/gi, "$1");
+  const once = heard.replace(/[.,!?;…]+(?=\s|$)/g, "").replace(/(?<!\S)(\S+(?:\s+\S+)*?)(?:\s+(?:(?:um|uh|er|erm|ah|hmm)\s+)*\1)+(?!\S)/gi, "$1");
+  return once === heard ? once : withoutRepeats(once);
 }
 
 // Each stretch of wrong words between right ones is judged by itself, so two negatives in a sentence

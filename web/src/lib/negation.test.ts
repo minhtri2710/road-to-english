@@ -55,6 +55,7 @@ it.each([
   ["isn't for 's not", "he isn't at home today because he is ill", "He's not at home today because he is ill."],
   ["a restart", "I can't um I can't swim", "I can't swim."],
   ["two restarts", "I can't I can't I can't swim", "I can't swim."],
+  ["a stutter before a restart", "I I can't I can't swim", "I can't swim."],
   ["nothing has for nothing's", "nothing has happened to my old car", "Nothing's happened to my old car."],
   ["a restart at a word the sentence repeats", "I need a white hat, not I need a white hat, not a black one", "I need a white hat, not a black one."],
   ["a first try put right", "I can I can't swim", "I can't swim."],

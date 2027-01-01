@@ -77,7 +77,7 @@ describe("FeedbackCard", () => {
       (await render(createElement(FeedbackCard, { result: scoreShadow(heard, reference), children: null }))).textContent;
     expect(await card("I can swim", "I can't swim.")).toContain('The negative word "can\'t" is missing.');
     const extra = await card("I can not swim", "I can swim.");
-    expect(extra).toBe('The negative word "not" is extra.That changes the meaning, so the sentence does not pass yet.');
+    expect(extra).toBe('The negative word "not" is extra.That changes the meaning, so this try does not pass.');
   });
 
   it("looks up the pronunciation only when asked", async () => {
