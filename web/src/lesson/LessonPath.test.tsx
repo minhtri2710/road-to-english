@@ -372,6 +372,25 @@ describe("lesson path", () => {
     };
   }
 
+  it("recall takes I am for I'm when it is said, and not when it is typed", async () => {
+    const recognition = installRecognition();
+    const contracted = { ...first, text: "I'm fine, okay?" };
+    const { container } = await openLesson({ ...dialogue, sentences: [contracted, second] });
+    await click(container, "Recall");
+
+    await submitInput(recallInput(container, first.id), "I am fine ok");
+    expect(container.textContent).toContain("Not quite: 1 of 3 words matched");
+    expect(buttonsNamed(container, "My answer also works")).toHaveLength(1);
+
+    await click(container, "Try again");
+    await click(container, "Say it");
+    await recognition.hear("I am fine ok");
+    expect(container.textContent).toContain("What the browser heard: I am fine ok");
+    expect(container.textContent).toContain("The browser matched 3 of 3 words");
+    expect(Array.from(container.querySelectorAll('[data-feedback="correct-word"]'), (word) => word.textContent)).toEqual(["I'm", "fine", "okay"]);
+    expect(buttonsNamed(container, "My answer also works")).toHaveLength(0);
+  });
+
   it("stops Say it when the round ends another way, so a late transcript never counts", async () => {
     const record = vi.spyOn(recallStore, "recordRecall");
     const recognition = installRecognition();
