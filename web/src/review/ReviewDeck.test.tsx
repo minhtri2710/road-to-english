@@ -818,6 +818,21 @@ describe("ReviewDeck", () => {
       expect(container.textContent).toContain("The browser matched 1 of 2 words");
     });
 
+    it("names a negative word the browser did not hear, or heard besides", async () => {
+      consent();
+      const { container } = await openReview("I can't swim.");
+      await click(container, "Say it");
+      await hear("I can swim");
+      expect(container.querySelector('[data-motion="answer-nudge"]')).not.toBeNull();
+      expect(container.textContent).toContain('The negative word "can\'t" is missing.');
+
+      await click(container, "Try again");
+      await click(container, "Say it");
+      await hear("I can't never swim");
+      expect(container.querySelector('[data-motion="answer-nudge"]')).not.toBeNull();
+      expect(container.textContent).toContain('The negative word "never" is extra.');
+    });
+
     it("shows a recognition failure and Try again clears it", async () => {
       consent();
       const { container } = await openReview("alpha");

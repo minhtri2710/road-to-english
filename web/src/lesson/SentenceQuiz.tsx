@@ -12,6 +12,7 @@ import { IconLabel } from "../components/icons";
 import { sharedStyles } from "../components/styles";
 import type { PracticeMode } from "../lib/progress";
 import { blankFor, blankMatches, diffSpoken, diffWords, endingHints, hintFor, wordBank, type WordDiff } from "../lib/dictation";
+import { negationSlips, type NegationSlip } from "../lib/negation";
 import { hasWordsToSay } from "../lib/shadowScore";
 import { speak, speechSupported } from "../lib/speech";
 import { tr, useT } from "../i18n";
@@ -119,6 +120,18 @@ function CorrectMark() {
   );
 }
 
+// Names each negative word that was missing or extra.
+export function NegationNotes({ slips }: { slips: NegationSlip[] }) {
+  const t = useT();
+  return slips.map(({ kind, word }, index) => (
+    <Text as="p" key={index}>
+      {kind === "missing"
+        ? t('The negative word "{word}" is missing.', { word })
+        : t('The negative word "{word}" is extra.', { word })}
+    </Text>
+  ));
+}
+
 // Missed and replaced reference words are buttons that speak the word when speech is supported.
 export function WordDiffResult({
   text,
@@ -188,6 +201,7 @@ export function WordDiffResult({
             : t("Not quite: {matched} of {total} words matched", { matched, total })}
         </Text>
       )}
+      {verb === "said" && <NegationNotes slips={negationSlips(diff, answer, text)} />}
       <Text as="p">{t("Reference: {text}", { text })}</Text>
       <Text as="p">
         {diff.map((entry, index) => (

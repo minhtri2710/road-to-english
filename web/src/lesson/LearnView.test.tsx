@@ -72,6 +72,14 @@ describe("FeedbackCard", () => {
     expect(container.textContent).toContain("1 more word to work on.");
   });
 
+  it("names the negative word that is missing or extra", async () => {
+    const card = async (heard: string, reference: string) =>
+      (await render(createElement(FeedbackCard, { result: scoreShadow(heard, reference), children: null }))).textContent;
+    expect(await card("I can swim", "I can't swim.")).toContain('The negative word "can\'t" is missing.');
+    const extra = await card("I can not swim", "I can swim.");
+    expect(extra).toBe('The negative word "not" is extra.That changes the meaning, so this try does not pass.');
+  });
+
   it("looks up the pronunciation only when asked", async () => {
     const fetchMock = vi.fn(async () => new Response(JSON.stringify([{ word: "anything", phonetic: "/ˈɛn.i.θɪŋ/", meanings: [{ partOfSpeech: "pronoun", definitions: [{ definition: "Any thing at all." }] }] }])));
     vi.stubGlobal("fetch", fetchMock);

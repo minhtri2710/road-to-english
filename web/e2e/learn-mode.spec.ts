@@ -201,6 +201,24 @@ test.describe("Learn mode", () => {
     expect(await axe(page)).toEqual([]);
   });
 
+  test("keeps the next sentence locked when a negative word is added, and names it", async ({ page }) => {
+    await openGuided(page, { pronunciation: true });
+    await page.getByRole("radio", { name: "Learn" }).click();
+    await say(page, "good morning how are you not today");
+    await gate(page).getByRole("button", { name: "Say the sentence" }).click();
+    await expect(gate(page).getByText("Not yet · 69 points")).toBeVisible();
+    await expect(gate(page).getByText("not (extra)")).toBeVisible();
+    await expect(page.getByTestId("feedback-card")).toContainText('The negative word "not" is extra.');
+    await expect(next(page)).toBeDisabled();
+    expect(await axe(page)).toEqual([]);
+
+    await page.getByRole("button", { name: "Say it again" }).click();
+    await say(page, FIRST);
+    await gate(page).getByRole("button", { name: "Say the sentence" }).click();
+    await expect(gate(page).getByText("Unlocked · 100 points")).toBeVisible();
+    await expect(next(page)).toBeEnabled();
+  });
+
   test("typing the sentence instead unlocks it", async ({ page }) => {
     await openGuided(page, { pronunciation: true });
     await page.getByRole("radio", { name: "Learn" }).click();

@@ -184,7 +184,8 @@ export function ScoreRing({ score }: { score: number }) {
   );
 }
 
-// Every reference word in its level's color and underline; a near or missed word shows what was heard.
+// Every reference word in its level's color and underline; a near or missed word shows what was heard,
+// and an extra negative word says that it is extra.
 export function ScoredWords({ result }: { result: ShadowScore }) {
   const t = useT();
   const uiLang = useLang();
@@ -199,10 +200,17 @@ export function ScoredWords({ result }: { result: ShadowScore }) {
               <span lang={uiLang}>
                 {word.heard
                   ? t('({level}, heard "{heard}")', { level: t(LEVEL_NAMES[word.level]), heard: word.heard })
-                  : t("({level})", { level: t(LEVEL_NAMES[word.level]) })}
+                  : word.extra
+                    ? t("(extra)")
+                    : t("({level})", { level: t(LEVEL_NAMES[word.level]) })}
               </span>
             </VisuallyHidden>
           </span>
+          {word.extra && (
+            <span aria-hidden="true" lang={uiLang} className={stylex.props(styles.heard).className}>
+              {t("(extra)")}
+            </span>
+          )}
           {word.heard && word.level !== "good" && (
             <span aria-hidden="true" className={stylex.props(styles.heard).className}>
               ({word.heard})
