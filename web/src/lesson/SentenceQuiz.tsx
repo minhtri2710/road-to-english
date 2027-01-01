@@ -12,6 +12,7 @@ import { IconLabel } from "../components/icons";
 import { sharedStyles } from "../components/styles";
 import type { PracticeMode } from "../lib/progress";
 import { blankFor, blankMatches, diffWords, endingHints, hintFor, wordBank, type WordDiff } from "../lib/dictation";
+import { hasWordsToSay } from "../lib/shadowScore";
 import { speak, speechSupported } from "../lib/speech";
 import { tr, useT } from "../i18n";
 
@@ -314,6 +315,10 @@ export function SentenceDictation({ id, text, notes, targetWpm, speed, voice, pr
   const [showHint, setShowHint] = useState(false);
   const hintId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
+
+  if (!hasWordsToSay(text)) {
+    return <Text as="p">{text}</Text>;
+  }
 
   const checkAnswer = () => {
     setCheckId((current) => current + 1);

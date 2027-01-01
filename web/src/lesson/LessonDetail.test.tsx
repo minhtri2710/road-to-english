@@ -1100,6 +1100,17 @@ describe("LessonDetail", () => {
       expect(container.textContent).not.toContain("This line has no words to say.");
     });
 
+    it("offers no dictation or pronunciation check on a line without words", async () => {
+      const [first] = greetingsLesson.sentences;
+      const { container } = await openPractice({ ...greetingsLesson, sentences: [{ ...first, id: "s1", text: "♪♪" }, { ...first, id: "s2" }] });
+      expect(buttonsNamed(container, "Record")).toHaveLength(2);
+      expect(buttonsNamed(container, "Check pronunciation")).toHaveLength(1);
+      await click(container, "Dictation");
+      expect(container.querySelector("#dictation-s1")).toBeNull();
+      expect(container.querySelector("#dictation-s2")).not.toBeNull();
+      expect(container.textContent).toContain("♪♪");
+    });
+
     it("runs one practice medium at a time across sentences", async () => {
       const view = await openPractice();
       const { container, speech } = view;

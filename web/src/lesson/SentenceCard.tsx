@@ -9,6 +9,7 @@ import { sharedStyles } from "../components/styles";
 import type { StopMedia } from "../hooks/usePracticeMedia";
 import type { useYouTubePlayer } from "../hooks/useYouTubePlayer";
 import type { PracticeMode } from "../lib/progress";
+import { hasWordsToSay } from "../lib/shadowScore";
 import { speak, voiceSlot } from "../lib/speech";
 import type { StressDict } from "../lib/stress";
 import { cardId, sentenceCard, wordCard, type NewCard, type VocabCard } from "../lib/vocab";
@@ -229,7 +230,7 @@ export function SentenceCard({
             sentenceId={sentence.id}
             setSpokenWord={setSpokenWord}
             practice={(practiceMode) => shadowPractice(sentence.id, practiceMode)}
-            pronunciationCheck={pronunciationCheck}
+            pronunciationCheck={pronunciationCheck && hasWordsToSay(sentence.text)}
             stopMedia={stopMedia}
           />
         </VStack>
