@@ -84,7 +84,7 @@ function referenceWords(reference: string): { token: string; word: string; writt
 
 // The text's tokens with their apostrophes ("we're"), which tell a contraction from a word spelled
 // like it ("were"), and with the punctuation between them. One word per token.
-function spokenWords(text: string): SpokenWord[] {
+export function spokenWords(text: string): SpokenWord[] {
   const spoken: SpokenWord[] = [];
   for (const chunk of text.split(/\s+/).filter(Boolean)) {
     const parts = tokens(chunk);
